@@ -36,7 +36,7 @@ public class Espinosa extends Enemy {
 	private static final int HITBOX_HEIGHT = 116;
 
 	// Health / stagger
-	private static final int MAX_HEALTH = 300;
+	private static final int MAX_HEALTH = 1;
 	private static final float STAGGER_SECONDS = 0.25f;
 
 	// Movement / flow
@@ -52,7 +52,8 @@ public class Espinosa extends Enemy {
 	private static final float ATTACK_2_FRAME_SECONDS = 0.12f;
 	private static final float ATTACK_3_FRAME_SECONDS = 0.11f;
 	private static final float ATTACK_FIRST_FRAME_HOLD_SECONDS = 0.25f;
-	private static final float DEAD_FRAME_SECONDS = 0.12f;
+	private static final float DEAD_FRAME_SECONDS = 0.24f;
+	private static final float DEAD_HOLD_SECONDS = 0.8f;
 
 	// ATTACK_1 (close)
 	private static final int ATTACK_1_HIT_FIRST = 2, ATTACK_1_HIT_LAST = 5; // frames 3-6
@@ -151,6 +152,7 @@ public class Espinosa extends Enemy {
 	private Anim anim = Anim.IDLE;
 	private int frame;
 	private float frameTimer;
+	private float deathHoldTimer;
 	private boolean animFinished;
 
 	// Behavior
@@ -215,8 +217,11 @@ public class Espinosa extends Enemy {
 		}
 		case DEAD -> {
 			if (animFinished) {
-				defeated = true;
-				active = false;
+				deathHoldTimer += UPDATE_DT;
+				if (deathHoldTimer >= DEAD_HOLD_SECONDS) {
+					defeated = true;
+					active = false;
+				}
 			}
 		}
 		}
@@ -432,6 +437,7 @@ public class Espinosa extends Enemy {
 		anim = next;
 		frame = 0;
 		frameTimer = 0f;
+		deathHoldTimer = 0f;
 		animFinished = false;
 	}
 

@@ -218,7 +218,8 @@ public class EnemyManager {
 		Enemy improved = getActiveBossEnemy();
 		if (improved != null)
 			return improved;
-		if (shownBoss != null && isBossAlive(shownBoss)
+		if (shownBoss != null && shownBoss.isActive()
+				&& (isBossAlive(shownBoss) || shownBoss.getState() == DEAD)
 				&& Math.abs(shownBoss.getHitbox().x - player.getHitbox().x) <= BOSS_BAR_LEAVE_TILES * Game.TILES_SIZE)
 			return shownBoss;
 		shownBoss = findBossNear(player, BOSS_BAR_ENGAGE_TILES * Game.TILES_SIZE);

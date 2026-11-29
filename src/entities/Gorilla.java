@@ -28,7 +28,8 @@ public class Gorilla extends Enemy {
 	private static final int IDLE_FRAME_TICKS = 32;
 	private static final int WALK_FRAME_TICKS = 28;
 	private static final int ATTACK_FRAME_TICKS = 24;
-	private static final int DEATH_FRAME_TICKS = 20;
+	private static final int DEATH_FRAME_TICKS = 40;
+	private static final int DEATH_HOLD_TICKS = 80;
 	private static final int LEAP_TAKEOFF_FIRST = 2;
 	private static final int LEAP_TAKEOFF_LAST = 4;
 	private static final int ATTACK_HIT_FRAME = 5;
@@ -54,6 +55,7 @@ public class Gorilla extends Enemy {
 
 	private AttackType attackType;
 	private int attackDirection;
+	private int deathHoldTicks;
 	private boolean leaping;
 	private float leapSpeed = LEAP_SPEED;
 
@@ -274,7 +276,7 @@ public class Gorilla extends Enemy {
 					aniTick = 0;
 					aniIndex++;
 				}
-			} else
+			} else if (++deathHoldTicks >= DEATH_HOLD_TICKS)
 				active = false;
 			return;
 		}
@@ -327,6 +329,7 @@ public class Gorilla extends Enemy {
 		leaping = false;
 		leapSpeed = LEAP_SPEED;
 		attackChecked = false;
+		deathHoldTicks = 0;
 	}
 
 	public int getHealth() {

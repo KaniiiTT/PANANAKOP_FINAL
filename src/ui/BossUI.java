@@ -57,6 +57,9 @@ public class BossUI {
 	private static final int CHIP_DELAY_TICKS = 100; // pause before the chip bar drains
 	private static final int DAMAGE_SHOW_TICKS = 400; // how long the damage number stays
 	private static final int LINE_FADE_TICKS = 30;
+	private static final int DEATH_CINEMATIC_TICKS = 520;
+	private static final int DEATH_CINEMATIC_EXIT_TICKS = 180;
+	private static final float DEATH_CINEMATIC_EASE_PER_TICK = 1f / 120f;
 
 	private static final Color GOLD = new Color(196, 164, 96);
 	private static final Color GOLD_DARK = new Color(110, 88, 48);
@@ -86,6 +89,7 @@ public class BossUI {
 	private static Enemy deathDialogueBoss;
 	private boolean deathDialogue;
 	private boolean deathDialoguePlayed;
+	private boolean deathCinematicActive;
 
 	/** True only while the dialogue is playing: use it to freeze the player's input. */
 	public static boolean isDialogueActive() {
@@ -99,6 +103,8 @@ public class BossUI {
 
 	private int dialogueTicks;
 	private int dialogueLine;
+	private int deathCinematicTicks;
+	private int deathCinematicExitTicks;
 
 	// bar state
 	private int fadeTicks;
@@ -113,6 +119,16 @@ public class BossUI {
 
 	public void update(Player player, Enemy boss) {
 		if (boss == null || !boss.isActive()) {
+			if (deathCinematicActive || deathCinematicTicks > 0 || deathCinematicExitTicks > 0) {
+				deathCinematicActive = false;
+				deathCinematicTicks = 0;
+				if (deathCinematicExitTicks <= 0)
+					deathCinematicExitTicks = DEATH_CINEMATIC_EXIT_TICKS;
+				cinematic = Math.max(0f, cinematic - DEATH_CINEMATIC_EASE_PER_TICK);
+				deathCinematicExitTicks--;
+				if (cinematic > 0f || deathCinematicExitTicks > 0)
+					return;
+			}
 			locked = false;
 			lockedBoss = null;
 			dialogueActive = false;
@@ -122,6 +138,9 @@ public class BossUI {
 			deathDialogueBoss = null;
 			deathDialogue = false;
 			deathDialoguePlayed = false;
+			deathCinematicActive = false;
+			deathCinematicTicks = 0;
+			deathCinematicExitTicks = 0;
 			fadeTicks = 0;
 			chipHealth = -1;
 			lastHealth = -1;
@@ -138,7 +157,11 @@ public class BossUI {
 		focusY = boss.getHitbox().y + boss.getHitbox().height / 2;
 
 		String key = boss.getClass().getSimpleName();
-		if (boss.getState() == DEAD && !deathDialogue && !deathDialoguePlayed && typeIsMagellan(boss)) {
+		if (boss.getState() == DEAD && !deathCinematicActive && typeIsGorillaOrEspinosa(boss)) {
+			deathCinematicActive = true;
+			deathCinematicTicks = DEATH_CINEMATIC_TICKS;
+			shakeTicks = SHAKE_TICKS;
+		} else if (boss.getState() == DEAD && !deathDialogue && !deathDialoguePlayed && typeIsMagellan(boss)) {
 			deathDialogue = true;
 			deathDialogueBoss = boss;
 			introLines = MAGELLAN_DEATH_LINES;
@@ -157,10 +180,22 @@ public class BossUI {
 		// ease the cinematic camera in while talking and out afterwards
 		if (dialogueTicks > 0)
 			cinematic = Math.min(1f, cinematic + CINEMATIC_EASE_PER_TICK);
+		else if (deathCinematicTicks > 0)
+			cinematic = Math.min(1f, cinematic + DEATH_CINEMATIC_EASE_PER_TICK);
+		else if (deathCinematicExitTicks > 0)
+			cinematic = Math.max(0f, cinematic - DEATH_CINEMATIC_EASE_PER_TICK);
 		else
 			cinematic = Math.max(0f, cinematic - CINEMATIC_EASE_PER_TICK);
 		if (shakeTicks > 0)
 			shakeTicks--;
+		if (deathCinematicTicks > 0)
+			deathCinematicTicks--;
+		if (deathCinematicTicks == 0 && deathCinematicActive) {
+			deathCinematicActive = false;
+			deathCinematicExitTicks = DEATH_CINEMATIC_EXIT_TICKS;
+		}
+		if (deathCinematicExitTicks > 0)
+			deathCinematicExitTicks--;
 
 		lockedBoss = boss;
 		dialogueActive = dialogueTicks > 0;
@@ -183,6 +218,11 @@ public class BossUI {
 		return boss.getClass().getSimpleName().equals("MagellanImproved");
 	}
 
+	private static boolean typeIsGorillaOrEspinosa(Enemy boss) {
+		String type = boss.getClass().getSimpleName();
+		return type.equals("Gorilla") || type.equals("Espinosa");
+	}
+
 	/** Called whenever the boss being shown changes: picks name/lines and resets the bar. */
 	private void switchBoss(Enemy boss) {
 		trackedBoss = boss;
@@ -203,6 +243,9 @@ public class BossUI {
 		dialogueTicks = 0;
 		deathDialogue = false;
 		deathDialoguePlayed = false;
+		deathCinematicActive = false;
+		deathCinematicTicks = 0;
+		deathCinematicExitTicks = 0;
 		if (deathDialogueBoss == boss) deathDialogueBoss = null;
 		dialogueLine = 0;
 		fadeTicks = 0;
@@ -469,6 +512,9 @@ public class BossUI {
 		deathDialogueBoss = null;
 		deathDialogue = false;
 		deathDialoguePlayed = false;
+		deathCinematicActive = false;
+		deathCinematicTicks = 0;
+		deathCinematicExitTicks = 0;
 		cinematic = 0;
 		shakeTicks = 0;
 		savedTransform = null;
