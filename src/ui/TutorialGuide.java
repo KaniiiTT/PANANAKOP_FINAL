@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -45,6 +46,7 @@ public class TutorialGuide {
 	private final EnemyManager enemies;
 	private final BufferedImage villageBoard = loadVillageBoard();
 	private final boolean[] openGates = new boolean[GATES.length];
+	private volatile boolean openingActionPerformed;
 	private static final String VILLAGE_LABEL = "MACTAN VILLAGE  /  SKILL TRAIL";
 
 	public TutorialGuide(Level level, EnemyManager enemies) {
@@ -95,44 +97,57 @@ public class TutorialGuide {
 	public void drawPrompt(Graphics graphics, float playerWorldX) {
 		int tileX = Math.max(0, (int) (playerWorldX / Game.TILES_SIZE));
 		int lesson = lessonAt(tileX);
-		// Keep the noticeboard text readable at the same scale as the game HUD.
+		// The opening lesson is a required tutorial step, so make the board large
+		// and centered instead of letting it compete with the area announcement.
 		int scale = Math.max(1, Math.round(Game.SCALE));
-		int width = Math.min(Game.GAME_WIDTH - 20 * scale, 170 * scale);
-		int height = 44 * scale;
-		int x = Game.GAME_WIDTH - width - 14 * scale;
-		int y = 12 * scale;
-		if (x < 220 * scale) {
-			x = Math.max(8 * scale, (Game.GAME_WIDTH - width) / 2);
-			y += Game.TILES_SIZE + 8 * scale;
-		}
+		int width = Math.min(Game.GAME_WIDTH - 24 * scale, 340 * scale);
+		int height = 88 * scale;
+		int x = (Game.GAME_WIDTH - width) / 2;
+		// Match the area-title position at the top of the playfield.
+		int y = Math.round(Game.GAME_HEIGHT * 0.055f);
 		Graphics2D g = (Graphics2D) graphics.create();
 		drawVillageBoard(g, x, y, width, height, scale);
-		int iconSize = 26 * scale;
+		int iconSize = 52 * scale;
 		if (villageBoard != null)
-			g.drawImage(villageBoard, x + 5 * scale, y + (height - iconSize) / 2, iconSize, iconSize, null);
+			g.drawImage(villageBoard, x + 10 * scale, y + (height - iconSize) / 2, iconSize, iconSize, null);
 		else
-			drawVillageEmblem(g, x + 5 * scale, y + 9 * scale, 26 * scale);
-		int textX = x + 35 * scale;
+			drawVillageEmblem(g, x + 10 * scale, y + 18 * scale, 52 * scale);
+		int textX = x + 70 * scale;
 		g.setColor(new Color(255, 232, 187));
-		g.setFont(new Font(Font.SERIF, Font.BOLD, 9 * scale));
-		g.drawString(TITLES[lesson], textX, y + 14 * scale);
+		g.setFont(new Font(Font.SERIF, Font.BOLD, 18 * scale));
+		g.drawString(TITLES[lesson], textX, y + 28 * scale);
 		g.setColor(new Color(255, 246, 220));
-		g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 8 * scale));
-		g.drawString(INSTRUCTIONS[lesson], textX, y + 27 * scale);
+		g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16 * scale));
+		g.drawString(INSTRUCTIONS[lesson], textX, y + 54 * scale);
 		int gate = firstClosedGate();
 		if (gate >= 0 && tileX >= GATES[gate] - 5 && tileX <= GATES[gate]) {
 			int remaining = countEnemiesForGate(gate);
 			g.setColor(new Color(255, 207, 115));
 			String challenge = "GATE " + (gate + 1) + "  ·  " + remaining + " "
 					+ (remaining == 1 ? "ENEMY" : "ENEMIES") + " LEFT";
-			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 7 * scale));
-			g.drawString(challenge, textX, y + 39 * scale);
+			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14 * scale));
+			g.drawString(challenge, textX, y + 78 * scale);
 		} else {
 			g.setColor(new Color(235, 195, 128));
-			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 7 * scale));
-			g.drawString(VILLAGE_LABEL, textX, y + 39 * scale);
+			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14 * scale));
+			g.drawString(VILLAGE_LABEL, textX, y + 78 * scale);
 		}
 		g.dispose();
+	}
+
+	/** Marks the opening movement lesson complete when the player performs it. */
+	public boolean handleRequiredKey(int keyCode) {
+		if (openingActionPerformed)
+			return false;
+		if (keyCode == KeyEvent.VK_A || keyCode == KeyEvent.VK_D || keyCode == KeyEvent.VK_SHIFT) {
+			openingActionPerformed = true;
+			return true;
+		}
+		return false;
+	}
+
+	public boolean isOpeningActionPerformed() {
+		return openingActionPerformed;
 	}
 
 	private void drawVillageBoard(Graphics2D g, int x, int y, int width, int height, int scale) {
@@ -179,6 +194,7 @@ public class TutorialGuide {
 	}
 
 	public void reset() {
+		openingActionPerformed = false;
 		for (int i = 0; i < GATES.length; i++) {
 			openGates[i] = false;
 			level.setTutorialGateOpen(GATES[i], false);

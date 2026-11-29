@@ -71,15 +71,6 @@ public final class TropicalScenery {
             px[y * WIDTH + x] = argb;
         }
 
-        int get(int x, int y) {
-            if (y < 0 || y >= HEIGHT)
-                return 0;
-            x %= WIDTH;
-            if (x < 0)
-                x += WIDTH;
-            return px[y * WIDTH + x];
-        }
-
         void line(double x0, double y0, double x1, double y1, int argb) {
             int steps = (int) Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 1.5) + 1;
             for (int i = 0; i <= steps; i++) {
