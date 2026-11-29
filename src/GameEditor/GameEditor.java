@@ -1942,6 +1942,9 @@ public class GameEditor {
 			} else if (green == 6) {
 				label = "G";
 				color = new Color(95, 95, 95);
+			} else if (green == 7) {
+				label = "MI"; // Magellan(improved)
+				color = new Color(150, 90, 255);
 			} else if (blue <= 6) {
 				String[] labels = { "R", "B", "B", "C", "S", "L", "R" };
 				label = labels[blue];

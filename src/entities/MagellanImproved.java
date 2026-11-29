@@ -38,6 +38,8 @@ import utilz.LoadSave;
 public class MagellanImproved extends Enemy {
 
 	// ===================== TUNING (everything lives here) =====================
+	/** Global animation speed knob: 1.0 = values below, 1.5 = everything 50% slower. Transition timings are not affected. */
+	private static final float ANIM_TIME_SCALE = 1.0f;
 	// --- general
 	private static final int FLASH_TICKS = 16;
 	private static final int RECOVER_TICKS = 70;
@@ -52,46 +54,46 @@ public class MagellanImproved extends Enemy {
 	private static final int W_RAPIER = 3, W_SLASH = 3, W_GUN = 2, W_DASH = 3, W_CANNON = 2;
 	private static final int MAX_SAME_IN_ROW = 2; // never 3 in a row
 	// --- idle / walk frame ticks
-	private static final int IDLE_TICKS = 10, WALK_TICKS = 8;
+	private static final int IDLE_TICKS = 28, WALK_TICKS = 20;
 	// --- rapier lunge (frame indices are 0-based; GUESSES, tune by eye)
-	private static final int THRUST_FRAME_TICKS = 6, RAPIER_WINDUP_FRAME = 2;
+	private static final int THRUST_FRAME_TICKS = 24, RAPIER_WINDUP_FRAME = 2;
 	private static final int RAPIER_ACTIVE_FROM = 3, RAPIER_ACTIVE_TO = 6;
 	private static final int RAPIER_TELEGRAPH_TICKS = 45, RAPIER_BACKSTEP_TICKS = 30;
 	private static final float RAPIER_BACKSTEP_SPEED = 1.2f, RAPIER_DISTANCE_FRAC = 0.5f; // frac of screen width
 	private static final int RAPIER_DAMAGE = 35, RAPIER_REACH = 70;
 	// --- slash combo
-	private static final int SLASH_FRAME_TICKS = 5, SLASH_WINDUP_FRAME = 2, SLASH_TELEGRAPH_TICKS = 45;
-	private static final int SLASH_HIT1_FROM = 4, SLASH_HIT1_TO = 6, SLASH_HIT2_FROM = 11, SLASH_HIT2_TO = 13;
+	private static final int SLASH_FRAME_TICKS = 16, SLASH_WINDUP_FRAME = 3, SLASH_TELEGRAPH_TICKS = 45;
+	private static final int SLASH_HIT1_FROM = 4, SLASH_HIT1_TO = 4, SLASH_HIT2_FROM = 13, SLASH_HIT2_TO = 13; // frames 5 and 14 (1-based)
 	private static final int SLASH_DAMAGE = 30, SLASH_REACH = 55;
 	// --- arquebus
-	private static final int GUN_FRAME_TICKS = 8, GUN_AIM_FRAME = 4, GUN_FLASH_FRAME = 5; // frame 6 (1-based) = idx 5
+	private static final int GUN_FRAME_TICKS = 22, GUN_AIM_FRAME = 4, GUN_FLASH_FRAME = 5; // frame 6 (1-based) = idx 5
 	private static final int GUN_TELEGRAPH_TICKS = 100;
 	private static final float BULLET_SPEED = 3.5f; // native px/tick = 700 px/s
-	private static final int BULLET_SIZE = 8, BULLET_DAMAGE = 25, BULLET_FRAME_TICKS = 4;
+	private static final int BULLET_SIZE = 8, BULLET_DAMAGE = 25, BULLET_FRAME_TICKS = 6;
 	private static final float BARREL_X = 52f, BARREL_Y_FROM_FEET = 50f;
 	// --- block
-	private static final int BLOCK_FRAME_TICKS = 6, BLOCK_HOLD_FRAME = 4;
+	private static final int BLOCK_FRAME_TICKS = 18, BLOCK_HOLD_FRAME = 4;
 	private static final int BLOCK_MIN_TICKS = 200, BLOCK_MAX_TICKS = 400;
 	// --- transition (12 frames, per-frame ticks, total 400)
 	private static final int[] TRANSITION_TICKS = { 20, 20, 20, 20, 70, 20, 20, 20, 45, 45, 70, 30 };
 	private static final int TRANSITION_ROAR_FRAME = 8; // frame 9 (1-based)
 	// --- dash slash (16 frames of 128x128; GUESSED frame map)
-	private static final int DASH_FRAME_TICKS = 6, DASH_CROUCH_FRAME = 2, DASH_TELEGRAPH_TICKS = 50;
+	private static final int DASH_FRAME_TICKS = 14, DASH_CROUCH_FRAME = 2, DASH_TELEGRAPH_TICKS = 50;
 	private static final int DASH_MOVE_FROM = 3, DASH_MOVE_TO = 8, DASH_SLASH_FROM = 9, DASH_SLASH_TO = 12;
-	private static final float DASH_SPEED = 8f, DASH_STOP_DIST = 20f; // native px/tick, native px
+	private static final float DASH_SPEED = 3.5f, DASH_STOP_DIST = 20f; // native px/tick, native px
 	private static final int DASH_DAMAGE = 30, DASH_REACH = 40, DASH_SLASH_REACH = 90;
 	// --- cannon storm
-	private static final int CANNON_FRAME_TICKS = 8, CANNON_HOLD_TICKS = 2000, CANNON_RAMP_TICKS = 600;
+	private static final int CANNON_FRAME_TICKS = 18, CANNON_HOLD_TICKS = 2000, CANNON_RAMP_TICKS = 600;
 	private static final int BALL_START_MIN = 120, BALL_START_MAX = 200, BALL_END_MIN = 60, BALL_END_MAX = 100;
 	private static final int CANNON_WARNING_TICKS = 200, BALL_FALL_TICKS = 50, ARENA_SAFE_GAP = 100;
-	private static final int WARNING_FRAME_TICKS = 6, FALLING_FRAME_TICKS = 4, IMPACT_FRAME_TICKS = 6;
+	private static final int WARNING_FRAME_TICKS = 12, FALLING_FRAME_TICKS = 6, IMPACT_FRAME_TICKS = 12;
 	private static final int IMPACT_DAMAGE_FROM = 1, IMPACT_DAMAGE_TO = 3; // sheet idx 1..3 = frames 2..4
 	private static final int IMPACT_HIT_WIDTH = 44, IMPACT_HIT_HEIGHT = 40; // native, GUESS
-	private static final int CANNON_DAMAGE = 45, FLAME_FRAME_TICKS = 6;
+	private static final int CANNON_DAMAGE = 45, FLAME_FRAME_TICKS = 12;
 	/** Per hold-frame sword tip: {forward from foot-center, height above feet} in native px. GUESSES: tune with debug dot. */
 	private static final int[][] SWORD_TIP_OFFSETS = { { 74, 36 }, { 78, 34 }, { 82, 32 }, { 86, 30 }, { 90, 28 }, { 94, 26 } };
 	// --- death
-	private static final int DEATH_FRAME_TICKS = 12, DEATH_HOLD_TICKS = 60;
+	private static final int DEATH_FRAME_TICKS = 24, DEATH_HOLD_TICKS = 60;
 
 	/** Toggle with MagellanImproved.toggleDebug() (hook it to your existing debug key). */
 	public static boolean DEBUG_DRAW = false;
@@ -276,7 +278,7 @@ public class MagellanImproved extends Enemy {
 			holdTicks = 0; flameTick = 0;
 			nextBallIn = BALL_START_MIN + random.nextInt(BALL_START_MAX - BALL_START_MIN + 1);
 		} else {
-			anim.resume();
+			if (attack != Attack.BLOCK) anim.resume(); // block stays paused on its hold frame until released
 			if (attack == Attack.BLOCK) blockDuration = BLOCK_MIN_TICKS + random.nextInt(BLOCK_MAX_TICKS - BLOCK_MIN_TICKS + 1);
 		}
 	}
@@ -290,7 +292,7 @@ public class MagellanImproved extends Enemy {
 		case RAPIER:
 			if (idx >= RAPIER_ACTIVE_FROM && idx <= RAPIER_ACTIVE_TO) {
 				window = 1; dmg = RAPIER_DAMAGE; box = frontBox(RAPIER_REACH);
-				int activeTicks = (RAPIER_ACTIVE_TO - RAPIER_ACTIVE_FROM + 1) * THRUST_FRAME_TICKS;
+				int activeTicks = Math.round((RAPIER_ACTIVE_TO - RAPIER_ACTIVE_FROM + 1) * THRUST_FRAME_TICKS * ANIM_TIME_SCALE);
 				moveForward(Game.GAME_WIDTH * RAPIER_DISTANCE_FRAC / activeTicks);
 			}
 			if (anim.finished) finishAttack();
@@ -379,7 +381,7 @@ public class MagellanImproved extends Enemy {
 			x = Math.max(left, Math.min(right, x));
 		}
 		lastBallX = x;
-		shots.add(new Shot(x, hitbox.y + hitbox.height));
+		shots.add(new Shot(x, hitbox.y + hitbox.height + 1));
 	}
 
 	// ============================== PROJECTILES ==============================
@@ -487,7 +489,7 @@ public class MagellanImproved extends Enemy {
 	}
 
 	// ============================== ANIMATION ==============================
-	private static int[] uni(int ticks) { return new int[] { ticks }; }
+	private static int[] uni(int ticks) { return new int[] { Math.max(1, Math.round(ticks * ANIM_TIME_SCALE)) }; }
 
 	private void play(String key, boolean loop, int[] dur, int pauseAt) { play(key, loop, dur, pauseAt, false); }
 
@@ -531,7 +533,7 @@ public class MagellanImproved extends Enemy {
 		g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 		float s = Game.SCALE;
 		int footX = Math.round(hitbox.x + hitbox.width / 2f - xOffset);
-		int footY = Math.round(hitbox.y + hitbox.height);
+		int footY = Math.round(hitbox.y + hitbox.height) + 1; // landing leaves him 1 px above the tile top
 
 		for (Shot sh : shots) if (sh.age < CANNON_WARNING_TICKS) drawWarning(g2, sh, xOffset, s);
 
@@ -539,9 +541,11 @@ public class MagellanImproved extends Enemy {
 		if (f != null) {
 			if (hitFlashTicks > 0) f = whiteSilhouette(f);
 			int w = Math.round(f.getWidth() * s), h = Math.round(f.getHeight() * s);
-			int x0 = Math.round(footX - w / 2f); // bottom-center anchor; flip mirrors around the foot point
-			if (facingRight()) g2.drawImage(f, x0, footY - h, w, h, null);
-			else g2.drawImage(f, x0 + w, footY - h, -w, h, null);
+			// Feet sit at (frame center + per-sheet shift); flipping mirrors around that foot point, not the frame center.
+			int fx = Math.round((f.getWidth() / 2f + FOOT_SHIFT.getOrDefault(anim.key, 0f)) * s);
+			int top = footY - h + Math.round((FOOT_PAD.getOrDefault(anim.key, 0) + FOOT_NUDGE_Y) * s);
+			if (facingRight()) g2.drawImage(f, footX - fx, top, w, h, null);
+			else g2.drawImage(f, footX + fx, top, -w, h, null);
 		}
 
 		boolean holding = "hold".equals(anim.key) && bossState == BossState.ATTACK && attackStep == 0;
@@ -662,7 +666,53 @@ public class MagellanImproved extends Enemy {
 		sheet(root, "falling", 32, 64, false, "falling");
 		sheet(root, "warning", 32, 16, false, "warning");
 		sheet(root, "impact", 48, 48, false, "impact");
+		// Wider sheets can have the feet off-center. Align them to the idle pose's feet. Add other keys here if they drift.
+		FOOT_SHIFT.put("block", footShift("block"));
+		FOOT_SHIFT.put("slash", footShift("slash"));
+		FOOT_SHIFT.put("thrust", footShift("thrust"));
+		// Transparent rows under the boots make a sprite float. Measure them per sheet (frame 0 = standing/crouch pose).
+		for (String k : BODY_SHEETS) FOOT_PAD.put(k, footPad(k));
 		loaded = true;
+	}
+
+	/** Native-px offset of the feet from the frame center, per sheet key (right-facing). Default 0. */
+	private static final Map<String, Float> FOOT_SHIFT = new HashMap<>();
+	/** Transparent native-px rows below the boots in each body sheet (so feet land on the floor line). */
+	private static final Map<String, Integer> FOOT_PAD = new HashMap<>();
+	private static final String[] BODY_SHEETS = { "idle", "walk", "block", "thrust", "slash", "gun", "transition", "p2idle",
+			"p2walk", "death", "dash", "raise", "hold", "down" };
+	/** Manual vertical nudge in native px (+ = lower the sprite) if feet still look off after auto-measuring. */
+	private static final float FOOT_NUDGE_Y = 0f;
+
+	private static int footPad(String key) {
+		BufferedImage f = SHEETS.get(key)[0];
+		int low = -1;
+		for (int y = f.getHeight() - 1; y >= 0 && low < 0; y--)
+			for (int x = 0; x < f.getWidth(); x++)
+				if ((f.getRGB(x, y) >>> 24) != 0) { low = y; break; }
+		int pad = low < 0 ? 0 : f.getHeight() - 1 - low;
+		System.out.println("Magellan(improved) foot pad for '" + key + "': " + pad + " px below boots");
+		return pad;
+	}
+
+	/** Mean x of the lowest opaque rows = where the feet are in this frame. */
+	private static float detectFootX(BufferedImage im) {
+		int rows = 0; long sum = 0, n = 0;
+		for (int y = im.getHeight() - 1; y >= 0 && rows < 4; y--) {
+			boolean any = false;
+			for (int x = 0; x < im.getWidth(); x++)
+				if ((im.getRGB(x, y) >>> 24) != 0) { sum += x; n++; any = true; }
+			if (any) rows++; else if (rows > 0) break;
+		}
+		return n == 0 ? im.getWidth() / 2f : sum / (float) n + 0.5f;
+	}
+
+	/** Feet offset of frame 0 of 'key' relative to the idle pose's feet offset (both measured from their frame centers). */
+	private static float footShift(String key) {
+		BufferedImage idle = SHEETS.get("idle")[0], f = SHEETS.get(key)[0];
+		float shift = (detectFootX(f) - f.getWidth() / 2f) - (detectFootX(idle) - idle.getWidth() / 2f);
+		System.out.println("Magellan(improved) foot shift for '" + key + "': " + shift + " px");
+		return shift;
 	}
 
 	private static Path find(Path root, String... tokens) {
