@@ -1126,6 +1126,13 @@
   "duration_sec": 0.15,
   "suggested_volume_db": -6.0
  },
+ "conquistador_attack": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/conquistador_attack.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
  "enemy_hit": {
   "category": "sfx_enemy_boss",
   "file_wav": "sfx/wav/enemy_hit.wav",

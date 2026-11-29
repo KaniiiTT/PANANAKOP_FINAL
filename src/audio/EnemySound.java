@@ -30,7 +30,8 @@ public enum EnemySound {
 	MAG_WALK_2("magellan_walk_2", Group.FOOTSTEP, 80),
 	MAG_INTRO_LAUGH("magellan_intro_laugh", Group.AMBIENCE, 1000),
 	MAG_ATTACK_SWING("magellan_attack_swing", Group.ATTACK, 80),
-	MONKEY_ATTACK("monkey_attack", Group.ATTACK, 100);
+	MONKEY_ATTACK("monkey_attack", Group.ATTACK, 100),
+	CONQUISTADOR_ATTACK("conquistador_attack", Group.ATTACK, 100);
 
 	public enum Group { ATTACK, DASH, CONDITION, DEATH, AMBIENCE, FOOTSTEP }
 

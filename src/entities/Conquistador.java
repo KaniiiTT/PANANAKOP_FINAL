@@ -12,7 +12,9 @@ import static utilz.HelpMethods.*;
 
 import java.awt.geom.Rectangle2D;
 
+import audio.EnemySound;
 import main.Game;
+import utilz.SoundManager;
 
 /** A patrolling enemy with walk, sword attack, hit, and death animations. */
 public class Conquistador extends Enemy {
@@ -29,6 +31,7 @@ public class Conquistador extends Enemy {
 	private int patrolIdleTicks;
 	private boolean idleForAttackCooldown;
 	private boolean reverseAfterPatrolIdle;
+	private boolean attackSoundPlayed;
 
 	public Conquistador(float x, float y) {
 		super(x, y, CONQUISTADOR_WIDTH, CONQUISTADOR_HEIGHT, CONQUISTADOR);
@@ -69,6 +72,7 @@ public class Conquistador extends Enemy {
 					if (isPlayerCloseForAttack(player)) {
 						if (canAttack()) {
 							idleForAttackCooldown = false;
+							attackSoundPlayed = false;
 							newState(ATTACK);
 							startAttackCooldown();
 							dashDistanceRemaining = DASH_DISTANCE;
@@ -85,8 +89,13 @@ public class Conquistador extends Enemy {
 					move(lvlData);
 			}
 			case ATTACK -> {
-				if (aniIndex == 0)
+				if (aniIndex == 0) {
 					attackChecked = false;
+					if (!attackSoundPlayed) {
+						attackSoundPlayed = true;
+						SoundManager.enemySound(EnemySound.CONQUISTADOR_ATTACK);
+					}
+				}
 				if (dashDistanceRemaining > 0 && aniIndex >= DASH_START_FRAME && aniIndex <= DASH_END_FRAME)
 					dash(lvlData);
 				if (aniIndex == 4 && !attackChecked)
@@ -160,5 +169,6 @@ public class Conquistador extends Enemy {
 		patrolIdleTicks = 0;
 		idleForAttackCooldown = false;
 		reverseAfterPatrolIdle = false;
+		attackSoundPlayed = false;
 	}
 }
