@@ -206,6 +206,29 @@ public class EnemyManager {
 		return null;
 	}
 
+	private static final int BOSS_BAR_ENGAGE_TILES = 12; // Espinosa / Gorilla bar appears this close
+	private static final int BOSS_BAR_LEAVE_TILES = 22;  // and stays until the player is this far (no flicker)
+	private Enemy shownBoss;
+
+	/**
+	 * The boss BossUI should show: Magellan(improved) as before, otherwise the Espinosa or Gorilla
+	 * the player is close to. Call once per update (it remembers the last pick).
+	 */
+	public Enemy getActiveBossEnemy(Player player) {
+		Enemy improved = getActiveBossEnemy();
+		if (improved != null)
+			return improved;
+		if (shownBoss != null && isBossAlive(shownBoss)
+				&& Math.abs(shownBoss.getHitbox().x - player.getHitbox().x) <= BOSS_BAR_LEAVE_TILES * Game.TILES_SIZE)
+			return shownBoss;
+		shownBoss = findBossNear(player, BOSS_BAR_ENGAGE_TILES * Game.TILES_SIZE);
+		return shownBoss;
+	}
+
+	private static boolean isBossAlive(Enemy e) {
+		return e.isActive() && e.getState() != DEAD && !(e instanceof Espinosa esp && esp.isDefeated());
+	}
+
 	private static boolean isNear(Enemy enemy, float px, float py, float range) {
 		return Math.abs(enemy.getHitbox().x + enemy.getHitbox().width / 2f - px) <= range
 				&& Math.abs(enemy.getHitbox().y - py) <= range; // same floor area, not just the same column
@@ -374,6 +397,7 @@ public class EnemyManager {
 	}
 
 	public void resetAllEnemies() {
+		shownBoss = null;
 		for (Alimango c : alimangos)
 			c.resetEnemy();
 		for (Boar boar : boars)

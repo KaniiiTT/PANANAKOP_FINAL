@@ -1,4 +1,3 @@
-
 package gamestates;
 import java.awt.Color;
 import java.awt.Graphics;
@@ -58,6 +57,7 @@ public class Playing extends State implements Statemethods {
     private static final int BOSS_MUSIC_RANGE_TILES = 8; // same distance as Magellan's introduction
     private static final int BOSS_MUSIC_LEAVE_TILES = 22; // far wider than the entry range: no flicker at the edge
     private Enemy musicBoss; // the boss whose fight the music is currently following
+    private Enemy activeBoss; // the boss BossUI is showing (picked once per update)
     private boolean lvlCompleted;
     private boolean playerDying;
 
@@ -184,7 +184,8 @@ public class Playing extends State implements Statemethods {
             if (tutorialGuide != null)
                 tutorialGuide.update(player.getHitbox().x + player.getHitbox().width / 2f);
 
-            bossUI.update(player, enemyManager.getActiveBossEnemy());
+            activeBoss = enemyManager.getActiveBossEnemy(player);
+            bossUI.update(player, activeBoss);
             updateMusic(dt);
 
             checkCloseToBorder();
@@ -251,11 +252,12 @@ public class Playing extends State implements Statemethods {
 			BufferedImage scene = renderUltimateScene(cameraX);
 			g.drawImage(player.applyUltimateImpactFrame(scene), 0, 0, null);
 			player.renderUI(g);
-			bossUI.draw(g, enemyManager.getActiveBossEnemy());
+			bossUI.draw(g, activeBoss);
 			return;
 		}
 		Graphics2D world = (Graphics2D) g.create();
 		hitEffects.applyShake(world);
+		bossUI.beginCamera(world, cameraX, 0); // dialogue zoom (no-op otherwise)
 
         parallaxBackground.draw(world, cameraX, levelManager.getCurrentLevel().getLevelData());
 
@@ -266,11 +268,12 @@ public class Playing extends State implements Statemethods {
         objectManager.draw(world, cameraX);
         if (tutorialGuide != null)
             tutorialGuide.drawGates(world, cameraX);
+		bossUI.endCamera(world);
 		hitEffects.removeShake(world);
 		world.dispose();
 		player.renderUI(g);
 
-        bossUI.draw(g, enemyManager.getActiveBossEnemy());
+        bossUI.draw(g, activeBoss);
 
         if (!paused && !gameOver && !lvlCompleted)
             areaTitle.draw(g);
@@ -326,6 +329,7 @@ public class Playing extends State implements Statemethods {
         enemyManager.resetAllEnemies();
         objectManager.resetAllObjects();
         bossUI.reset();
+        activeBoss = null;
         if (tutorialGuide != null)
             tutorialGuide.reset();
     }
