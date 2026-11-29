@@ -200,7 +200,7 @@ public class Constants {
 			case MONKEY:
 				return 10;
 			case GORILLA:
-				return 80;
+				return 250;
 			default:
 				return 1;
 			}
