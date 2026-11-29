@@ -69,8 +69,14 @@ public class MagellanImproved extends Enemy {
 	private static final int GUN_FRAME_TICKS = 22, GUN_AIM_FRAME = 4, GUN_FLASH_FRAME = 5; // frame 6 (1-based) = idx 5
 	private static final int GUN_TELEGRAPH_TICKS = 100;
 	private static final float BULLET_SPEED = 3.5f; // native px/tick = 700 px/s
-	private static final int BULLET_SIZE = 8, BULLET_DAMAGE = 25, BULLET_FRAME_TICKS = 6;
-	private static final float BARREL_X = 52f, BARREL_Y_FROM_FEET = 50f;
+	private static final int BULLET_DAMAGE = 25, BULLET_FRAME_TICKS = 6;
+	private static final float BULLET_SCALE = 1.75f; // sprite size multiplier on top of Game.SCALE (1.0 = old size)
+	private static final float BULLET_WALL_SIZE = 8f; // native px, square used only for wall collision
+	private static final float BULLET_HIT_W = 18f, BULLET_HIT_H = 14f; // native px, damage box around the bullet center
+	/** Damage box also reaches this far DOWN (native px). The muzzle is ~70px above his feet, higher than most player hitboxes. */
+	private static final float BULLET_HIT_DOWN = 50f;
+	/** Muzzle measured from the gun sheet (aim frames): tip is 44px in front of the frame center, 70.5px above the feet. */
+	private static final float BARREL_X = 44f, BARREL_Y_FROM_FEET = 70.5f;
 	// --- block
 	private static final int BLOCK_FRAME_TICKS = 18, BLOCK_HOLD_FRAME = 4;
 	private static final int BLOCK_MIN_TICKS = 200, BLOCK_MAX_TICKS = 400;
@@ -90,6 +96,8 @@ public class MagellanImproved extends Enemy {
 	private static final int IMPACT_DAMAGE_FROM = 1, IMPACT_DAMAGE_TO = 3; // sheet idx 1..3 = frames 2..4
 	private static final int IMPACT_HIT_WIDTH = 44, IMPACT_HIT_HEIGHT = 40; // native, GUESS
 	private static final int CANNON_DAMAGE = 45, FLAME_FRAME_TICKS = 12;
+	/** Cannon storm size multipliers on top of Game.SCALE (1.0 = old size). The impact damage box scales with IMPACT_SCALE. */
+	private static final float WARNING_SCALE = 1.75f, FALLING_SCALE = 1.75f, IMPACT_SCALE = 1.75f;
 	/** Per hold-frame sword tip: {forward from foot-center, height above feet} in native px. GUESSES: tune with debug dot. */
 	private static final int[][] SWORD_TIP_OFFSETS = { { 74, 36 }, { 78, 34 }, { 82, 32 }, { 86, 30 }, { 90, 28 }, { 94, 26 } };
 	// --- death
@@ -388,17 +396,25 @@ public class MagellanImproved extends Enemy {
 	private void fireBullet() {
 		float s = Game.SCALE;
 		float bx = centerX() + dir() * BARREL_X * s;
-		float by = hitbox.y + hitbox.height - BARREL_Y_FROM_FEET * s;
+		float by = hitbox.y + hitbox.height + 1 - BARREL_Y_FROM_FEET * s; // +1: the sprite is drawn 1px below the hitbox bottom
 		bullets.add(new Bullet(bx, by, dir() * BULLET_SPEED * s));
 	}
 
+	/** Damage box: swept from last tick's x to this tick's x, and extended downward so it can reach the player. */
+	private Rectangle2D.Float bulletHitBox(Bullet b, float prevX) {
+		float s = Game.SCALE, hw = BULLET_HIT_W * s / 2f, hh = BULLET_HIT_H * s / 2f;
+		float left = Math.min(prevX, b.x) - hw, right = Math.max(prevX, b.x) + hw;
+		return new Rectangle2D.Float(left, b.y - hh, right - left, hh * 2 + BULLET_HIT_DOWN * s);
+	}
+
 	private void updateProjectiles(Player player) {
-		float size = BULLET_SIZE * Game.SCALE;
+		float size = BULLET_WALL_SIZE * Game.SCALE;
 		for (int i = bullets.size() - 1; i >= 0; i--) {
 			Bullet b = bullets.get(i);
+			float prevX = b.x;
 			b.x += b.vx; b.age++;
 			Rectangle2D.Float box = new Rectangle2D.Float(b.x - size / 2, b.y - size / 2, size, size);
-			if (box.intersects(player.getHitbox())) { player.changeHealth(-BULLET_DAMAGE); bullets.remove(i); }
+			if (bulletHitBox(b, prevX).intersects(player.getHitbox())) { player.changeHealth(-BULLET_DAMAGE); bullets.remove(i); }
 			else if (!CanMoveHere(box.x, box.y, box.width, box.height, data)) bullets.remove(i); // wall / level edge
 			else if (Math.abs(b.x - playerCenterX) > Game.GAME_WIDTH * 1.2f) bullets.remove(i); // off screen
 		}
@@ -409,7 +425,7 @@ public class MagellanImproved extends Enemy {
 				int impactIdx = 1 + (sh.age - CANNON_WARNING_TICKS) / IMPACT_FRAME_TICKS;
 				if (impactIdx > 7) { shots.remove(i); continue; }
 				if (!sh.hit && impactIdx >= IMPACT_DAMAGE_FROM && impactIdx <= IMPACT_DAMAGE_TO) {
-					float w = IMPACT_HIT_WIDTH * Game.SCALE, h = IMPACT_HIT_HEIGHT * Game.SCALE;
+					float w = IMPACT_HIT_WIDTH * Game.SCALE * IMPACT_SCALE, h = IMPACT_HIT_HEIGHT * Game.SCALE * IMPACT_SCALE;
 					Rectangle2D.Float box = new Rectangle2D.Float(sh.x - w / 2, sh.floorY - h, w, h);
 					if (box.intersects(player.getHitbox())) { player.changeHealth(-CANNON_DAMAGE); sh.hit = true; }
 				}
@@ -574,11 +590,13 @@ public class MagellanImproved extends Enemy {
 				g2.drawRect(Math.round(debugAttackBox.x - xOffset), Math.round(debugAttackBox.y), Math.round(debugAttackBox.width), Math.round(debugAttackBox.height));
 			}
 			if (holding) { g2.setColor(Color.CYAN); g2.fillOval(tipX - 3, tipY - 3, 6, 6); } // sword tip
-			float bs = BULLET_SIZE * s;
 			g2.setColor(Color.RED);
-			for (Bullet b : bullets) g2.drawRect(Math.round(b.x - bs / 2 - xOffset), Math.round(b.y - bs / 2), Math.round(bs), Math.round(bs));
+			for (Bullet b : bullets) { // damage box
+				Rectangle2D.Float hb = bulletHitBox(b, b.x - b.vx);
+				g2.drawRect(Math.round(hb.x - xOffset), Math.round(hb.y), Math.round(hb.width), Math.round(hb.height));
+			}
 			for (Shot sh : shots) if (sh.age >= CANNON_WARNING_TICKS) {
-				float w = IMPACT_HIT_WIDTH * s, h = IMPACT_HIT_HEIGHT * s;
+				float w = IMPACT_HIT_WIDTH * s * IMPACT_SCALE, h = IMPACT_HIT_HEIGHT * s * IMPACT_SCALE;
 				g2.drawRect(Math.round(sh.x - w / 2 - xOffset), Math.round(sh.floorY - h), Math.round(w), Math.round(h));
 			}
 		}
@@ -589,7 +607,7 @@ public class MagellanImproved extends Enemy {
 		BufferedImage[] fs = SHEETS.get("warning");
 		if (fs == null) return;
 		BufferedImage im = fs[(sh.age / WARNING_FRAME_TICKS) % fs.length];
-		int w = Math.round(im.getWidth() * s), h = Math.round(im.getHeight() * s);
+		int w = Math.round(im.getWidth() * s * WARNING_SCALE), h = Math.round(im.getHeight() * s * WARNING_SCALE);
 		g2.drawImage(im, Math.round(sh.x - xOffset - w / 2f), Math.round(sh.floorY - h / 2f), w, h, null); // center anchor on floor
 	}
 
@@ -601,14 +619,14 @@ public class MagellanImproved extends Enemy {
 			BufferedImage im = fs[(sh.age / FALLING_FRAME_TICKS) % fs.length];
 			float t = (sh.age - fallStart) / (float) BALL_FALL_TICKS; // 0 -> 1, bottom goes from y=0 (just off top) to floor
 			float bottomY = sh.floorY * t;
-			int w = Math.round(im.getWidth() * s), h = Math.round(im.getHeight() * s);
+			int w = Math.round(im.getWidth() * s * FALLING_SCALE), h = Math.round(im.getHeight() * s * FALLING_SCALE);
 			g2.drawImage(im, Math.round(sh.x - xOffset - w / 2f), Math.round(bottomY - h), w, h, null);
 		} else if (sh.age >= CANNON_WARNING_TICKS) {
 			BufferedImage[] fs = SHEETS.get("impact");
 			if (fs == null) return;
 			int idx = Math.min(fs.length - 1, 1 + (sh.age - CANNON_WARNING_TICKS) / IMPACT_FRAME_TICKS); // frame 1 skipped
 			BufferedImage im = fs[idx];
-			int w = Math.round(im.getWidth() * s), h = Math.round(im.getHeight() * s);
+			int w = Math.round(im.getWidth() * s * IMPACT_SCALE), h = Math.round(im.getHeight() * s * IMPACT_SCALE);
 			g2.drawImage(im, Math.round(sh.x - xOffset - w / 2f), Math.round(sh.floorY - h), w, h, null); // bottom-center on floor
 		}
 	}
@@ -617,7 +635,7 @@ public class MagellanImproved extends Enemy {
 		BufferedImage[] fs = SHEETS.get("bullet");
 		if (fs == null) return;
 		BufferedImage im = fs[(b.age / BULLET_FRAME_TICKS) % fs.length];
-		int w = Math.round(im.getWidth() * s), h = Math.round(im.getHeight() * s);
+		int w = Math.round(im.getWidth() * s * BULLET_SCALE), h = Math.round(im.getHeight() * s * BULLET_SCALE);
 		int x0 = Math.round(b.x - xOffset - w / 2f), y0 = Math.round(b.y - h / 2f);
 		if (b.vx >= 0) g2.drawImage(im, x0, y0, w, h, null);
 		else g2.drawImage(im, x0 + w, y0, -w, h, null);
