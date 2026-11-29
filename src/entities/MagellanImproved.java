@@ -42,6 +42,9 @@ public class MagellanImproved extends Enemy {
 	private static final float ANIM_TIME_SCALE = 1.0f;
 	// --- general
 	private static final int FLASH_TICKS = 16;
+	private static final int INTERRUPT_STUN_TICKS = 240; // vulnerable stun window, including the interrupt animation
+	private static final int INTERRUPT_FRAME_TICKS = 14; // duration of each interrupt frame
+	private static final float INTERRUPT_DAMAGE_MULT = 1.0f; // damage received while interrupted
 	private static final int RECOVER_TICKS = 70;
 	private static final int ATTACK_COOLDOWN = 180;
 	private static final float PHASE2_COOLDOWN_MULT = 0.7f;
@@ -108,7 +111,7 @@ public class MagellanImproved extends Enemy {
 	public static void toggleDebug() { DEBUG_DRAW = !DEBUG_DRAW; }
 	// ==========================================================================
 
-	private enum BossState { IDLE, CHOOSE_ATTACK, TELEGRAPH, ATTACK, RECOVER }
+	private enum BossState { IDLE, CHOOSE_ATTACK, TELEGRAPH, ATTACK, RECOVER, INTERRUPTED }
 	private enum Attack { RAPIER, SLASH, GUN, BLOCK, DASH, CANNON }
 	private static final Attack[] POOL_P1 = { Attack.RAPIER, Attack.SLASH, Attack.GUN };
 	private static final Attack[] POOL_P2 = { Attack.DASH, Attack.CANNON };
@@ -118,7 +121,7 @@ public class MagellanImproved extends Enemy {
 	private BossState bossState = BossState.IDLE;
 	private Attack attack, previousAttack;
 	private int phase = 1, stateTicks, cooldown, pendingCooldown, sameCount;
-	private int hitFlashTicks, transitionTicks, deathTicks, flameTick;
+	private int hitFlashTicks, transitionTicks, deathTicks, flameTick, interruptTicks;
 	private int attackStep, holdTicks, nextBallIn, blockDuration, lastWindow;
 	private boolean transitionTriggered, transitioning, shakeFired, hitLanded, gunFired, shockwaveFired;
 	private boolean blocking, blockReleased;
@@ -155,6 +158,7 @@ public class MagellanImproved extends Enemy {
 		if (state == DEAD) { updateDeath(); return; }
 		if (transitioning) { updateTransition(); return; }
 		if (phase == 1 && !transitionTriggered && currentHealth <= maxHealth / 2) { startTransition(); return; }
+		if (bossState == BossState.INTERRUPTED) { updateInterrupted(); return; }
 		if (firstUpdate) firstUpdateCheck(data);
 		if (inAir) { play(idleKey(), true, uni(IDLE_TICKS), -1, true); updateBossInAir(); return; }
 		switch (bossState) {
@@ -169,7 +173,23 @@ public class MagellanImproved extends Enemy {
 		}
 	}
 
+	private void updateInterrupted() {
+		interruptTicks++;
+		if (anim.finished && !idleKey().equals(anim.key))
+			play(idleKey(), true, uni(IDLE_TICKS), -1);
+		if (interruptTicks >= INTERRUPT_STUN_TICKS) {
+			bossState = BossState.RECOVER;
+			stateTicks = 0;
+			float mult = phase == 2 ? PHASE2_COOLDOWN_MULT : 1f;
+			pendingCooldown = Math.round(ATTACK_COOLDOWN * mult);
+			previousAttack = null;
+			sameCount = 0;
+			attack = null;
+		}
+	}
+
 	private String idleKey() { return phase == 2 ? "p2idle" : "idle"; }
+	private String interruptKey() { return phase == 2 ? "p2interrupt" : "interrupt"; }
 	private float centerX() { return hitbox.x + hitbox.width / 2f; }
 	private boolean facingRight() { return walkDir == RIGHT; }
 	private float dir() { return facingRight() ? 1f : -1f; }
@@ -339,8 +359,20 @@ public class MagellanImproved extends Enemy {
 		if (window != lastWindow) { hitLanded = false; lastWindow = window; }
 		if (window > 0 && box != null) {
 			debugAttackBox = box;
-			if (!hitLanded && box.intersects(player.getHitbox())) { player.changeHealth(-dmg); hitLanded = true; }
+			if (!hitLanded && box.intersects(player.getHitbox())) {
+				if (isPlayerBlocking(player, centerX())) {
+					// Reuse Player's existing block angle/window; no Player or EnemyManager change is needed.
+					interrupt();
+				} else {
+					player.changeHealth(-dmg);
+					hitLanded = true;
+				}
+			}
 		}
+	}
+
+	private boolean isPlayerBlocking(Player player, float sourceX) {
+		return player.isBlocking() && player.isFacingSource(sourceX);
 	}
 
 	private Rectangle2D.Float frontBox(float reachNative) {
@@ -414,7 +446,11 @@ public class MagellanImproved extends Enemy {
 			float prevX = b.x;
 			b.x += b.vx; b.age++;
 			Rectangle2D.Float box = new Rectangle2D.Float(b.x - size / 2, b.y - size / 2, size, size);
-			if (bulletHitBox(b, prevX).intersects(player.getHitbox())) { player.changeHealth(-BULLET_DAMAGE); bullets.remove(i); }
+			if (bulletHitBox(b, prevX).intersects(player.getHitbox())) {
+				if (isPlayerBlocking(player, b.x)) interrupt();
+				else player.changeHealth(-BULLET_DAMAGE);
+				bullets.remove(i);
+			}
 			else if (!CanMoveHere(box.x, box.y, box.width, box.height, data)) bullets.remove(i); // wall / level edge
 			else if (Math.abs(b.x - playerCenterX) > Game.GAME_WIDTH * 1.2f) bullets.remove(i); // off screen
 		}
@@ -464,6 +500,27 @@ public class MagellanImproved extends Enemy {
 		if (anim.finished && ++deathTicks >= DEATH_HOLD_TICKS) active = false;
 	}
 
+	/**
+	 * Cancels the current interruptible attack and starts the vulnerable stun.
+	 * Player block checks call this directly because the boss's damaging attacks
+	 * are resolved here, while EnemyManager only handles player-to-boss hits.
+	 */
+	public void interrupt() {
+		if (!active || transitioning || state == DEAD || bossState == BossState.INTERRUPTED) return;
+		bossState = BossState.INTERRUPTED;
+		attack = null;
+		stateTicks = 0;
+		interruptTicks = 0;
+		debugAttackBox = null;
+		hitLanded = false;
+		gunFired = false;
+		shockwaveFired = false;
+		blocking = false;
+		blockReleased = false;
+		lastWindow = 0;
+		play(interruptKey(), false, uni(INTERRUPT_FRAME_TICKS), -1);
+	}
+
 	/** Called by EnemyManager for player hits; direction = direction of the hit (+1 right, -1 left). */
 	public void receiveHit(int amount, int direction) {
 		boolean frontal = (walkDir == RIGHT && direction < 0) || (walkDir == LEFT && direction > 0);
@@ -481,7 +538,9 @@ public class MagellanImproved extends Enemy {
 	private void applyDamage(int amount) {
 		if (!active || amount <= 0 || state == DEAD || transitioning) return; // invulnerable in transition
 		int floor = phase == 1 ? maxHealth / 2 : 0; // phase 1 can never drop below 50%
-		currentHealth = Math.max(floor, currentHealth - amount);
+		int damage = bossState == BossState.INTERRUPTED
+				? Math.max(1, Math.round(amount * INTERRUPT_DAMAGE_MULT)) : amount;
+		currentHealth = Math.max(floor, currentHealth - damage);
 		hitFlashTicks = FLASH_TICKS; // never interrupted: no hurt animation, only a flash
 		if (phase == 2 && currentHealth <= 0) {
 			state = DEAD; deathTicks = 0; blocking = false;
@@ -490,16 +549,17 @@ public class MagellanImproved extends Enemy {
 		}
 	}
 
-	/** He is never interrupted: ignore parry stagger and knockback from the shared hit code. */
+	/** Player block handling is resolved at the boss attack source; shared parry/knockback remain ignored. */
 	@Override public void parry() { }
 	@Override public void applyKnockback(int amount, int direction) { }
 
 	@Override
 	public void resetEnemy() {
 		super.resetEnemy();
-		phase = 1; transitionTriggered = false; transitioning = false; blocking = false;
+		phase = 1; transitionTriggered = false; transitioning = false; blocking = false; interruptTicks = 0;
 		shots.clear(); bullets.clear();
-		previousAttack = null; attack = null; sameCount = 0; cooldown = 0; hitFlashTicks = 0; deathTicks = 0;
+		previousAttack = null; attack = null; sameCount = 0; cooldown = 0; pendingCooldown = 0; hitFlashTicks = 0; deathTicks = 0;
+		debugAttackBox = null; hitLanded = false; gunFired = false; shockwaveFired = false; blockReleased = false; lastWindow = 0;
 		bossState = BossState.IDLE; lastBallX = Float.NaN;
 		play("idle", true, uni(IDLE_TICKS), -1);
 	}
@@ -599,6 +659,13 @@ public class MagellanImproved extends Enemy {
 				float w = IMPACT_HIT_WIDTH * s * IMPACT_SCALE, h = IMPACT_HIT_HEIGHT * s * IMPACT_SCALE;
 				g2.drawRect(Math.round(sh.x - w / 2 - xOffset), Math.round(sh.floorY - h), Math.round(w), Math.round(h));
 			}
+			if (bossState == BossState.INTERRUPTED) {
+				g2.setColor(Color.MAGENTA);
+				g2.drawRect(Math.round(hitbox.x - xOffset) - 2, Math.round(hitbox.y) - 2,
+						Math.round(hitbox.width) + 4, Math.round(hitbox.height) + 4);
+				g2.drawString("INTERRUPTED " + Math.max(0, INTERRUPT_STUN_TICKS - interruptTicks),
+						Math.round(hitbox.x - xOffset), Math.round(hitbox.y - 8 * s));
+			}
 		}
 		g2.dispose();
 	}
@@ -671,11 +738,13 @@ public class MagellanImproved extends Enemy {
 		sheet(root, "thrust", 128, 96, true, "rapier");
 		sheet(root, "slash", 128, 96, true, "phase1", "slash");
 		sheet(root, "gun", 96, 96, false, "phase1", "gun");
+		sheet(root, "interrupt", 96, 96, false, "phase1", "interrupt");
 		sheet(root, "bullet", 16, 12, false, "bullet");
 		sheet(root, "transition", 96, 96, false, "transition");
 		sheet(root, "p2idle", 96, 96, false, "phase2", "idle");
 		sheet(root, "p2walk", 96, 96, false, "phase2", "walk");
 		sheet(root, "death", 96, 96, false, "phase2", "death");
+		sheet(root, "p2interrupt", 96, 96, false, "phase2", "interrupt");
 		sheet(root, "dash", 128, 128, false, "dashslash");
 		sheet(root, "raise", 128, 128, false, "raise");
 		sheet(root, "hold", 128, 128, false, "hold");
@@ -697,8 +766,8 @@ public class MagellanImproved extends Enemy {
 	private static final Map<String, Float> FOOT_SHIFT = new HashMap<>();
 	/** Transparent native-px rows below the boots in each body sheet (so feet land on the floor line). */
 	private static final Map<String, Integer> FOOT_PAD = new HashMap<>();
-	private static final String[] BODY_SHEETS = { "idle", "walk", "block", "thrust", "slash", "gun", "transition", "p2idle",
-			"p2walk", "death", "dash", "raise", "hold", "down" };
+	private static final String[] BODY_SHEETS = { "idle", "walk", "block", "thrust", "slash", "gun", "interrupt", "transition", "p2idle",
+			"p2walk", "death", "p2interrupt", "dash", "raise", "hold", "down" };
 	/** Manual vertical nudge in native px (+ = lower the sprite) if feet still look off after auto-measuring. */
 	private static final float FOOT_NUDGE_Y = 0f;
 
