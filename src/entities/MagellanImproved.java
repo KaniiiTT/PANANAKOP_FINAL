@@ -34,6 +34,9 @@ import utilz.LoadSave;
 /**
  * Magellan(improved): separate two-phase boss. The original Magellan is untouched.
  * All timers are update ticks (200 UPS). Distances/speeds named "native" are multiplied by Game.SCALE.
+ *
+ * File map: TUNING > FIELDS > UPDATE > ATTACK CHOICE > ATTACKS > CANNON STORM > PROJECTILES
+ *           > INTERRUPT / TRANSITION / DEATH / DAMAGE > ANIMATION > DRAWING > PROJECTILE DATA > ASSET LOADING
  */
 public class MagellanImproved extends Enemy {
 
@@ -42,25 +45,27 @@ public class MagellanImproved extends Enemy {
 	private static final float ANIM_TIME_SCALE = 1.0f;
 	// --- general
 	private static final int FLASH_TICKS = 16;
-	private static final int INTERRUPT_STUN_TICKS = 240; // vulnerable stun window, including the interrupt animation
-	private static final int INTERRUPT_FRAME_TICKS = 14; // duration of each interrupt frame
-	private static final float INTERRUPT_DAMAGE_MULT = 1.0f; // damage received while interrupted
 	private static final int RECOVER_TICKS = 70;
 	private static final int ATTACK_COOLDOWN = 180;
 	private static final float PHASE2_COOLDOWN_MULT = 0.7f;
 	private static final int CANNON_EXTRA_COOLDOWN = 120;
 	private static final float WALK_SPEED = 0.6f; // native px / tick
 	private static final float ENGAGE_RANGE_TILES = 8f; // farther than this -> walk toward player
-	private static final float RAPIER_MAX_RANGE_TILES = 8f, SLASH_MAX_RANGE_TILES = 3f;
 	private static final int BODY_WIDTH = 48, BODY_HEIGHT = 90; // native, passed to initHitbox
-	// --- attack weights
+	// --- interrupt (player blocked an attack)
+	private static final int INTERRUPT_STUN_TICKS = 240; // vulnerable stun window, including the interrupt animation
+	private static final int INTERRUPT_FRAME_TICKS = 14; // duration of each interrupt frame
+	private static final float INTERRUPT_DAMAGE_MULT = 1.0f; // damage received while interrupted
+	// --- attack weights / ranges
 	private static final int W_RAPIER = 3, W_SLASH = 3, W_GUN = 2, W_DASH = 3, W_CANNON = 2;
+	private static final float RAPIER_MAX_RANGE_TILES = 8f, SLASH_MAX_RANGE_TILES = 3f, ANY_RANGE = Float.POSITIVE_INFINITY;
 	private static final int MAX_SAME_IN_ROW = 2; // never 3 in a row
 	// --- idle / walk frame ticks
 	private static final int IDLE_TICKS = 28, WALK_TICKS = 20;
 	// --- rapier lunge (frame indices are 0-based; GUESSES, tune by eye)
 	private static final int THRUST_FRAME_TICKS = 24, RAPIER_WINDUP_FRAME = 2;
 	private static final int RAPIER_ACTIVE_FROM = 3, RAPIER_ACTIVE_TO = 6;
+	private static final int RAPIER_ACTIVE_TICKS = Math.round((RAPIER_ACTIVE_TO - RAPIER_ACTIVE_FROM + 1) * THRUST_FRAME_TICKS * ANIM_TIME_SCALE);
 	private static final int RAPIER_TELEGRAPH_TICKS = 45, RAPIER_BACKSTEP_TICKS = 30;
 	private static final float RAPIER_BACKSTEP_SPEED = 1.2f, RAPIER_DISTANCE_FRAC = 0.5f; // frac of screen width
 	private static final int RAPIER_DAMAGE = 35, RAPIER_REACH = 70;
@@ -96,7 +101,7 @@ public class MagellanImproved extends Enemy {
 	private static final int BALL_START_MIN = 120, BALL_START_MAX = 200, BALL_END_MIN = 60, BALL_END_MAX = 100;
 	private static final int CANNON_WARNING_TICKS = 200, BALL_FALL_TICKS = 50, ARENA_SAFE_GAP = 100;
 	private static final int WARNING_FRAME_TICKS = 12, FALLING_FRAME_TICKS = 6, IMPACT_FRAME_TICKS = 12;
-	private static final int IMPACT_DAMAGE_FROM = 1, IMPACT_DAMAGE_TO = 3; // sheet idx 1..3 = frames 2..4
+	private static final int IMPACT_DAMAGE_FROM = 1, IMPACT_DAMAGE_TO = 3, IMPACT_LAST_FRAME = 7; // sheet idx 1..3 = frames 2..4
 	private static final int IMPACT_HIT_WIDTH = 44, IMPACT_HIT_HEIGHT = 40; // native, GUESS
 	private static final int CANNON_DAMAGE = 45, FLAME_FRAME_TICKS = 12;
 	/** Cannon storm size multipliers on top of Game.SCALE (1.0 = old size). The impact damage box scales with IMPACT_SCALE. */
@@ -111,25 +116,45 @@ public class MagellanImproved extends Enemy {
 	public static void toggleDebug() { DEBUG_DRAW = !DEBUG_DRAW; }
 	// ==========================================================================
 
+	// ================================ FIELDS ==================================
 	private enum BossState { IDLE, CHOOSE_ATTACK, TELEGRAPH, ATTACK, RECOVER, INTERRUPTED }
-	private enum Attack { RAPIER, SLASH, GUN, BLOCK, DASH, CANNON }
+
+	/** One row per attack: animation sheet, frame ticks, frame to pause on while telegraphing, telegraph ticks, pick weight, max range. */
+	private enum Attack {
+		RAPIER("thrust", THRUST_FRAME_TICKS, RAPIER_WINDUP_FRAME, RAPIER_TELEGRAPH_TICKS, W_RAPIER, RAPIER_MAX_RANGE_TILES),
+		SLASH("slash", SLASH_FRAME_TICKS, SLASH_WINDUP_FRAME, SLASH_TELEGRAPH_TICKS, W_SLASH, SLASH_MAX_RANGE_TILES),
+		GUN("gun", GUN_FRAME_TICKS, GUN_AIM_FRAME, GUN_TELEGRAPH_TICKS, W_GUN, ANY_RANGE),
+		BLOCK("block", BLOCK_FRAME_TICKS, BLOCK_HOLD_FRAME, 0, 0, ANY_RANGE), // only ever follows GUN, never picked
+		DASH("dash", DASH_FRAME_TICKS, DASH_CROUCH_FRAME, DASH_TELEGRAPH_TICKS, W_DASH, ANY_RANGE),
+		CANNON("raise", CANNON_FRAME_TICKS, -1, 0, W_CANNON, ANY_RANGE); // the raise animation itself is the telegraph
+
+		final String sheet;
+		final int frameTicks, pauseFrame, telegraphTicks, weight;
+		final float maxRangeTiles;
+
+		Attack(String sheet, int frameTicks, int pauseFrame, int telegraphTicks, int weight, float maxRangeTiles) {
+			this.sheet = sheet; this.frameTicks = frameTicks; this.pauseFrame = pauseFrame;
+			this.telegraphTicks = telegraphTicks; this.weight = weight; this.maxRangeTiles = maxRangeTiles;
+		}
+	}
+
 	private static final Attack[] POOL_P1 = { Attack.RAPIER, Attack.SLASH, Attack.GUN };
 	private static final Attack[] POOL_P2 = { Attack.DASH, Attack.CANNON };
 
 	private final Random random = new Random();
 	private final Anim anim = new Anim();
+	private final List<Shot> shots = new ArrayList<>();
+	private final List<Bullet> bullets = new ArrayList<>();
 	private BossState bossState = BossState.IDLE;
 	private Attack attack, previousAttack;
-	private int phase = 1, stateTicks, cooldown, pendingCooldown, sameCount;
-	private int hitFlashTicks, transitionTicks, deathTicks, flameTick, interruptTicks;
-	private int attackStep, holdTicks, nextBallIn, blockDuration, lastWindow;
-	private boolean transitionTriggered, transitioning, shakeFired, hitLanded, gunFired, shockwaveFired;
-	private boolean blocking, blockReleased;
+	private int phase = 1, sameCount, cooldown, pendingCooldown;
+	private int stateTicks, interruptTicks, hitFlashTicks, deathTicks;
+	private int attackStep, holdTicks, flameTick, nextBallIn, blockDuration, lastWindow;
+	private boolean transitionTriggered, transitioning, shakeFired;
+	private boolean hitLanded, gunFired, shockwaveFired, blocking, blockReleased;
 	private float lastBallX = Float.NaN, playerCenterX;
 	private int[][] data;
 	private Rectangle2D.Float debugAttackBox;
-	private final List<Shot> shots = new ArrayList<>();
-	private final List<Bullet> bullets = new ArrayList<>();
 
 	public MagellanImproved(float x, float y) {
 		super(x, y, BODY_WIDTH, BODY_HEIGHT, MAGELLAN_IMPROVED);
@@ -138,7 +163,7 @@ public class MagellanImproved extends Enemy {
 		attackBox = new Rectangle2D.Float(x, y, 1, 1);
 		loadSheetsOnce();
 		walkDir = LEFT;
-		play("idle", true, uni(IDLE_TICKS), -1);
+		loop("idle", IDLE_TICKS);
 	}
 
 	// ============================== UPDATE ==============================
@@ -155,58 +180,21 @@ public class MagellanImproved extends Enemy {
 	}
 
 	private void logic(Player player) {
-		if (state == DEAD) {
-			updateDeath();
-			return;
-		}
-		if (transitioning) {
-			updateTransition();
-			return;
-		}
-		if (phase == 1 && !transitionTriggered && currentHealth <= maxHealth / 2) {
-			startTransition();
-			return;
-		}
-		if (bossState == BossState.INTERRUPTED) {
-			updateInterrupted();
-			return;
-		}
+		if (state == DEAD) { updateDeath(); return; }
+		if (transitioning) { updateTransition(); return; }
+		if (phase == 1 && !transitionTriggered && currentHealth <= maxHealth / 2) { startTransition(); return; }
 		if (firstUpdate) firstUpdateCheck(data);
-		if (inAir) {
-			play(idleKey(), true, uni(IDLE_TICKS), -1, true);
-			updateBossInAir();
-			return;
-		}
+		if (inAir) { loop(idleKey(), IDLE_TICKS); updateBossInAir(); return; }
 		switch (bossState) {
 		case IDLE: updateIdle(); break;
 		case CHOOSE_ATTACK: chooseAttack(); break;
 		case TELEGRAPH: updateTelegraph(); break;
 		case ATTACK: updateAttack(player); break;
+		case INTERRUPTED: updateInterrupted(); break;
 		case RECOVER:
-			play(idleKey(), true, uni(IDLE_TICKS), -1, true);
-			if (++stateTicks >= RECOVER_TICKS) {
-				bossState = BossState.IDLE;
-				cooldown = pendingCooldown;
-			}
+			loop(idleKey(), IDLE_TICKS);
+			if (++stateTicks >= RECOVER_TICKS) { bossState = BossState.IDLE; cooldown = pendingCooldown; }
 			break;
-		case INTERRUPTED:
-			// Handled above so the boss cannot act during the stun.
-			break;
-		}
-	}
-
-	private void updateInterrupted() {
-		interruptTicks++;
-		if (anim.finished && !idleKey().equals(anim.key))
-			play(idleKey(), true, uni(IDLE_TICKS), -1);
-		if (interruptTicks >= INTERRUPT_STUN_TICKS) {
-			bossState = BossState.RECOVER;
-			stateTicks = 0;
-			float mult = phase == 2 ? PHASE2_COOLDOWN_MULT : 1f;
-			pendingCooldown = Math.round(ATTACK_COOLDOWN * mult);
-			previousAttack = null;
-			sameCount = 0;
-			attack = null;
 		}
 	}
 
@@ -215,17 +203,26 @@ public class MagellanImproved extends Enemy {
 	private float centerX() { return hitbox.x + hitbox.width / 2f; }
 	private boolean facingRight() { return walkDir == RIGHT; }
 	private float dir() { return facingRight() ? 1f : -1f; }
+	private void faceTarget() { walkDir = playerCenterX >= centerX() ? RIGHT : LEFT; }
+	private int attackCooldown() { return Math.round(ATTACK_COOLDOWN * (phase == 2 ? PHASE2_COOLDOWN_MULT : 1f)); }
 
 	private void updateIdle() {
-		float dist = Math.abs(playerCenterX - centerX());
-		if (dist > ENGAGE_RANGE_TILES * Game.TILES_SIZE) {
-			walkDir = playerCenterX >= centerX() ? RIGHT : LEFT; // walking turns him; attacks only turn in CHOOSE_ATTACK
+		if (Math.abs(playerCenterX - centerX()) > ENGAGE_RANGE_TILES * Game.TILES_SIZE) {
+			faceTarget(); // walking turns him; attacks only turn in CHOOSE_ATTACK
 			moveForward(WALK_SPEED * Game.SCALE);
-			play(phase == 2 ? "p2walk" : "walk", true, uni(WALK_TICKS), -1, true);
+			loop(phase == 2 ? "p2walk" : "walk", WALK_TICKS);
 		} else {
-			play(idleKey(), true, uni(IDLE_TICKS), -1, true);
+			loop(idleKey(), IDLE_TICKS);
 			if (cooldown == 0) bossState = BossState.CHOOSE_ATTACK;
 		}
+	}
+
+	/** Standing still after an attack (or a stun) before the next one. */
+	private void enterRecover(int cooldownAfter) {
+		bossState = BossState.RECOVER;
+		stateTicks = 0;
+		blocking = false;
+		pendingCooldown = cooldownAfter;
 	}
 
 	/** Same landing logic as Magellan: lands the tall hitbox on the first solid tile below his feet. */
@@ -237,12 +234,10 @@ public class MagellanImproved extends Enemy {
 		}
 		int leftTile = Math.max(0, (int) (hitbox.x / Game.TILES_SIZE));
 		int rightTile = Math.min(data[0].length - 1, (int) ((hitbox.x + hitbox.width) / Game.TILES_SIZE));
-		int firstSolidTile = (int) ((hitbox.y + hitbox.height) / Game.TILES_SIZE);
-		while (firstSolidTile < data.length && !IsTileSolid(leftTile, firstSolidTile, data)
-				&& !IsTileSolid(rightTile, firstSolidTile, data))
-			firstSolidTile++;
-		if (firstSolidTile < data.length) {
-			hitbox.y = firstSolidTile * Game.TILES_SIZE - hitbox.height - 1;
+		int tile = (int) ((hitbox.y + hitbox.height) / Game.TILES_SIZE);
+		while (tile < data.length && !IsTileSolid(leftTile, tile, data) && !IsTileSolid(rightTile, tile, data)) tile++;
+		if (tile < data.length) {
+			hitbox.y = tile * Game.TILES_SIZE - hitbox.height - 1;
 			tileY = (int) (hitbox.y / Game.TILES_SIZE);
 			inAir = false;
 			airSpeed = 0;
@@ -257,237 +252,177 @@ public class MagellanImproved extends Enemy {
 
 	// ============================== ATTACK CHOICE ==============================
 	private void chooseAttack() {
-		walkDir = playerCenterX >= centerX() ? RIGHT : LEFT; // the ONLY place he turns for an attack
-		float dist = Math.abs(playerCenterX - centerX());
-		Attack[] pool = phase == 1 ? POOL_P1 : POOL_P2;
-		int total = 0;
-		for (Attack a : pool) total += weightOf(a, dist);
-		Attack pick = null;
-		if (total > 0) {
-			int r = random.nextInt(total);
-			for (Attack a : pool) {
-				int w = weightOf(a, dist);
-				if (r < w) { pick = a; break; }
-				r -= w;
-			}
-		}
-		if (pick == null) { // everything filtered out: take any pool entry that is not the previous one
-			pick = pool[0];
-			for (Attack a : pool) if (a != previousAttack) { pick = a; break; }
-		}
-		if (pick == previousAttack) sameCount++; else sameCount = 1;
+		faceTarget(); // the ONLY place he turns for an attack
+		Attack pick = pickAttack(Math.abs(playerCenterX - centerX()));
+		sameCount = pick == previousAttack ? sameCount + 1 : 1;
 		previousAttack = pick;
 		startAttack(pick);
 	}
 
-	private int weightOf(Attack a, float dist) {
-		if (a == previousAttack && (a == Attack.CANNON || sameCount >= MAX_SAME_IN_ROW)) return 0;
-		switch (a) {
-		case RAPIER: return dist <= RAPIER_MAX_RANGE_TILES * Game.TILES_SIZE ? W_RAPIER : 0;
-		case SLASH: return dist <= SLASH_MAX_RANGE_TILES * Game.TILES_SIZE ? W_SLASH : 0;
-		case GUN: return W_GUN;
-		case DASH: return W_DASH;
-		case CANNON: return W_CANNON;
-		default: return 0;
+	/** Weighted random pick from this phase's pool. */
+	private Attack pickAttack(float dist) {
+		Attack[] pool = phase == 1 ? POOL_P1 : POOL_P2;
+		int total = 0;
+		for (Attack a : pool) total += weightOf(a, dist);
+		if (total > 0) {
+			int r = random.nextInt(total);
+			for (Attack a : pool) {
+				r -= weightOf(a, dist);
+				if (r < 0) return a;
+			}
 		}
+		for (Attack a : pool) if (a != previousAttack) return a; // everything filtered out: any entry that is not the previous one
+		return pool[0];
+	}
+
+	private int weightOf(Attack a, float dist) {
+		boolean tooManyInRow = a == previousAttack && (a == Attack.CANNON || sameCount >= MAX_SAME_IN_ROW);
+		return tooManyInRow || dist > a.maxRangeTiles * Game.TILES_SIZE ? 0 : a.weight;
 	}
 
 	private void startAttack(Attack a) {
 		attack = a;
-		stateTicks = 0;
-		attackStep = 0;
-		lastWindow = 0;
-		hitLanded = false;
-		gunFired = false;
-		shockwaveFired = false;
-		blocking = false;
-		blockReleased = false;
+		clearAttackState();
 		bossState = BossState.TELEGRAPH;
-		switch (a) {
-		case RAPIER: play("thrust", false, uni(THRUST_FRAME_TICKS), RAPIER_WINDUP_FRAME); break;
-		case SLASH: play("slash", false, uni(SLASH_FRAME_TICKS), SLASH_WINDUP_FRAME); break;
-		case GUN: play("gun", false, uni(GUN_FRAME_TICKS), GUN_AIM_FRAME); break;
-		case BLOCK: play("block", false, uni(BLOCK_FRAME_TICKS), BLOCK_HOLD_FRAME); break;
-		case DASH: play("dash", false, uni(DASH_FRAME_TICKS), DASH_CROUCH_FRAME); break;
-		case CANNON: play("raise", false, uni(CANNON_FRAME_TICKS), -1); break;
-		}
+		once(a.sheet, a.frameTicks, a.pauseFrame);
 	}
 
-	private int telegraphTicks(Attack a) {
-		switch (a) {
-		case RAPIER: return RAPIER_TELEGRAPH_TICKS;
-		case SLASH: return SLASH_TELEGRAPH_TICKS;
-		case GUN: return GUN_TELEGRAPH_TICKS;
-		case DASH: return DASH_TELEGRAPH_TICKS;
-		default: return 0; // BLOCK / CANNON: the raise animation itself is the telegraph
-		}
+	/** Clears every per-attack flag so the next attack (or the stun) starts clean. */
+	private void clearAttackState() {
+		stateTicks = attackStep = lastWindow = 0;
+		hitLanded = gunFired = shockwaveFired = blocking = blockReleased = false;
+		debugAttackBox = null;
 	}
 
 	private void updateTelegraph() {
 		stateTicks++;
-		if (attack == Attack.RAPIER && stateTicks <= RAPIER_BACKSTEP_TICKS)
-			moveForward(-RAPIER_BACKSTEP_SPEED * Game.SCALE);
-		boolean timeDone = stateTicks >= telegraphTicks(attack);
+		if (attack == Attack.RAPIER && stateTicks <= RAPIER_BACKSTEP_TICKS) moveForward(-RAPIER_BACKSTEP_SPEED * Game.SCALE);
 		boolean animReady = attack == Attack.CANNON ? anim.finished : anim.atPause();
-		if (!timeDone || !animReady)
-			return;
+		if (stateTicks < attack.telegraphTicks || !animReady) return;
 		bossState = BossState.ATTACK;
 		stateTicks = 0;
 		if (attack == Attack.CANNON) {
-			play("hold", true, uni(CANNON_FRAME_TICKS), -1);
-			holdTicks = 0; flameTick = 0;
-			nextBallIn = BALL_START_MIN + random.nextInt(BALL_START_MAX - BALL_START_MIN + 1);
+			loop("hold", CANNON_FRAME_TICKS);
+			holdTicks = flameTick = 0;
+			nextBallIn = randomBetween(BALL_START_MIN, BALL_START_MAX);
+		} else if (attack == Attack.BLOCK) {
+			blockDuration = randomBetween(BLOCK_MIN_TICKS, BLOCK_MAX_TICKS); // stays paused on its hold frame until released
 		} else {
-			if (attack != Attack.BLOCK) anim.resume(); // block stays paused on its hold frame until released
-			if (attack == Attack.BLOCK) blockDuration = BLOCK_MIN_TICKS + random.nextInt(BLOCK_MAX_TICKS - BLOCK_MIN_TICKS + 1);
+			anim.resume();
 		}
 	}
 
 	// ============================== ATTACKS ==============================
 	private void updateAttack(Player player) {
 		stateTicks++;
-		int idx = anim.index, window = 0, dmg = 0;
-		Rectangle2D.Float box = null;
+		int idx = anim.index, window = 0, dmg = 0; // window: 0 = harmless, 1/2 = which hit of the attack (each can hit once)
+		float reach = 0; // native px in front of the body
+		boolean endsWithAnim = attack != Attack.BLOCK && attack != Attack.CANNON;
 		switch (attack) {
 		case RAPIER:
-			if (idx >= RAPIER_ACTIVE_FROM && idx <= RAPIER_ACTIVE_TO) {
-				window = 1;
-				dmg = RAPIER_DAMAGE;
-				box = frontBox(RAPIER_REACH);
-				int activeTicks = Math.round((RAPIER_ACTIVE_TO - RAPIER_ACTIVE_FROM + 1) * THRUST_FRAME_TICKS * ANIM_TIME_SCALE);
-				moveForward(Game.GAME_WIDTH * RAPIER_DISTANCE_FRAC / activeTicks);
+			if (between(idx, RAPIER_ACTIVE_FROM, RAPIER_ACTIVE_TO)) {
+				window = 1; dmg = RAPIER_DAMAGE; reach = RAPIER_REACH;
+				moveForward(Game.GAME_WIDTH * RAPIER_DISTANCE_FRAC / RAPIER_ACTIVE_TICKS);
 			}
-			if (anim.finished) finishAttack();
 			break;
 		case SLASH:
-			if (idx >= SLASH_HIT1_FROM && idx <= SLASH_HIT1_TO) window = 1;
-			else if (idx >= SLASH_HIT2_FROM && idx <= SLASH_HIT2_TO) window = 2;
-			if (window > 0) {
-				dmg = SLASH_DAMAGE;
-				box = frontBox(SLASH_REACH);
-			}
-			if (anim.finished) finishAttack();
+			window = between(idx, SLASH_HIT1_FROM, SLASH_HIT1_TO) ? 1 : between(idx, SLASH_HIT2_FROM, SLASH_HIT2_TO) ? 2 : 0;
+			dmg = SLASH_DAMAGE; reach = SLASH_REACH;
 			break;
 		case GUN:
-			if (!gunFired && idx >= GUN_FLASH_FRAME) {
-				fireBullet();
-				gunFired = true;
-			}
-			if (anim.finished) finishAttack();
+			if (!gunFired && idx >= GUN_FLASH_FRAME) { fireBullet(); gunFired = true; }
 			break;
 		case BLOCK:
-			if (!blockReleased) {
-				blocking = true;
-				if (stateTicks >= blockDuration) {
-					blocking = false;
-					blockReleased = true;
-					anim.resume();
-				}
-			} else if (anim.finished) finishAttack();
+			if (!blockReleased && stateTicks >= blockDuration) { blockReleased = true; anim.resume(); }
+			blocking = !blockReleased;
+			if (blockReleased && anim.finished) finishAttack();
 			break;
 		case DASH:
-			if (idx >= DASH_MOVE_FROM && idx <= DASH_MOVE_TO) {
-				window = 1;
-				dmg = DASH_DAMAGE;
-				box = frontBox(DASH_REACH);
-				if (Math.abs(playerCenterX - centerX()) > DASH_STOP_DIST * Game.SCALE)
-					moveForward(DASH_SPEED * Game.SCALE);
-			} else if (idx >= DASH_SLASH_FROM && idx <= DASH_SLASH_TO) {
-				window = 2;
-				dmg = DASH_DAMAGE;
-				box = frontBox(DASH_SLASH_REACH);
+			if (between(idx, DASH_MOVE_FROM, DASH_MOVE_TO)) {
+				window = 1; dmg = DASH_DAMAGE; reach = DASH_REACH;
+				if (Math.abs(playerCenterX - centerX()) > DASH_STOP_DIST * Game.SCALE) moveForward(DASH_SPEED * Game.SCALE);
+			} else if (between(idx, DASH_SLASH_FROM, DASH_SLASH_TO)) {
+				window = 2; dmg = DASH_DAMAGE; reach = DASH_SLASH_REACH;
 				moveForward(DASH_SPEED * 0.4f * Game.SCALE);
-				if (!shockwaveFired) {
-					shockwaveFired = true;
-					spawnCrossShockwave();
-				}
+				if (!shockwaveFired) { shockwaveFired = true; spawnCrossShockwave(); }
 			} else if (idx > DASH_SLASH_TO) {
 				moveForward(DASH_SPEED * 0.15f * Game.SCALE); // slide
 			}
-			if (anim.finished) finishAttack();
 			break;
 		case CANNON:
 			updateCannon();
 			break;
 		}
+		if (endsWithAnim && anim.finished) finishAttack();
 		if (window != lastWindow) { hitLanded = false; lastWindow = window; }
-		if (window > 0 && box != null) {
-			debugAttackBox = box;
-			if (!hitLanded && box.intersects(player.getHitbox())) {
-				if (isPlayerBlocking(player, centerX())) {
-					// Reuse Player's existing block angle/window; no Player or EnemyManager change is needed.
-					interrupt();
-				} else {
-					player.changeHealth(-dmg);
-					hitLanded = true;
-				}
-			}
-		}
+		if (window > 0) tryHit(player, frontBox(reach), dmg);
 	}
 
-	private boolean isPlayerBlocking(Player player, float sourceX) {
+	/** A blocked hit deals no damage and interrupts him; Player's own block logic decides what counts as blocked. */
+	private void tryHit(Player player, Rectangle2D.Float box, int dmg) {
+		debugAttackBox = box;
+		if (hitLanded || !box.intersects(player.getHitbox())) return;
+		if (blockedBy(player, centerX())) interrupt();
+		else { player.changeHealth(-dmg); hitLanded = true; }
+	}
+
+	private static boolean blockedBy(Player player, float sourceX) {
 		return player.isBlocking() && player.isFacingSource(sourceX);
 	}
 
 	private Rectangle2D.Float frontBox(float reachNative) {
 		float reach = reachNative * Game.SCALE;
-		float x = facingRight() ? hitbox.x : hitbox.x - reach;
-		return new Rectangle2D.Float(x, hitbox.y, hitbox.width + reach, hitbox.height);
+		return new Rectangle2D.Float(facingRight() ? hitbox.x : hitbox.x - reach, hitbox.y, hitbox.width + reach, hitbox.height);
 	}
 
 	/** TODO: cross shockwave projectile for the end of the dash slash. No art yet, so intentionally empty. */
 	private void spawnCrossShockwave() { }
 
 	private void finishAttack() {
-		if (attack == Attack.GUN) {
-			startAttack(Attack.BLOCK);
-			return;
-		}
-		bossState = BossState.RECOVER;
-		stateTicks = 0;
-		blocking = false;
-		float mult = phase == 2 ? PHASE2_COOLDOWN_MULT : 1f;
-		pendingCooldown = Math.round(ATTACK_COOLDOWN * mult) + (attack == Attack.CANNON ? CANNON_EXTRA_COOLDOWN : 0);
+		if (attack == Attack.GUN) { startAttack(Attack.BLOCK); return; } // gun is always followed by a block
+		enterRecover(attackCooldown() + (attack == Attack.CANNON ? CANNON_EXTRA_COOLDOWN : 0));
 	}
+
+	private static boolean between(int v, int from, int to) { return v >= from && v <= to; }
+	private int randomBetween(int lo, int hi) { return lo + random.nextInt(hi - lo + 1); }
 
 	// ============================== CANNON STORM ==============================
 	private void updateCannon() {
-		if (attackStep == 0) {
-			holdTicks++; flameTick++;
-			if (--nextBallIn <= 0) {
-				spawnShot();
-				float prog = Math.max(0f, Math.min(1f, (holdTicks - (CANNON_HOLD_TICKS - CANNON_RAMP_TICKS)) / (float) CANNON_RAMP_TICKS));
-				int lo = Math.round(BALL_START_MIN + (BALL_END_MIN - BALL_START_MIN) * prog);
-				int hi = Math.round(BALL_START_MAX + (BALL_END_MAX - BALL_START_MAX) * prog);
-				nextBallIn = lo + random.nextInt(hi - lo + 1);
-			}
-			if (holdTicks >= CANNON_HOLD_TICKS) {
-				attackStep = 1;
-				play("down", false, uni(CANNON_FRAME_TICKS), -1);
-			}
-		} else if (anim.finished) finishAttack();
+		if (attackStep == 1) { // lowering the sword
+			if (anim.finished) finishAttack();
+			return;
+		}
+		holdTicks++;
+		flameTick++;
+		if (--nextBallIn <= 0) {
+			spawnShot();
+			float ramp = Math.max(0f, Math.min(1f, (holdTicks - (CANNON_HOLD_TICKS - CANNON_RAMP_TICKS)) / (float) CANNON_RAMP_TICKS));
+			nextBallIn = randomBetween(lerp(BALL_START_MIN, BALL_END_MIN, ramp), lerp(BALL_START_MAX, BALL_END_MAX, ramp));
+		}
+		if (holdTicks >= CANNON_HOLD_TICKS) { attackStep = 1; once("down", CANNON_FRAME_TICKS, -1); }
 	}
 
+	private static int lerp(int a, int b, float t) { return Math.round(a + (b - a) * t); }
+
 	private void spawnShot() {
-		float s = Game.SCALE, levelW = data[0].length * Game.TILES_SIZE;
+		float s = Game.SCALE, levelW = data[0].length * Game.TILES_SIZE, gap = ARENA_SAFE_GAP * s;
 		float left = Math.max(0, playerCenterX - Game.GAME_WIDTH / 2f + 40 * s);
 		float right = Math.min(levelW, playerCenterX + Game.GAME_WIDTH / 2f - 40 * s);
-		if (right <= left) {
-			left = 0;
-			right = levelW;
-		}
-		float gap = ARENA_SAFE_GAP * s, x = left;
-		for (int i = 0; i < 30; i++) {
+		if (right <= left) { left = 0; right = levelW; }
+		float x = left;
+		for (int i = 0; i < 30; i++) { // a few tries at a spot far enough from the previous ball
 			x = left + random.nextFloat() * (right - left);
-			if (Float.isNaN(lastBallX) || Math.abs(x - lastBallX) >= gap) break;
+			if (farFromLastBall(x, gap)) break;
 		}
-		if (!Float.isNaN(lastBallX) && Math.abs(x - lastBallX) < gap) { // fallback: push to whichever side has room
+		if (!farFromLastBall(x, gap)) { // fallback: push to whichever side has room
 			x = lastBallX + gap <= right ? lastBallX + gap : lastBallX - gap;
 			x = Math.max(left, Math.min(right, x));
 		}
 		lastBallX = x;
 		shots.add(new Shot(x, hitbox.y + hitbox.height + 1));
 	}
+
+	private boolean farFromLastBall(float x, float gap) { return Float.isNaN(lastBallX) || Math.abs(x - lastBallX) >= gap; }
 
 	// ============================== PROJECTILES ==============================
 	private void fireBullet() {
@@ -497,57 +432,67 @@ public class MagellanImproved extends Enemy {
 		bullets.add(new Bullet(bx, by, dir() * BULLET_SPEED * s));
 	}
 
-	/** Damage box: swept from last tick's x to this tick's x, and extended downward so it can reach the player. */
-	private Rectangle2D.Float bulletHitBox(Bullet b, float prevX) {
-		float s = Game.SCALE, hw = BULLET_HIT_W * s / 2f, hh = BULLET_HIT_H * s / 2f;
-		float left = Math.min(prevX, b.x) - hw, right = Math.max(prevX, b.x) + hw;
-		return new Rectangle2D.Float(left, b.y - hh, right - left, hh * 2 + BULLET_HIT_DOWN * s);
-	}
-
 	private void updateProjectiles(Player player) {
-		float size = BULLET_WALL_SIZE * Game.SCALE;
 		for (int i = bullets.size() - 1; i >= 0; i--) {
 			Bullet b = bullets.get(i);
-			float prevX = b.x;
-			b.x += b.vx; b.age++;
-			Rectangle2D.Float box = new Rectangle2D.Float(b.x - size / 2, b.y - size / 2, size, size);
-			if (bulletHitBox(b, prevX).intersects(player.getHitbox())) {
-				if (isPlayerBlocking(player, b.x)) interrupt();
+			b.x += b.vx;
+			b.age++;
+			Rectangle2D.Float wall = b.wallBox();
+			if (b.hitBox().intersects(player.getHitbox())) {
+				if (blockedBy(player, b.x)) interrupt();
 				else player.changeHealth(-BULLET_DAMAGE);
 				bullets.remove(i);
+			} else if (!CanMoveHere(wall.x, wall.y, wall.width, wall.height, data) // wall / level edge
+					|| Math.abs(b.x - playerCenterX) > Game.GAME_WIDTH * 1.2f) { // off screen
+				bullets.remove(i);
 			}
-			else if (!CanMoveHere(box.x, box.y, box.width, box.height, data)) bullets.remove(i); // wall / level edge
-			else if (Math.abs(b.x - playerCenterX) > Game.GAME_WIDTH * 1.2f) bullets.remove(i); // off screen
 		}
 		for (int i = shots.size() - 1; i >= 0; i--) {
 			Shot sh = shots.get(i);
 			sh.age++;
-			if (sh.age >= CANNON_WARNING_TICKS) {
-				int impactIdx = 1 + (sh.age - CANNON_WARNING_TICKS) / IMPACT_FRAME_TICKS;
-				if (impactIdx > 7) { shots.remove(i); continue; }
-				if (!sh.hit && impactIdx >= IMPACT_DAMAGE_FROM && impactIdx <= IMPACT_DAMAGE_TO) {
-					float w = IMPACT_HIT_WIDTH * Game.SCALE * IMPACT_SCALE, h = IMPACT_HIT_HEIGHT * Game.SCALE * IMPACT_SCALE;
-					Rectangle2D.Float box = new Rectangle2D.Float(sh.x - w / 2, sh.floorY - h, w, h);
-					if (box.intersects(player.getHitbox())) { player.changeHealth(-CANNON_DAMAGE); sh.hit = true; }
-				}
+			if (!sh.isImpacting()) continue;
+			int frame = sh.impactFrame();
+			if (frame > IMPACT_LAST_FRAME) { shots.remove(i); continue; }
+			if (!sh.hit && between(frame, IMPACT_DAMAGE_FROM, IMPACT_DAMAGE_TO) && sh.hitBox().intersects(player.getHitbox())) {
+				player.changeHealth(-CANNON_DAMAGE); // cannon storm cannot be blocked / interrupted
+				sh.hit = true;
 			}
 		}
 	}
 
-	// ============================== TRANSITION / DEATH ==============================
+	// ============================== INTERRUPT / TRANSITION / DEATH / DAMAGE ==============================
+	/**
+	 * Cancels the current interruptible attack and starts the vulnerable stun.
+	 * Called where his own attacks resolve (tryHit / updateProjectiles) because EnemyManager only handles player-to-boss hits.
+	 */
+	public void interrupt() {
+		if (!active || transitioning || state == DEAD || bossState == BossState.INTERRUPTED) return;
+		bossState = BossState.INTERRUPTED;
+		attack = null;
+		interruptTicks = 0;
+		clearAttackState();
+		once(interruptKey(), INTERRUPT_FRAME_TICKS, -1);
+	}
+
+	private void updateInterrupted() {
+		if (anim.finished) loop(idleKey(), IDLE_TICKS); // stagger animation done: hold the idle pose for the rest of the stun
+		if (++interruptTicks >= INTERRUPT_STUN_TICKS) {
+			previousAttack = null;
+			sameCount = 0;
+			enterRecover(attackCooldown());
+		}
+	}
+
 	private void startTransition() {
-		transitionTriggered = true;
-		transitioning = true;
+		transitionTriggered = transitioning = true;
 		shakeFired = false;
-		transitionTicks = 0;
 		bossState = BossState.IDLE;
 		attack = null;
 		blocking = false;
-		play("transition", false, TRANSITION_TICKS, -1);
+		play("transition", false, TRANSITION_TICKS, -1, false);
 	}
 
 	private void updateTransition() {
-		transitionTicks++;
 		if (!shakeFired && anim.index >= TRANSITION_ROAR_FRAME) {
 			shakeFired = true;
 			screenShake();
@@ -557,77 +502,53 @@ public class MagellanImproved extends Enemy {
 			transitioning = false;
 			phase = 2;
 			bossState = BossState.IDLE;
-			stateTicks = 0;
-			sameCount = 0;
+			stateTicks = sameCount = 0;
 			previousAttack = null;
-			cooldown = Math.round(ATTACK_COOLDOWN * PHASE2_COOLDOWN_MULT);
-			play("p2idle", true, uni(IDLE_TICKS), -1);
+			cooldown = attackCooldown();
+			loop(idleKey(), IDLE_TICKS);
 		}
 	}
 
 	/** Single place to change if your shake call differs. */
 	private void screenShake() { HitEffects.triggerAttackShake(); }
 	/** TODO: boss-music hook (none found in the files provided). */
-	private void onPhase2Music() { }  // Playing.updateMusic uses SoundManager.musicBossEngaged(boolean); no phase-switch call exists yet
+	private void onPhase2Music() { } // Playing.updateMusic uses SoundManager.musicBossEngaged(boolean); no phase-switch call exists yet
 
 	private void updateDeath() {
 		if (anim.finished && ++deathTicks >= DEATH_HOLD_TICKS) active = false;
 	}
 
-	/**
-	 * Cancels the current interruptible attack and starts the vulnerable stun.
-	 * Player block checks call this directly because the boss's damaging attacks
-	 * are resolved here, while EnemyManager only handles player-to-boss hits.
-	 */
-	public void interrupt() {
-		if (!active || transitioning || state == DEAD || bossState == BossState.INTERRUPTED)
-			return;
-		bossState = BossState.INTERRUPTED;
-		attack = null;
-		stateTicks = 0;
-		interruptTicks = 0;
-		debugAttackBox = null;
-		hitLanded = false;
-		gunFired = false;
-		shockwaveFired = false;
-		blocking = false;
-		blockReleased = false;
-		lastWindow = 0;
-		play(interruptKey(), false, uni(INTERRUPT_FRAME_TICKS), -1);
-	}
+	/** True when a block is up and the attacker is in front of him. */
+	private boolean blocksHitFrom(boolean attackerOnRight) { return blocking && attackerOnRight == facingRight(); }
 
 	/** Called by EnemyManager for player hits; direction = direction of the hit (+1 right, -1 left). */
 	public void receiveHit(int amount, int direction) {
-		boolean frontal = (walkDir == RIGHT && direction < 0) || (walkDir == LEFT && direction > 0);
-		if (blocking && frontal)
-			return; // blocked: 0 damage (EnemyManager's DamageUI shows it as blocked)
-		applyDamage(amount);
+		if (direction == 0 || !blocksHitFrom(direction < 0)) applyDamage(amount); // blocked: 0 damage (DamageUI shows it as blocked)
 	}
 
-	/** Other damage sources: frontal test uses the player's position. */
+	/** Other damage sources: the frontal test uses the player's position. */
 	@Override
 	public void hurt(int amount) {
-		if (blocking && (playerCenterX >= centerX()) == facingRight())
-			return;
-		applyDamage(amount);
+		if (!blocksHitFrom(playerCenterX >= centerX())) applyDamage(amount);
 	}
 
 	private void applyDamage(int amount) {
-		if (!active || amount <= 0 || state == DEAD || transitioning)
-			return; // invulnerable in transition
+		if (!active || amount <= 0 || state == DEAD || transitioning) return; // invulnerable in transition
+		int damage = bossState == BossState.INTERRUPTED ? Math.max(1, Math.round(amount * INTERRUPT_DAMAGE_MULT)) : amount;
 		int floor = phase == 1 ? maxHealth / 2 : 0; // phase 1 can never drop below 50%
-		int damage = bossState == BossState.INTERRUPTED
-				? Math.max(1, Math.round(amount * INTERRUPT_DAMAGE_MULT)) : amount;
 		currentHealth = Math.max(floor, currentHealth - damage);
-		hitFlashTicks = FLASH_TICKS; // never interrupted: no hurt animation, only a flash
+		hitFlashTicks = FLASH_TICKS; // no hurt animation, only a flash
 		if (phase == 2 && currentHealth <= 0) {
-			state = DEAD; deathTicks = 0; blocking = false;
-			shots.clear(); bullets.clear();
-			play("death", false, uni(DEATH_FRAME_TICKS), -1);
+			state = DEAD;
+			deathTicks = 0;
+			blocking = false;
+			shots.clear();
+			bullets.clear();
+			once("death", DEATH_FRAME_TICKS, -1);
 		}
 	}
 
-	/** Player block handling is resolved at the boss attack source; shared parry/knockback remain ignored. */
+	/** Player block handling is resolved at the boss attack source; shared parry/knockback stay ignored. */
 	@Override public void parry() { }
 	@Override public void applyKnockback(int amount, int direction) { }
 
@@ -635,40 +556,31 @@ public class MagellanImproved extends Enemy {
 	public void resetEnemy() {
 		super.resetEnemy();
 		phase = 1;
-		transitionTriggered = false;
-		transitioning = false;
-		blocking = false;
-		interruptTicks = 0;
-		shots.clear(); bullets.clear();
-		previousAttack = null;
-		attack = null;
-		sameCount = 0;
-		cooldown = 0;
-		pendingCooldown = 0;
-		hitFlashTicks = 0;
-		deathTicks = 0;
-		debugAttackBox = null;
-		hitLanded = false;
-		gunFired = false;
-		shockwaveFired = false;
-		blockReleased = false;
-		lastWindow = 0;
-		bossState = BossState.IDLE;
+		transitionTriggered = transitioning = false;
+		clearAttackState();
+		attack = previousAttack = null;
+		sameCount = cooldown = pendingCooldown = 0;
+		hitFlashTicks = deathTicks = interruptTicks = 0;
+		shots.clear();
+		bullets.clear();
 		lastBallX = Float.NaN;
-		play("idle", true, uni(IDLE_TICKS), -1);
+		bossState = BossState.IDLE;
+		loop("idle", IDLE_TICKS);
 	}
 
 	// ============================== ANIMATION ==============================
+	/** Per-frame tick list with the global animation speed knob applied. */
 	private static int[] uni(int ticks) { return new int[] { Math.max(1, Math.round(ticks * ANIM_TIME_SCALE)) }; }
 
-	private void play(String key, boolean loop, int[] dur, int pauseAt) { play(key, loop, dur, pauseAt, false); }
+	/** Plays a sheet once (holding its last frame). pauseAt >= 0 freezes on that frame until anim.resume(). */
+	private void once(String key, int frameTicks, int pauseAt) { play(key, false, uni(frameTicks), pauseAt, false); }
 
-	/** keepIfSame = true: do not restart when this animation is already playing (idle/walk loops). */
+	/** Loops a sheet; does nothing if it is already the running animation (idle / walk). */
+	private void loop(String key, int frameTicks) { play(key, true, uni(frameTicks), -1, true); }
+
 	private void play(String key, boolean loop, int[] dur, int pauseAt, boolean keepIfSame) {
 		if (keepIfSame && key.equals(anim.key)) return;
-		BufferedImage[] f = SHEETS.get(key);
-		if (f == null || f.length == 0) return;
-		anim.set(key, f, loop, dur, pauseAt);
+		anim.set(key, SHEETS.get(key), loop, dur, pauseAt);
 	}
 
 	private static final class Anim {
@@ -682,14 +594,12 @@ public class MagellanImproved extends Enemy {
 			key = k; frames = f; loop = l; dur = d; pauseAt = p; index = 0; ticks = 0; finished = false;
 		}
 		void tick() {
-			if (finished || frames.length == 0) return;
-			if (pauseAt >= 0 && index == pauseAt) return;
-			if (++ticks >= dur[Math.min(index, dur.length - 1)]) {
-				ticks = 0;
-				if (index + 1 < frames.length) index++;
-				else if (loop) index = 0;
-				else finished = true; // holds the last frame
-			}
+			if (finished || frames.length == 0 || atPause()) return;
+			if (++ticks < dur[Math.min(index, dur.length - 1)]) return;
+			ticks = 0;
+			if (index + 1 < frames.length) index++;
+			else if (loop) index = 0;
+			else finished = true; // holds the last frame
 		}
 		boolean atPause() { return pauseAt >= 0 && index == pauseAt; }
 		void resume() { pauseAt = -1; ticks = 0; }
@@ -701,105 +611,90 @@ public class MagellanImproved extends Enemy {
 		if (!active) return;
 		Graphics2D g2 = (Graphics2D) g.create();
 		g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-		float s = Game.SCALE;
 		int footX = Math.round(hitbox.x + hitbox.width / 2f - xOffset);
 		int footY = Math.round(hitbox.y + hitbox.height) + 1; // landing leaves him 1 px above the tile top
 
-		for (Shot sh : shots) if (sh.age < CANNON_WARNING_TICKS) drawWarning(g2, sh, xOffset, s);
-
-		BufferedImage f = anim.frame();
-		if (f != null) {
-			if (hitFlashTicks > 0) f = whiteSilhouette(f);
-			int w = Math.round(f.getWidth() * s), h = Math.round(f.getHeight() * s);
-			// Feet sit at (frame center + per-sheet shift); flipping mirrors around that foot point, not the frame center.
-			int fx = Math.round((f.getWidth() / 2f + FOOT_SHIFT.getOrDefault(anim.key, 0f)) * s);
-			int top = footY - h + Math.round((FOOT_PAD.getOrDefault(anim.key, 0) + FOOT_NUDGE_Y) * s);
-			if (facingRight()) g2.drawImage(f, footX - fx, top, w, h, null);
-			else g2.drawImage(f, footX + fx, top, -w, h, null);
-		}
-
-		boolean holding = "hold".equals(anim.key) && bossState == BossState.ATTACK && attackStep == 0;
-		int tipX = 0, tipY = 0;
-		if (holding) {
-			int t = Math.min(SWORD_TIP_OFFSETS.length - 1, anim.index);
-			tipX = Math.round(footX + dir() * SWORD_TIP_OFFSETS[t][0] * s);
-			tipY = Math.round(footY - SWORD_TIP_OFFSETS[t][1] * s);
-			BufferedImage[] fl = SHEETS.get("sword");
-			if (fl != null) {
-				BufferedImage fr = fl[(flameTick / FLAME_FRAME_TICKS) % fl.length];
-				int fw = Math.round(fr.getWidth() * s), fh = Math.round(fr.getHeight() * s);
-				g2.drawImage(fr, tipX - fw / 2, tipY - fh, fw, fh, null); // bottom-center on the tip
-			}
-		}
-
-		for (Shot sh : shots) drawShot(g2, sh, xOffset, s);
-		for (Bullet b : bullets) drawBullet(g2, b, xOffset, s);
-
-		if (DEBUG_DRAW) {
-			g2.setColor(Color.YELLOW);
-			g2.drawRect(Math.round(hitbox.x - xOffset), Math.round(hitbox.y), Math.round(hitbox.width), Math.round(hitbox.height)); // hurtbox/body
-			g2.setColor(Color.GREEN); g2.fillOval(footX - 3, footY - 3, 6, 6); // anchor
-			if (debugAttackBox != null) {
-				g2.setColor(Color.RED);
-				g2.drawRect(Math.round(debugAttackBox.x - xOffset), Math.round(debugAttackBox.y), Math.round(debugAttackBox.width), Math.round(debugAttackBox.height));
-			}
-			if (holding) { g2.setColor(Color.CYAN); g2.fillOval(tipX - 3, tipY - 3, 6, 6); } // sword tip
-			g2.setColor(Color.RED);
-			for (Bullet b : bullets) { // damage box
-				Rectangle2D.Float hb = bulletHitBox(b, b.x - b.vx);
-				g2.drawRect(Math.round(hb.x - xOffset), Math.round(hb.y), Math.round(hb.width), Math.round(hb.height));
-			}
-			for (Shot sh : shots) if (sh.age >= CANNON_WARNING_TICKS) {
-				float w = IMPACT_HIT_WIDTH * s * IMPACT_SCALE, h = IMPACT_HIT_HEIGHT * s * IMPACT_SCALE;
-				g2.drawRect(Math.round(sh.x - w / 2 - xOffset), Math.round(sh.floorY - h), Math.round(w), Math.round(h));
-			}
-			if (bossState == BossState.INTERRUPTED) {
-				g2.setColor(Color.MAGENTA);
-				g2.drawRect(Math.round(hitbox.x - xOffset) - 2, Math.round(hitbox.y) - 2,
-						Math.round(hitbox.width) + 4, Math.round(hitbox.height) + 4);
-				g2.drawString("INTERRUPTED " + Math.max(0, INTERRUPT_STUN_TICKS - interruptTicks),
-						Math.round(hitbox.x - xOffset), Math.round(hitbox.y - 8 * s));
-			}
-		}
+		for (Shot sh : shots) if (sh.isWarning()) drawWarning(g2, sh, xOffset);
+		drawBody(g2, footX, footY);
+		int[] tip = swordTip(footX, footY);
+		if (tip != null) drawSwordFlame(g2, tip);
+		for (Shot sh : shots) drawShot(g2, sh, xOffset);
+		for (Bullet b : bullets) drawBullet(g2, b, xOffset);
+		if (DEBUG_DRAW) drawDebug(g2, xOffset, footX, footY, tip);
 		g2.dispose();
 	}
 
-	private void drawWarning(Graphics2D g2, Shot sh, int xOffset, float s) {
-		BufferedImage[] fs = SHEETS.get("warning");
-		if (fs == null) return;
-		BufferedImage im = fs[(sh.age / WARNING_FRAME_TICKS) % fs.length];
-		int w = Math.round(im.getWidth() * s * WARNING_SCALE), h = Math.round(im.getHeight() * s * WARNING_SCALE);
-		g2.drawImage(im, Math.round(sh.x - xOffset - w / 2f), Math.round(sh.floorY - h / 2f), w, h, null); // center anchor on floor
+	/**
+	 * Draws im scaled by Game.SCALE * scale with its fractional point (ax, ay) (0..1 of width/height) placed at (x, y).
+	 * flip mirrors the sprite around that anchor point.
+	 */
+	private static void drawAt(Graphics2D g2, BufferedImage im, float scale, float x, float y, float ax, float ay, boolean flip) {
+		int w = Math.round(im.getWidth() * Game.SCALE * scale), h = Math.round(im.getHeight() * Game.SCALE * scale);
+		int x0 = Math.round(x - w * (flip ? 1 - ax : ax)), y0 = Math.round(y - h * ay);
+		if (flip) g2.drawImage(im, x0 + w, y0, -w, h, null);
+		else g2.drawImage(im, x0, y0, w, h, null);
 	}
 
-	private void drawShot(Graphics2D g2, Shot sh, int xOffset, float s) {
-		int fallStart = CANNON_WARNING_TICKS - BALL_FALL_TICKS;
-		if (sh.age >= fallStart && sh.age < CANNON_WARNING_TICKS) {
+	/** Feet sit at (frame center + per-sheet shift); flipping mirrors around that foot point, not the frame center. */
+	private void drawBody(Graphics2D g2, int footX, int footY) {
+		BufferedImage f = anim.frame();
+		if (f == null) return;
+		if (hitFlashTicks > 0) f = whiteSilhouette(f);
+		float footFrac = (f.getWidth() / 2f + FOOT_SHIFT.getOrDefault(anim.key, 0f)) / f.getWidth();
+		int padPx = Math.round((FOOT_PAD.getOrDefault(anim.key, 0) + FOOT_NUDGE_Y) * Game.SCALE); // lower the sprite so boots meet the floor
+		drawAt(g2, f, 1f, footX, footY + padPx, footFrac, 1f, !facingRight());
+	}
+
+	/** Sword tip in screen px while he holds the cannon sword up, otherwise null. */
+	private int[] swordTip(int footX, int footY) {
+		if (!"hold".equals(anim.key) || bossState != BossState.ATTACK || attackStep != 0) return null;
+		int[] off = SWORD_TIP_OFFSETS[Math.min(SWORD_TIP_OFFSETS.length - 1, anim.index)];
+		return new int[] { Math.round(footX + dir() * off[0] * Game.SCALE), Math.round(footY - off[1] * Game.SCALE) };
+	}
+
+	private void drawSwordFlame(Graphics2D g2, int[] tip) {
+		BufferedImage[] fl = SHEETS.get("sword");
+		drawAt(g2, fl[(flameTick / FLAME_FRAME_TICKS) % fl.length], 1f, tip[0], tip[1], 0.5f, 1f, false); // bottom-center on the tip
+	}
+
+	private void drawWarning(Graphics2D g2, Shot sh, int xOffset) {
+		BufferedImage[] fs = SHEETS.get("warning");
+		drawAt(g2, fs[(sh.age / WARNING_FRAME_TICKS) % fs.length], WARNING_SCALE, sh.x - xOffset, sh.floorY, 0.5f, 0.5f, false); // center on floor
+	}
+
+	private void drawShot(Graphics2D g2, Shot sh, int xOffset) {
+		if (sh.isFalling()) {
 			BufferedImage[] fs = SHEETS.get("falling");
-			if (fs == null) return;
-			BufferedImage im = fs[(sh.age / FALLING_FRAME_TICKS) % fs.length];
-			float t = (sh.age - fallStart) / (float) BALL_FALL_TICKS; // 0 -> 1, bottom goes from y=0 (just off top) to floor
-			float bottomY = sh.floorY * t;
-			int w = Math.round(im.getWidth() * s * FALLING_SCALE), h = Math.round(im.getHeight() * s * FALLING_SCALE);
-			g2.drawImage(im, Math.round(sh.x - xOffset - w / 2f), Math.round(bottomY - h), w, h, null);
-		} else if (sh.age >= CANNON_WARNING_TICKS) {
+			float bottomY = sh.floorY * sh.fallProgress(); // ball bottom goes from just off the top edge down to the floor
+			drawAt(g2, fs[(sh.age / FALLING_FRAME_TICKS) % fs.length], FALLING_SCALE, sh.x - xOffset, bottomY, 0.5f, 1f, false);
+		} else if (sh.isImpacting()) {
 			BufferedImage[] fs = SHEETS.get("impact");
-			if (fs == null) return;
-			int idx = Math.min(fs.length - 1, 1 + (sh.age - CANNON_WARNING_TICKS) / IMPACT_FRAME_TICKS); // frame 1 skipped
-			BufferedImage im = fs[idx];
-			int w = Math.round(im.getWidth() * s * IMPACT_SCALE), h = Math.round(im.getHeight() * s * IMPACT_SCALE);
-			g2.drawImage(im, Math.round(sh.x - xOffset - w / 2f), Math.round(sh.floorY - h), w, h, null); // bottom-center on floor
+			drawAt(g2, fs[Math.min(fs.length - 1, sh.impactFrame())], IMPACT_SCALE, sh.x - xOffset, sh.floorY, 0.5f, 1f, false); // bottom-center on floor
 		}
 	}
 
-	private void drawBullet(Graphics2D g2, Bullet b, int xOffset, float s) {
+	private void drawBullet(Graphics2D g2, Bullet b, int xOffset) {
 		BufferedImage[] fs = SHEETS.get("bullet");
-		if (fs == null) return;
-		BufferedImage im = fs[(b.age / BULLET_FRAME_TICKS) % fs.length];
-		int w = Math.round(im.getWidth() * s * BULLET_SCALE), h = Math.round(im.getHeight() * s * BULLET_SCALE);
-		int x0 = Math.round(b.x - xOffset - w / 2f), y0 = Math.round(b.y - h / 2f);
-		if (b.vx >= 0) g2.drawImage(im, x0, y0, w, h, null);
-		else g2.drawImage(im, x0 + w, y0, -w, h, null);
+		drawAt(g2, fs[(b.age / BULLET_FRAME_TICKS) % fs.length], BULLET_SCALE, b.x - xOffset, b.y, 0.5f, 0.5f, b.vx < 0);
+	}
+
+	private void drawDebug(Graphics2D g2, int xOffset, int footX, int footY, int[] tip) {
+		g2.setColor(Color.YELLOW); outline(g2, hitbox, xOffset); // hurtbox / body
+		g2.setColor(Color.GREEN); g2.fillOval(footX - 3, footY - 3, 6, 6); // anchor
+		g2.setColor(Color.RED); // everything that can hurt the player
+		if (debugAttackBox != null) outline(g2, debugAttackBox, xOffset);
+		for (Bullet b : bullets) outline(g2, b.hitBox(), xOffset);
+		for (Shot sh : shots) if (sh.isImpacting()) outline(g2, sh.hitBox(), xOffset);
+		if (tip != null) { g2.setColor(Color.CYAN); g2.fillOval(tip[0] - 3, tip[1] - 3, 6, 6); } // sword tip
+		if (bossState == BossState.INTERRUPTED) {
+			g2.setColor(Color.MAGENTA);
+			g2.drawRect(Math.round(hitbox.x - xOffset) - 2, Math.round(hitbox.y) - 2, Math.round(hitbox.width) + 4, Math.round(hitbox.height) + 4);
+			g2.drawString("INTERRUPTED " + Math.max(0, INTERRUPT_STUN_TICKS - interruptTicks), Math.round(hitbox.x - xOffset), Math.round(hitbox.y - 8 * Game.SCALE));
+		}
+	}
+
+	private static void outline(Graphics2D g2, Rectangle2D.Float r, int xOffset) {
+		g2.drawRect(Math.round(r.x - xOffset), Math.round(r.y), Math.round(r.width), Math.round(r.height));
 	}
 
 	private static final Map<BufferedImage, BufferedImage> WHITE = new HashMap<>();
@@ -809,17 +704,53 @@ public class MagellanImproved extends Enemy {
 
 	// ============================== PROJECTILE DATA ==============================
 	private static final class Bullet {
-		float x, y, vx; int age;
+		float x, y, vx;
+		int age;
 		Bullet(float x, float y, float vx) { this.x = x; this.y = y; this.vx = vx; }
+
+		/** Small square used only for wall collision. */
+		Rectangle2D.Float wallBox() {
+			float size = BULLET_WALL_SIZE * Game.SCALE;
+			return new Rectangle2D.Float(x - size / 2, y - size / 2, size, size);
+		}
+
+		/** Damage box: swept from last tick's x to this tick's x, and extended downward so it can reach the player. */
+		Rectangle2D.Float hitBox() {
+			float s = Game.SCALE, hw = BULLET_HIT_W * s / 2f, hh = BULLET_HIT_H * s / 2f, prevX = x - vx;
+			float left = Math.min(prevX, x) - hw, right = Math.max(prevX, x) + hw;
+			return new Rectangle2D.Float(left, y - hh, right - left, hh * 2 + BULLET_HIT_DOWN * s);
+		}
 	}
 
+	/** One falling cannonball. Life: warning marker (the last BALL_FALL_TICKS of it the ball falls) > impact explosion. */
 	private static final class Shot {
-		final float x, floorY; int age; boolean hit;
+		final float x, floorY;
+		int age;
+		boolean hit;
 		Shot(float x, float floorY) { this.x = x; this.floorY = floorY; }
+
+		boolean isWarning() { return age < CANNON_WARNING_TICKS; }
+		boolean isFalling() { return isWarning() && age >= CANNON_WARNING_TICKS - BALL_FALL_TICKS; }
+		boolean isImpacting() { return age >= CANNON_WARNING_TICKS; }
+		float fallProgress() { return (age - (CANNON_WARNING_TICKS - BALL_FALL_TICKS)) / (float) BALL_FALL_TICKS; } // 0 -> 1
+		int impactFrame() { return 1 + (age - CANNON_WARNING_TICKS) / IMPACT_FRAME_TICKS; } // sheet frame 0 is skipped
+
+		Rectangle2D.Float hitBox() {
+			float w = IMPACT_HIT_WIDTH * Game.SCALE * IMPACT_SCALE, h = IMPACT_HIT_HEIGHT * Game.SCALE * IMPACT_SCALE;
+			return new Rectangle2D.Float(x - w / 2, floorY - h, w, h);
+		}
 	}
 
 	// ============================== ASSET LOADING ==============================
 	private static final Map<String, BufferedImage[]> SHEETS = new HashMap<>();
+	/** Native-px offset of the feet from the frame center, per sheet key (right-facing). Default 0. */
+	private static final Map<String, Float> FOOT_SHIFT = new HashMap<>();
+	/** Transparent native-px rows below the boots in each body sheet (so feet land on the floor line). */
+	private static final Map<String, Integer> FOOT_PAD = new HashMap<>();
+	private static final String[] BODY_SHEETS = { "idle", "walk", "block", "thrust", "slash", "gun", "interrupt", "transition", "p2idle",
+			"p2walk", "death", "p2interrupt", "dash", "raise", "hold", "down" };
+	/** Manual vertical nudge in native px (+ = lower the sprite) if feet still look off after auto-measuring. */
+	private static final float FOOT_NUDGE_Y = 0f;
 	private static boolean loaded;
 
 	private static synchronized void loadSheetsOnce() {
@@ -848,22 +779,11 @@ public class MagellanImproved extends Enemy {
 		sheet(root, "warning", 32, 16, false, "warning");
 		sheet(root, "impact", 48, 48, false, "impact");
 		// Wider sheets can have the feet off-center. Align them to the idle pose's feet. Add other keys here if they drift.
-		FOOT_SHIFT.put("block", footShift("block"));
-		FOOT_SHIFT.put("slash", footShift("slash"));
-		FOOT_SHIFT.put("thrust", footShift("thrust"));
+		for (String k : new String[] { "block", "slash", "thrust" }) FOOT_SHIFT.put(k, footShift(k));
 		// Transparent rows under the boots make a sprite float. Measure them per sheet (frame 0 = standing/crouch pose).
 		for (String k : BODY_SHEETS) FOOT_PAD.put(k, footPad(k));
 		loaded = true;
 	}
-
-	/** Native-px offset of the feet from the frame center, per sheet key (right-facing). Default 0. */
-	private static final Map<String, Float> FOOT_SHIFT = new HashMap<>();
-	/** Transparent native-px rows below the boots in each body sheet (so feet land on the floor line). */
-	private static final Map<String, Integer> FOOT_PAD = new HashMap<>();
-	private static final String[] BODY_SHEETS = { "idle", "walk", "block", "thrust", "slash", "gun", "interrupt", "transition", "p2idle",
-			"p2walk", "death", "p2interrupt", "dash", "raise", "hold", "down" };
-	/** Manual vertical nudge in native px (+ = lower the sprite) if feet still look off after auto-measuring. */
-	private static final float FOOT_NUDGE_Y = 0f;
 
 	private static int footPad(String key) {
 		BufferedImage f = SHEETS.get(key)[0];
@@ -878,7 +798,8 @@ public class MagellanImproved extends Enemy {
 
 	/** Mean x of the lowest opaque rows = where the feet are in this frame. */
 	private static float detectFootX(BufferedImage im) {
-		int rows = 0; long sum = 0, n = 0;
+		int rows = 0;
+		long sum = 0, n = 0;
 		for (int y = im.getHeight() - 1; y >= 0 && rows < 4; y--) {
 			boolean any = false;
 			for (int x = 0; x < im.getWidth(); x++)
@@ -916,14 +837,13 @@ public class MagellanImproved extends Enemy {
 		try {
 			BufferedImage img = ImageIO.read(p.toFile());
 			int cols = Math.max(1, img.getWidth() / cw), rows = Math.max(1, img.getHeight() / ch);
-			int last = cols * rows - 1;
 			boolean[] filled = new boolean[cols * rows];
-			int used = 0;
+			int used = 0, last = filled.length - 1;
 			for (int i = 0; i < filled.length; i++) {
 				filled[i] = cellHasPixels(img, (i % cols) * cw, (i / cols) * ch, cw, ch);
-				if (filled[i]) { used++; }
+				if (filled[i]) used++;
 			}
-			if (trimTrailing) { while (last > 0 && !filled[last]) last--; }
+			if (trimTrailing) while (last > 0 && !filled[last]) last--;
 			BufferedImage[] f = new BufferedImage[last + 1];
 			for (int i = 0; i <= last; i++) f[i] = img.getSubimage((i % cols) * cw, (i / cols) * ch, cw, ch);
 			SHEETS.put(key, f);
