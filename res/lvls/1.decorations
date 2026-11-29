@@ -1,61 +1,139 @@
-128	256	192	96	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Canopy 01.png
-1056	256	192	96	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Canopy 01.png
-2112	192	160	160	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Canopy.png
-2816	256	192	96	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Canopy 01.png
-256	192	48	64	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Banner 01.png
-1184	192	48	64	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Banner 02.png
-2144	160	48	64	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Banner 03.png
-2912	192	48	64	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Banner 01.png
-40	272	80	80	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Quest Board.png
-192	300	64	52	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Table 01.png
-1120	288	64	64	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Cart 02.png
-1024	312	36	40	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Wooden Crate.png
-1248	312	36	40	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Wooden Barrel.png
-2144	300	64	52	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Table 02 .png
-2816	312	36	40	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Wooden Barrel.png
-2976	312	36	40	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Wooden Crate.png
-384	304	40	48	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plants 01.png
-1312	304	40	48	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plants 03.png
-2304	304	40	48	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plants 05.png
-2944	304	40	48	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plants 02.png
-352	320	28	32	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Bucket.png
-256	316	44	36	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Hay 01.png
-768	272	52	80	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 06.png
-1792	272	52	80	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 01.png
-2336	272	52	80	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 01.png
-3136	272	52	80	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 06.png
-4672	272	52	80	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 01.png
-5472	272	52	80	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 06.png
-5632	256	96	96	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Decor Roof 01.png
-560	192	112	160	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
-1424	192	112	160	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Tall.png
-2304	192	112	160	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
-3344	192	112	160	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Tall.png
-4080	192	112	160	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
-4976	192	112	160	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Tall.png
-5904	192	112	160	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
-480	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 01.png
-960	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 02.png
-1520	318	72	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 03.png
-1872	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 01.png
-2656	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 02.png
-3216	318	72	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 03.png
-3744	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 01.png
-4480	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 02.png
-4720	318	72	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 03.png
-5376	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 01.png
-5776	318	52	34	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 02.png
-720	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 01.png
-880	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 02.png
-1328	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 03.png
-1712	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 04.png
-2160	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 01.png
-2480	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 02.png
-2928	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 03.png
-3520	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 04.png
-3904	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 01.png
-4592	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 02.png
-4848	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 03.png
-5264	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 04.png
-5632	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 01.png
-6080	304	36	48	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 02.png
+40	272	80	80	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Quest Board.png
+647	289	64	64	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Cart 02.png
+1248	312	36	40	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Wooden Barrel.png
+2144	274	40	48	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plants 05.png
+1750	240	52	80	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 01.png
+2296	274	52	80	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 01.png
+3101	177	52	80	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 06.png
+4672	272	52	80	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 01.png
+5472	272	52	80	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 06.png
+378	212	112	160	0	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
+1098	173	112	160	0	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Tall.png
+2077	180	112	160	0	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
+2988	77	112	160	0	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Tall.png
+3759	212	112	160	0	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
+5679	114	112	160	0	pananakop_modern_assets/Environment/Stage1 Village/Village Tree Broad.png
+473	253	52	34	90	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 01.png
+1185	219	72	34	90	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 03.png
+2175	219	52	34	90	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 02.png
+3075	116	72	34	90	pananakop_modern_assets/Environment/Stage1 Village/Village Shrub 03.png
+1712	304	36	48	0	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 04.png
+5264	304	36	48	0	pananakop_modern_assets/Environment/Stage1 Village/Village Grass 04.png
+199	288	64	64	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Wide Door 02.png
+160	266	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+91	266	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+232	267	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+300	266	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+80	200	147	67	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof A 05.png
+227	200	147	67	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof A 04.png
+175	245	53	53	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Window 04.png
+196	246	53	53	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Window 04.png
+222	245	53	53	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Window 04.png
+326	313	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Box.png
+305	312	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Box.png
+318	289	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Box.png
+101	313	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Fence 02.png
+356	312	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Fence 02.png
+381	313	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Fence 02.png
+351	290	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Fastening.png
+425	313	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Signpost 01.png
+335	318	81	40	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+280	317	81	40	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+98	266	40	40	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 02.png
+130	266	40	40	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 02.png
+119	299	40	40	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 02.png
+289	265	40	40	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 02.png
+260	300	40	40	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 02.png
+156	289	40	40	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Banner 01.png
+121	314	40	40	0	pananakop_modern_assets/Environment/Ancient_Titan_Remains_2D_Platformer_Tileset_Environment - Spear.png
+103	323	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Bush 01.png
+77	322	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Bush 01.png
+3958	288	64	64	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Wide Door 04.png
+3912	263	32	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+3923	271	66	83	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+4058	272	66	83	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+3993	271	66	83	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+3857	270	66	83	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+3835	203	154	70	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 05.png
+3988	203	154	70	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 04.png
+3900	285	40	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Stone Window 01.png
+4038	296	40	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Stone Window 03.png
+3967	270	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3976	270	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3985	270	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3994	270	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3999	271	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3999	271	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+4001	270	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3965	278	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3965	278	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3973	277	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3982	276	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3989	276	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3997	276	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+4005	279	16	16	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Pillar 05.png
+3972	232	32	32	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Window 04.png
+2500	289	64	64	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Wide Door 03.png
+2462	267	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+2530	266	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+2393	267	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+2599	267	69	86	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+2531	205	144	65	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 04.png
+2532	204	144	65	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 04.png
+2388	204	144	65	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 05.png
+2499	256	40	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Stone Window 01.png
+2527	256	40	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Stone Window 01.png
+2440	289	40	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Stone Window 03.png
+2583	292	40	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Stone Window 03.png
+2516	222	32	32	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Window 04.png
+1314	288	32	64	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Door 03.png
+1327	291	48	60	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+1363	291	48	60	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+1238	290	48	60	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 01.png
+1284	291	48	60	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof B 03.png
+1236	255	88	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof A 05.png
+1323	255	88	40	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Roof A 04.png
+1276	304	32	32	0	pananakop_modern_assets/Building/Cartoon_Medieval_Field_Work_Level_Set_Building - Window 03.png
+1199	288	64	64	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plow.png
+1347	321	32	32	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plants 04.png
+1372	322	32	32	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Plants 04.png
+1248	320	32	32	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Wooden Barrel.png
+1261	321	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Bush 01.png
+1123	290	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+1449	324	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+1418	341	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+1419	334	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+1431	342	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+1175	341	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+1167	333	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+1157	340	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+1149	287	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 03.png
+1421	305	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 02.png
+699	302	49	49	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 04.png
+699	302	49	49	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 04.png
+658	284	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 02.png
+5716	226	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+5837	535	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+4869	322	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Plant 01.png
+4089	324	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Plant 01.png
+3860	323	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Plant 01.png
+4173	337	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+4192	335	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+4180	344	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+4191	341	32	16	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Rock 01.png
+3739	191	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Signpost 01.png
+3274	173	150	92	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Root.png
+3269	229	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+3365	228	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+3305	233	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+3235	228	64	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Leaves.png
+3333	199	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 01.png
+3907	290	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 01.png
+4042	295	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 01.png
+3963	274	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 01.png
+3986	274	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 01.png
+3971	226	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Ivy 01.png
+3649	193	32	32	0	pananakop_modern_assets/Environment/World_Tree_Roots_2D_Platformer_Tileset_Environment - Fireplace.png
+4528	288	64	64	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Cart 01.png
+4571	224	64	64	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Cart 02.png
+4578	435	32	32	0	pananakop_modern_assets/Environment/Cartoon_Medieval_Field_Work_Level_Set_Environment - Fence 02.png
