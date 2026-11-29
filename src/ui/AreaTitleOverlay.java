@@ -39,6 +39,11 @@ public class AreaTitleOverlay {
 			remaining = Math.max(0, remaining - dt);
 	}
 
+	/** Returns true while the area announcement is still visible. */
+	public boolean isShowing() {
+		return currentTitle != null && remaining > 0;
+	}
+
 	public void draw(Graphics graphics) {
 		if (currentTitle == null || remaining <= 0)
 			return;
