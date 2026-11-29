@@ -44,6 +44,7 @@ public final class SoundManager {
 	private static MusicDirector music;
 	/** Read without any lock, so a gameplay sound can never wait on the legacy clip player's lock. */
 	private static volatile audio.PlayerSounds playerSounds;
+	private static volatile audio.EnemySounds enemySounds;
 	private static boolean musicMuted;
 	private static boolean pausedState;
 	private static boolean shutdownHookAdded;
@@ -61,6 +62,7 @@ public final class SoundManager {
 			engine.setBusMuted(audio.Bus.SFX, muted);
 			music = new MusicDirector(engine, MusicZones.defaultWorld());
 			playerSounds = new audio.PlayerSounds(engine);
+			enemySounds = new audio.EnemySounds(engine);
 			if (!shutdownHookAdded) {
 				shutdownHookAdded = true;
 				Runtime.getRuntime().addShutdownHook(new Thread(SoundManager::shutdown, "PANANAKOP-audio-shutdown"));
@@ -90,6 +92,17 @@ public final class SoundManager {
 		audio.PlayerSounds ps = playerSounds;
 		if (ps != null)
 			ps.stop(sound);
+	}
+
+	/** Plays a preloaded enemy or miniboss sound on the shared SFX bus. */
+	public static void enemySound(audio.EnemySound sound) {
+		audio.EnemySounds es = enemySounds;
+		if (es == null) {
+			music();
+			es = enemySounds;
+		}
+		if (es != null)
+			es.play(sound);
 	}
 
 	/** Main menu, character select and options screens. Cheap to call every update. */
@@ -163,6 +176,7 @@ public final class SoundManager {
 			engine = null;
 			music = null; // a later call (e.g. another test run in the editor) builds a fresh engine
 			playerSounds = null;
+			enemySounds = null;
 			pausedState = false;
 		}
 	}

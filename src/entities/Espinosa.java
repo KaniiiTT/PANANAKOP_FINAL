@@ -14,6 +14,8 @@ import effects.HitEffects;
 import main.Game;
 import ui.BossUI;
 import utilz.LoadSave;
+import utilz.SoundManager;
+import audio.EnemySound;
 
 /**
  * Espinosa miniboss. Self-contained: owns its animation, AI and drawing, like Magellan.
@@ -173,6 +175,9 @@ public class Espinosa extends Enemy {
 	private boolean dashStarted;
 	private float dashRemaining;
 	private int lastAttackShakeFrame = -1;
+	private int lastAttackSoundFrame = -1;
+	private int dashSoundIndex;
+	private int walkSoundIndex;
 
 	public Espinosa(float x, float y) {
 		super(x, y, size(), size(), ESPINOSA);
@@ -217,6 +222,8 @@ public class Espinosa extends Enemy {
 		}
 		case DEAD -> {
 			if (animFinished) {
+				if (deathHoldTimer == 0f)
+					SoundManager.enemySound(EnemySound.DEATH_FALL);
 				deathHoldTimer += UPDATE_DT;
 				if (deathHoldTimer >= DEAD_HOLD_SECONDS) {
 					defeated = true;
@@ -289,6 +296,7 @@ public class Espinosa extends Enemy {
 		dashStarted = false;
 		dashRemaining = 0f;
 		lastAttackShakeFrame = -1;
+		lastAttackSoundFrame = -1;
 		changePhase(Phase.ATTACK);
 		setAnim(a.anim);
 	}
@@ -303,6 +311,7 @@ public class Espinosa extends Enemy {
 				dashStarted = false;
 				dashRemaining = 0f;
 				lastAttackShakeFrame = -1;
+				lastAttackSoundFrame = -1;
 				setAnim(Anim.ATTACK_2);
 			}
 			return;
@@ -322,6 +331,10 @@ public class Espinosa extends Enemy {
 			HitEffects.triggerAttackShake();
 			lastAttackShakeFrame = frame;
 		}
+		if (frame >= a.hitFirst && frame <= a.hitLast && frame != lastAttackSoundFrame) {
+			playAttackSound(a);
+			lastAttackSoundFrame = frame;
+		}
 		if (!hitLanded && frame >= a.hitFirst && frame <= a.hitLast)
 			tryHitPlayer(a, player);
 
@@ -340,6 +353,8 @@ public class Espinosa extends Enemy {
 		if (!dashStarted) {
 			dashStarted = true;
 			dashRemaining = px(BASH_DISTANCE);
+			EnemySound[] dashSounds = { EnemySound.DASH_1, EnemySound.DASH_2, EnemySound.DASH_3 };
+			SoundManager.enemySound(dashSounds[dashSoundIndex++ % dashSounds.length]);
 		}
 		// Constant speed: the whole distance is covered across the dash frames.
 		int dashFrames = BASH_DASH_LAST - BASH_DASH_FIRST + 1;
@@ -395,7 +410,10 @@ public class Espinosa extends Enemy {
 		if (currentHealth <= 0) {
 			currentHealth = 0;
 			die();
-		} else if (phase != Phase.ATTACK && phase != Phase.STAGGER) {
+		} else {
+			SoundManager.enemySound(EnemySound.HURT);
+			if (phase == Phase.ATTACK || phase == Phase.STAGGER)
+				return;
 			// Stagger only when not attacking; hits during a stagger don't extend it.
 			resumePhase = phase;
 			staggerTimer = STAGGER_SECONDS;
@@ -406,6 +424,7 @@ public class Espinosa extends Enemy {
 
 	private void die() {
 		clearAttackState();
+		SoundManager.enemySound(EnemySound.DEATH);
 		changePhase(Phase.DEAD);
 		state = DEAD; // lets EnemyManager's existing "already dead" checks skip him
 		setAnim(Anim.DEAD);
@@ -435,6 +454,8 @@ public class Espinosa extends Enemy {
 		if (next == anim)
 			return;
 		anim = next;
+		if (next == Anim.IDLE)
+			SoundManager.enemySound(EnemySound.IDLE);
 		frame = 0;
 		frameTimer = 0f;
 		deathHoldTimer = 0f;
@@ -458,7 +479,17 @@ public class Espinosa extends Enemy {
 					return;
 				}
 			}
+			if (anim == Anim.WALKING && (frame == 1 || frame == 5))
+				SoundManager.enemySound(walkSoundIndex++ % 2 == 0 ? EnemySound.WALK_1 : EnemySound.WALK_2);
 		}
+	}
+
+	private void playAttackSound(Attack attack) {
+		SoundManager.enemySound(switch (attack) {
+		case ATTACK_1 -> EnemySound.ATTACK_1;
+		case ATTACK_2 -> EnemySound.ATTACK_2;
+		case ATTACK_3 -> EnemySound.ATTACK_3;
+		});
 	}
 
 	private void faceTowards(Player player) {

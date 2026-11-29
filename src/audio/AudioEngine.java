@@ -171,6 +171,28 @@ public final class AudioEngine {
 	}
 
 	/**
+	 * Loads a small set of latency-sensitive effects before returning. Player actions use this during audio
+	 * initialization so the first attack, jump, or hit is not lost while the async loader is still decoding it.
+	 */
+	public void preloadAndWait(String... ids) {
+		if (loader == null) {
+			for (String id : ids)
+				library.get(id);
+			return;
+		}
+		try {
+			loader.submit(() -> {
+				for (String id : ids)
+					library.get(id);
+			}).get();
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		} catch (java.util.concurrent.ExecutionException | java.util.concurrent.RejectedExecutionException ignored) {
+			// Audio is optional; gameplay can continue silently if the loader is shutting down.
+		}
+	}
+
+	/**
 	 * Plays a short effect right now on its bus (SFX mute and the volume slider apply). Never blocks: if the sound
 	 * is not decoded yet it is loaded in the background and this call returns null. Returns null as well if no
 	 * voice is free.

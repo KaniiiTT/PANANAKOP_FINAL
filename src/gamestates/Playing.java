@@ -153,6 +153,9 @@ public class Playing extends State implements Statemethods {
 
     public void update(float dt) {
         SoundManager.musicPaused(paused);
+        // Damage numbers own their lifetime; update them every tick, including while
+        // gameplay is paused/frozen, so they can never remain on screen indefinitely.
+        enemyManager.updateDamageUI(dt);
         hitEffects.update(dt);
         player.updateFlash(dt);
         enemyManager.updateFlash(dt);

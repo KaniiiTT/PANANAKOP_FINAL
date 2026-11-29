@@ -1,0 +1,36 @@
+package audio;
+
+/** Sound cues used by the Espinosa miniboss. */
+public enum EnemySound {
+	ATTACK_1("espinosa_attack_1", Group.ATTACK, 80),
+	ATTACK_2("espinosa_attack_2", Group.ATTACK, 80),
+	ATTACK_3("espinosa_attack_3", Group.ATTACK, 80),
+	DASH_1("espinosa_dash_1", Group.DASH, 100),
+	DASH_2("espinosa_dash_2", Group.DASH, 100),
+	DASH_3("espinosa_dash_3", Group.DASH, 100),
+	HURT("espinosa_hurt", Group.CONDITION, 120),
+	DEATH("espinosa_death", Group.CONDITION, 500),
+	DEATH_FALL("espinosa_death_fall", Group.DEATH, 500),
+	IDLE("espinosa_idle", Group.AMBIENCE, 1000),
+	WALK_1("espinosa_walk_1", Group.FOOTSTEP, 80),
+	WALK_2("espinosa_walk_2", Group.FOOTSTEP, 80),
+	RUN_1("espinosa_run_1", Group.FOOTSTEP, 80),
+	RUN_2("espinosa_run_2", Group.FOOTSTEP, 80),
+	RUN_3("espinosa_run_3", Group.FOOTSTEP, 80);
+
+	public enum Group { ATTACK, DASH, CONDITION, DEATH, AMBIENCE, FOOTSTEP }
+
+	private final String id;
+	private final Group group;
+	private final int cooldownMs;
+
+	EnemySound(String id, Group group, int cooldownMs) {
+		this.id = id;
+		this.group = group;
+		this.cooldownMs = cooldownMs;
+	}
+
+	public String id() { return id; }
+	public Group group() { return group; }
+	public int cooldownMs() { return cooldownMs; }
+}

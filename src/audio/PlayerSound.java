@@ -17,6 +17,7 @@ public enum PlayerSound {
 	ATTACK_1("player_attack_1", Group.ATTACK, 60),
 	ATTACK_2("player_attack_2", Group.ATTACK, 60),
 	ATTACK_3("player_attack_3", Group.ATTACK, 60),
+	ATTACK_4("player_attack_4", Group.ATTACK, 60),
 	SLASH_HIT("player_slash_hit", Group.SLASH_HIT, 70),
 	BLOCK("player_block", Group.GUARD, 250),
 	PARRY("player_parry", Group.GUARD, 250),
@@ -24,7 +25,9 @@ public enum PlayerSound {
 	DEATH("player_death", Group.CONDITION, 1500),
 	HEAL("player_heal", Group.HEAL, 300),
 	SPECIAL_CHARGE("player_special_charge", Group.SPECIAL, 300),
-	SPECIAL_RELEASE("player_special_release", Group.SPECIAL, 300);
+	SPECIAL_RELEASE("player_special_release", Group.SPECIAL, 300),
+	ULTIMATE("player_ultimate", Group.SPECIAL, 300),
+	VICTORY("player_victory", Group.CONDITION, 1000);
 
 	/** Sounds in the same group cut each other off. */
 	public enum Group { JUMP, LAND, DASH, ATTACK, SLASH_HIT, GUARD, CONDITION, HEAL, SPECIAL }

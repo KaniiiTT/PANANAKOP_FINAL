@@ -19,14 +19,17 @@ public final class AudioManifest {
 		public final String id;
 		public final Kind kind;
 		public final boolean loop;
+		private final String fileWav;
 		public final double loopEndSec;
 		public final float volumeDb;
 		public final double durationSec;
 		public final int stage;
 
-		Entry(String id, Kind kind, boolean loop, double loopEndSec, float volumeDb, double durationSec, int stage) {
+		Entry(String id, Kind kind, String fileWav, boolean loop, double loopEndSec, float volumeDb,
+				double durationSec, int stage) {
 			this.id = id;
 			this.kind = kind;
+			this.fileWav = fileWav;
 			this.loop = loop;
 			this.loopEndSec = loopEndSec;
 			this.volumeDb = volumeDb;
@@ -34,9 +37,11 @@ public final class AudioManifest {
 			this.stage = stage;
 		}
 
-		/** Classpath location of the playable WAV, e.g. /audio/sfx/coin.wav. */
+		/** Classpath location of the playable WAV, e.g. /audio/sfx/wav/coin.wav. */
 		public String resourcePath() {
-			return RESOURCE_ROOT + kind.folder() + "/" + id + ".wav";
+			String relativePath = fileWav == null || fileWav.isBlank()
+					? kind.folder() + "/" + id + ".wav" : fileWav;
+			return RESOURCE_ROOT + relativePath;
 		}
 	}
 
@@ -71,7 +76,7 @@ public final class AudioManifest {
 			if (kind == null)
 				continue;
 			boolean loop = Boolean.TRUE.equals(f.get("loop"));
-			entries.put(row.getKey(), new Entry(row.getKey(), kind, loop,
+			entries.put(row.getKey(), new Entry(row.getKey(), kind, (String) f.get("file_wav"), loop,
 					num(f.get("loop_end_sec"), 0), (float) num(f.get("suggested_volume_db"), 0),
 					num(f.get("duration_sec"), 0), (int) num(f.get("stage"), -1)));
 		}

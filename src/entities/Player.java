@@ -198,7 +198,7 @@ public class Player extends Entity {
 			playing.checkObjectHit(attackBox);
 			ultimateHitApplied = true;
 			SoundManager.stopPlayerSound(PlayerSound.SPECIAL_CHARGE);
-			SoundManager.playerSound(PlayerSound.SPECIAL_RELEASE);
+			SoundManager.playerSound(PlayerSound.ULTIMATE);
 			ultAnimation.onImpact(attackBox.x + attackBox.width / 2f, attackBox.y + attackBox.height / 2f);
 			return;
 		}
@@ -419,8 +419,12 @@ public class Player extends Entity {
 		// A swing that follows another one (queued, or inside the chain grace time) continues the chain.
 		boolean continuingChain = attackPhase != AttackPhase.NONE || attackGraceTicks > 0;
 		attackChain = continuingChain ? attackChain + 1 : 0;
-		SoundManager.playerSound(attackChain % 3 == 0 ? PlayerSound.ATTACK_1
-				: attackChain % 3 == 1 ? PlayerSound.ATTACK_2 : PlayerSound.ATTACK_3);
+		SoundManager.playerSound(switch (attackChain % 4) {
+		case 0 -> PlayerSound.ATTACK_1;
+		case 1 -> PlayerSound.ATTACK_2;
+		case 2 -> PlayerSound.ATTACK_3;
+		default -> PlayerSound.ATTACK_4;
+		});
 		attackPhase = phase;
 		attackQueued = false;
 		attackGraceTicks = 0;
@@ -964,6 +968,8 @@ public class Player extends Entity {
 			return;
 		if (blocking)
 			cancelAttackPhase();
+		if (blocking && !this.blocking)
+			SoundManager.playerSound(PlayerSound.BLOCK);
 		this.blocking = blocking;
 	}
 
@@ -1028,6 +1034,8 @@ public class Player extends Entity {
 	}
 
 	public void setVictory(boolean victory) {
+		if (victory && !this.victory)
+			SoundManager.playerSound(PlayerSound.VICTORY);
 		this.victory = victory;
 	}
 

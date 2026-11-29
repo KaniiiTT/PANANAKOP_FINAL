@@ -34,7 +34,9 @@ public final class PlayerSounds {
 		String[] ids = new String[PlayerSound.values().length];
 		for (PlayerSound s : PlayerSound.values())
 			ids[s.ordinal()] = s.id();
-		engine.preload(ids);
+		// Player actions must be sample-accurate from the first input, so do not allow the initial attack/jump
+		// to race the asynchronous decoder.
+		engine.preloadAndWait(ids);
 	}
 
 	/** Plays the sound now. Returns false if it was skipped (cooldown, not loaded, no free voice). */

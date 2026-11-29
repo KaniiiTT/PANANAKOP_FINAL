@@ -281,6 +281,13 @@
   "duration_sec": 0.28,
   "suggested_volume_db": -6.0
  },
+ "player_attack_4": {
+  "category": "sfx_player",
+  "file_wav": "sfx/wav/player_attack_4.wav",
+  "loop": false,
+  "duration_sec": 0.3,
+  "suggested_volume_db": -6.0
+ },
  "player_slash_hit": {
   "category": "sfx_player",
   "file_wav": "sfx/wav/player_slash_hit.wav",
@@ -359,6 +366,20 @@
   "file_ogg": "sfx/ogg/player_special_release.ogg",
   "loop": false,
   "duration_sec": 1.22,
+  "suggested_volume_db": -6.0
+ },
+ "player_ultimate": {
+  "category": "sfx_player",
+  "file_wav": "sfx/wav/player_ultimate.wav",
+  "loop": false,
+  "duration_sec": 1.5,
+  "suggested_volume_db": -6.0
+ },
+ "player_victory": {
+  "category": "sfx_player",
+  "file_wav": "sfx/wav/player_victory.wav",
+  "loop": false,
+  "duration_sec": 1.0,
   "suggested_volume_db": -6.0
  },
  "step_grass_1": {
@@ -824,6 +845,111 @@
   "loop": false,
   "duration_sec": 0.35,
   "suggested_volume_db": -6.0
+ },
+ "espinosa_attack_1": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_attack_1.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_attack_2": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_attack_2.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_attack_3": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_attack_3.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_dash_1": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_dash_1.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_dash_2": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_dash_2.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_dash_3": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_dash_3.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_death": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_death.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_death_fall": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_death_fall.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_hurt": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_hurt.wav",
+  "loop": false,
+  "duration_sec": 0.38,
+  "suggested_volume_db": -6.0
+ },
+ "espinosa_idle": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_idle.wav",
+  "loop": false,
+  "duration_sec": 0.38,
+  "suggested_volume_db": -12.0
+ },
+ "espinosa_walk_1": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_walk_1.wav",
+  "loop": false,
+  "duration_sec": 0.09,
+  "suggested_volume_db": -10.0
+ },
+ "espinosa_walk_2": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_walk_2.wav",
+  "loop": false,
+  "duration_sec": 0.09,
+  "suggested_volume_db": -10.0
+ },
+ "espinosa_run_1": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_run_1.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -10.0
+ },
+ "espinosa_run_2": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_run_2.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -10.0
+ },
+ "espinosa_run_3": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "sfx/wav/espinosa_run_3.wav",
+  "loop": false,
+  "duration_sec": 0.19,
+  "suggested_volume_db": -10.0
  },
  "enemy_hit": {
   "category": "sfx_enemy_boss",
