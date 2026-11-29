@@ -30,6 +30,8 @@ import javax.imageio.ImageIO;
 import effects.HitEffects;
 import main.Game;
 import ui.BossUI;
+import audio.EnemySound;
+import utilz.SoundManager;
 import utilz.LoadSave;
 
 /**
@@ -154,7 +156,8 @@ public class MagellanImproved extends Enemy {
 	private int phase = 1, sameCount, cooldown, pendingCooldown;
 	private int stateTicks, interruptTicks, hitFlashTicks, deathTicks, deathFrameTicks;
 	private int attackStep, holdTicks, flameTick, nextBallIn, blockDuration, lastWindow;
-	private boolean transitionTriggered, transitioning, shakeFired, deathEnding;
+	private boolean transitionTriggered, transitioning, shakeFired, deathEnding, deathFallSoundPlayed;
+	private int magellanWalkSoundIndex, lastMagellanWalkFrame = -1;
 	private int deathFrameDirection = 1;
 	private boolean hitLanded, gunFired, shockwaveFired, blocking, blockReleased;
 	private float lastBallX = Float.NaN, playerCenterX;
@@ -236,6 +239,9 @@ public class MagellanImproved extends Enemy {
 			faceTarget(); // walking turns him; attacks only turn in CHOOSE_ATTACK
 			moveForward(WALK_SPEED * Game.SCALE);
 			loop(phase == 2 ? "p2walk" : "walk", WALK_TICKS);
+			if (anim.index != lastMagellanWalkFrame && (anim.index == 1 || anim.index == 5))
+				SoundManager.enemySound(magellanWalkSoundIndex++ % 2 == 0 ? EnemySound.MAG_WALK_1 : EnemySound.MAG_WALK_2);
+			lastMagellanWalkFrame = anim.index;
 		} else {
 			loop(idleKey(), IDLE_TICKS);
 			if (cooldown == 0) bossState = BossState.CHOOSE_ATTACK;
@@ -379,8 +385,22 @@ public class MagellanImproved extends Enemy {
 			break;
 		}
 		if (endsWithAnim && anim.finished) finishAttack();
-		if (window != lastWindow) { hitLanded = false; lastWindow = window; }
+		if (window != lastWindow) {
+			hitLanded = false;
+			lastWindow = window;
+			if (window > 0)
+				playAttackSound(attack, window);
+		}
 		if (window > 0) tryHit(player, frontBox(reach), dmg);
+	}
+
+	private void playAttackSound(Attack attack, int window) {
+		if (attack == Attack.DASH) {
+			EnemySound[] dash = { EnemySound.MAG_DASH_1, EnemySound.MAG_DASH_2, EnemySound.MAG_DASH_3 };
+			SoundManager.enemySound(dash[(window - 1) % dash.length]);
+		} else if (attack == Attack.RAPIER || attack == Attack.SLASH) {
+			SoundManager.enemySound(window == 1 ? EnemySound.MAG_ATTACK_1 : EnemySound.MAG_ATTACK_2);
+		}
 	}
 
 	/** A blocked hit deals no damage and interrupts him; Player's own block logic decides what counts as blocked. */
@@ -562,6 +582,10 @@ public class MagellanImproved extends Enemy {
 		}
 		if (!anim.finished) anim.tick();
 		if (anim.finished && ++deathTicks >= DEATH_HOLD_TICKS) active = false;
+		if (anim.finished && !deathFallSoundPlayed) {
+			deathFallSoundPlayed = true;
+			SoundManager.enemySound(EnemySound.MAG_DEATH_FALL);
+		}
 	}
 
 	/** True when a block is up and the attacker is in front of him. */
@@ -583,6 +607,8 @@ public class MagellanImproved extends Enemy {
 		int damage = bossState == BossState.INTERRUPTED ? Math.max(1, Math.round(amount * INTERRUPT_DAMAGE_MULT)) : amount;
 		int floor = phase == 1 ? maxHealth / 2 : 0; // phase 1 can never drop below 50%
 		currentHealth = Math.max(floor, currentHealth - damage);
+		if (currentHealth > 0)
+			SoundManager.enemySound(EnemySound.MAG_HURT);
 		hitFlashTicks = FLASH_TICKS; // no hurt animation, only a flash
 		if (phase == 2 && currentHealth <= 0) {
 			state = DEAD;
@@ -593,6 +619,8 @@ public class MagellanImproved extends Enemy {
 			deathFrameTicks = 0;
 			deathFrameDirection = 1;
 			deathEnding = false;
+			deathFallSoundPlayed = false;
+			SoundManager.enemySound(EnemySound.MAG_DEATH);
 			once("death", DEATH_FRAME_TICKS, -1);
 			anim.index = DEATH_LOOP_FIRST;
 		}
@@ -607,6 +635,8 @@ public class MagellanImproved extends Enemy {
 		super.resetEnemy();
 		phase = 1;
 		transitionTriggered = transitioning = false;
+		deathFallSoundPlayed = false;
+		lastMagellanWalkFrame = -1;
 		clearAttackState();
 		attack = previousAttack = null;
 		sameCount = cooldown = pendingCooldown = 0;

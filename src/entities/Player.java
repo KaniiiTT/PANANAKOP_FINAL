@@ -925,6 +925,7 @@ public class Player extends Entity {
 	public void setSpriteSheet(String spriteSheet) {
 		this.spriteSheet = spriteSheet;
 		loadAnimations();
+		SoundManager.setFemalePlayer(femaleSheet);
 		state = IDLE;
 		aniTick = 0;
 		aniIndex = 0;

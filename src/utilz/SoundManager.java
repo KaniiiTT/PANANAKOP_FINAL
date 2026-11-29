@@ -44,6 +44,7 @@ public final class SoundManager {
 	private static MusicDirector music;
 	/** Read without any lock, so a gameplay sound can never wait on the legacy clip player's lock. */
 	private static volatile audio.PlayerSounds playerSounds;
+	private static volatile boolean femalePlayer;
 	private static volatile audio.EnemySounds enemySounds;
 	private static boolean musicMuted;
 	private static boolean pausedState;
@@ -84,7 +85,12 @@ public final class SoundManager {
 			ps = playerSounds;
 		}
 		if (ps != null)
-			ps.play(sound);
+			ps.play(sound, femalePlayer);
+	}
+
+	/** Selects the voice/effect set used by the currently selected player. */
+	public static void setFemalePlayer(boolean female) {
+		femalePlayer = female;
 	}
 
 	/** Stops a player sound that is still playing (for example the special-attack charge). */
@@ -176,6 +182,7 @@ public final class SoundManager {
 			engine = null;
 			music = null; // a later call (e.g. another test run in the editor) builds a fresh engine
 			playerSounds = null;
+			femalePlayer = false;
 			enemySounds = null;
 			pausedState = false;
 		}

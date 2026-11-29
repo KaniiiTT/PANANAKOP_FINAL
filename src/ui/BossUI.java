@@ -14,7 +14,9 @@ import java.awt.RadialGradientPaint;
 import entities.Enemy;
 import entities.Player;
 import main.Game;
+import audio.EnemySound;
 import static utilz.Constants.EnemyConstants.DEAD;
+import utilz.SoundManager;
 
 /**
  * Elden Ring styled boss health bar plus Magellan's introduction subtitles.
@@ -172,6 +174,8 @@ public class BossUI {
 			shakeTicks = SHAKE_TICKS;
 		} else if (boss.getState() != DEAD && !introducedBosses.contains(key) && isPlayerNearBoss(player, boss)) {
 			introducedBosses.add(key);
+			if (typeIsMagellan(boss))
+				SoundManager.enemySound(EnemySound.MAG_INTRO_LAUGH);
 			dialogueLine = 0;
 			dialogueTicks = INTRO_LINE_TICKS * introLines.length;
 			shakeTicks = SHAKE_TICKS;

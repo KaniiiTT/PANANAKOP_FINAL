@@ -10,7 +10,9 @@ import java.awt.image.BufferedImage;
 
 import effects.HitEffects;
 import main.Game;
+import audio.EnemySound;
 import utilz.LoadSave;
+import utilz.SoundManager;
 
 /** A stationary monkey that leaps at the player when he enters its sight range. */
 public class Monkey extends Enemy {
@@ -37,6 +39,7 @@ public class Monkey extends Enemy {
 	private static BufferedImage[] deathWhiteFrames;
 	private int attackDirection;
 	private boolean leaping;
+	private boolean attackSoundPlayed;
 	private float leapSpeed = LEAP_SPEED;
 
 	public Monkey(float x, float y) {
@@ -114,11 +117,16 @@ public class Monkey extends Enemy {
 		leapSpeed = Math.min(MAX_LEAP_SPEED, Math.max(LEAP_SPEED, distance / (2f * ATTACK_FRAME_TICKS)));
 		newState(ATTACK);
 		attackChecked = false;
+		attackSoundPlayed = false;
 		attackCooldown = ATTACK_COOLDOWN_TICKS;
 	}
 
 	private void updateAttack(int[][] lvlData, Player player) {
 		if (aniIndex >= 3) {
+			if (!attackSoundPlayed) {
+				attackSoundPlayed = true;
+				SoundManager.enemySound(EnemySound.MONKEY_ATTACK);
+			}
 			if (aniIndex <= 4) {
 				if (!leaping) {
 					leaping = true;
@@ -229,6 +237,7 @@ public class Monkey extends Enemy {
 		leaping = false;
 		leapSpeed = LEAP_SPEED;
 		attackChecked = false;
+		attackSoundPlayed = false;
 	}
 
 	private static float centerX(Rectangle2D.Float box) {

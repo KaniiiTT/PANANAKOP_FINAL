@@ -31,9 +31,11 @@ public final class PlayerSounds {
 	public PlayerSounds(AudioEngine engine, java.util.function.LongSupplier nanoClock) {
 		this.engine = engine;
 		this.nanoClock = nanoClock;
-		String[] ids = new String[PlayerSound.values().length];
-		for (PlayerSound s : PlayerSound.values())
-			ids[s.ordinal()] = s.id();
+		String[] ids = new String[PlayerSound.values().length * 2];
+		for (PlayerSound s : PlayerSound.values()) {
+			ids[s.ordinal() * 2] = s.id();
+			ids[s.ordinal() * 2 + 1] = s.id(true);
+		}
 		// Player actions must be sample-accurate from the first input, so do not allow the initial attack/jump
 		// to race the asynchronous decoder.
 		engine.preloadAndWait(ids);
@@ -41,6 +43,10 @@ public final class PlayerSounds {
 
 	/** Plays the sound now. Returns false if it was skipped (cooldown, not loaded, no free voice). */
 	public synchronized boolean play(PlayerSound sound) {
+		return play(sound, false);
+	}
+
+	public synchronized boolean play(PlayerSound sound, boolean female) {
 		long now = nanoClock.getAsLong();
 		Long last = lastPlayedNanos.get(sound);
 		if (last != null && now - last < sound.cooldownMs() * 1_000_000L)
@@ -50,7 +56,7 @@ public final class PlayerSounds {
 		if (previous != null)
 			engine.stopSfx(previous, GROUP_CUT_SECONDS);
 
-		SfxHandle started = engine.playSfx(sound.id(), 1f);
+		SfxHandle started = engine.playSfx(sound.id(female), 1f);
 		if (started == null)
 			return false;
 		lastPlayedNanos.put(sound, now);
