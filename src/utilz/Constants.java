@@ -89,8 +89,6 @@ public class Constants {
 
 	public static class EnemyConstants {
 		public static final int CRABBY = 0;
-		/** Green channel marker used by the editor and level loader for Magellan. */
-		public static final int MAGELLAN = 1;
 		/** Green channel marker used by the editor and level loader for Boar. */
 		public static final int BOAR = 2;
 		/** Green channel marker used by the editor and level loader for Conquistador. */
@@ -109,15 +107,6 @@ public class Constants {
 		public static final int ATTACK = 2;
 		public static final int HIT = 3;
 		public static final int DEAD = 4;
-		public static final int MAGELLAN_SLASH = 5;
-		public static final int MAGELLAN_LUNGE = 6;
-		public static final int MAGELLAN_SPIN_CUT = 7;
-		public static final int MAGELLAN_PISTOL = 8;
-		public static final int MAGELLAN_CANNON = 9;
-		public static final int MAGELLAN_SUMMON = 10;
-		public static final int MAGELLAN_RAGE = 11;
-		public static final int MAGELLAN_BLOCK = 12;
-		public static final int MAGELLAN_JUMP = 13;
 
 		public static final int CRABBY_WIDTH_DEFAULT = 72;
 		public static final int CRABBY_HEIGHT_DEFAULT = 32;
@@ -150,10 +139,6 @@ public class Constants {
 		public static final int ENEMY_ATTACK_COOLDOWN_TICKS = 320;
 		/** Pause after the Conquistador reaches a patrol boundary, in game updates. */
 		public static final int CONQUISTADOR_PATROL_IDLE_TICKS = 300;
-		public static final int MAGELLAN_WIDTH_DEFAULT = 160;
-		public static final int MAGELLAN_HEIGHT_DEFAULT = 128;
-		public static final int MAGELLAN_WIDTH = (int) (MAGELLAN_WIDTH_DEFAULT * Game.SCALE);
-		public static final int MAGELLAN_HEIGHT = (int) (MAGELLAN_HEIGHT_DEFAULT * Game.SCALE);
 
 		public static int GetSpriteAmount(int enemy_type, int enemy_state) {
 
@@ -172,24 +157,6 @@ public class Constants {
 					return 5;
 				}
 				return 0;
-			case MAGELLAN:
-				return switch (enemy_state) {
-				case IDLE -> 8;
-				case RUNNING -> 8;
-				case ATTACK -> 8;
-				case HIT -> 4;
-				case DEAD -> 12;
-				case MAGELLAN_SLASH -> 8;
-				case MAGELLAN_LUNGE -> 8;
-				case MAGELLAN_SPIN_CUT -> 10;
-				case MAGELLAN_PISTOL -> 8;
-				case MAGELLAN_CANNON -> 10;
-				case MAGELLAN_SUMMON -> 11;
-				case MAGELLAN_RAGE -> 8;
-				case MAGELLAN_BLOCK -> 5;
-				case MAGELLAN_JUMP -> 5;
-				default -> 1;
-				};
 			case BOAR:
 				return switch (enemy_state) {
 				case ATTACK, HIT, DEAD -> 9;
@@ -224,8 +191,6 @@ public class Constants {
 			switch (enemy_type) {
 			case CRABBY:
 				return 10;
-			case MAGELLAN:
-				return 300;
 			case MAGELLAN_IMPROVED:
 				return 600;
 			case BOAR:
@@ -245,8 +210,6 @@ public class Constants {
 			switch (enemy_type) {
 			case CRABBY:
 				return 15;
-			case MAGELLAN:
-				return 30;
 			case MAGELLAN_IMPROVED:
 				return 35;
 			case BOAR:

@@ -29,6 +29,7 @@ import javax.imageio.ImageIO;
 
 import effects.HitEffects;
 import main.Game;
+import ui.BossUI;
 import utilz.LoadSave;
 
 /**
@@ -175,6 +176,11 @@ public class MagellanImproved extends Enemy {
 		if (cooldown > 0) cooldown--;
 		debugAttackBox = null;
 		updateProjectiles(player);
+		if (state != DEAD && !transitioning && BossUI.isLocked(this)) {
+			holdIdle();
+			anim.tick();
+			return;
+		}
 		logic(player);
 		anim.tick(); // always ticked, including transition and death
 	}
@@ -196,6 +202,21 @@ public class MagellanImproved extends Enemy {
 			if (++stateTicks >= RECOVER_TICKS) { bossState = BossState.IDLE; cooldown = pendingCooldown; }
 			break;
 		}
+	}
+
+	/** Boss intro / dialogue: cancel any attack and stand idle, facing the player. */
+	private void holdIdle() {
+		if (firstUpdate) firstUpdateCheck(data);
+		if (bossState != BossState.IDLE || attack != null) {
+			attack = null;
+			clearAttackState();
+			bossState = BossState.IDLE;
+		}
+		blocking = false;
+		cooldown = Math.max(cooldown, 100); // do not attack the instant the dialogue ends
+		faceTarget();
+		if (inAir) updateBossInAir();
+		loop(idleKey(), IDLE_TICKS);
 	}
 
 	private String idleKey() { return phase == 2 ? "p2idle" : "idle"; }

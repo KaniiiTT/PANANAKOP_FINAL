@@ -27,7 +27,6 @@ public class EnemyManager {
 	private ArrayList<Alimango> alimangos = new ArrayList<>();
 	private ArrayList<Boar> boars = new ArrayList<>();
 	private ArrayList<Conquistador> conquistadors = new ArrayList<>();
-	private ArrayList<Magellan> magellans = new ArrayList<>();
 	private ArrayList<MagellanImproved> magellanImproveds = new ArrayList<>();
 	private ArrayList<Espinosa> espinosas = new ArrayList<>();
 	private ArrayList<Monkey> monkeys = new ArrayList<>();
@@ -45,7 +44,6 @@ public class EnemyManager {
 		alimangos = level.getCrabs();
 		boars = level.getBoars();
 		conquistadors = level.getConquistadors();
-		magellans = level.getMagellans();
 		magellanImproveds = level.getMagellanImproveds();
 		espinosas = level.getEspinosas();
 		monkeys = level.getMonkeys();
@@ -67,11 +65,6 @@ public class EnemyManager {
 		for (Conquistador conquistador : conquistadors)
 			if (conquistador.isActive()) {
 				conquistador.update(lvlData, player);
-				isAnyActive = true;
-			}
-		for (Magellan boss : magellans)
-			if (boss.isActive()) {
-				boss.update(lvlData, player);
 				isAnyActive = true;
 			}
 		for (MagellanImproved boss : magellanImproveds)
@@ -104,8 +97,6 @@ public class EnemyManager {
 			boar.updateFlash(dt);
 		for (Conquistador conquistador : conquistadors)
 			conquistador.updateFlash(dt);
-		for (Magellan boss : magellans)
-			boss.updateFlash(dt);
 		for (MagellanImproved boss : magellanImproveds)
 			boss.updateFlash(dt);
 		for (Espinosa e : espinosas)
@@ -120,9 +111,6 @@ public class EnemyManager {
 		drawCrabs(g, xLvlOffset);
 		drawBoars(g, xLvlOffset);
 		drawConquistadors(g, xLvlOffset);
-		for (Magellan boss : magellans)
-			if (boss.isActive())
-				boss.draw(g, xLvlOffset);
 		for (MagellanImproved boss : magellanImproveds)
 			if (boss.isActive()) boss.draw(g, xLvlOffset);
 		for (Espinosa e : espinosas)
@@ -148,8 +136,6 @@ public class EnemyManager {
 		for (Boar enemy : boars)
 			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
 		for (Conquistador enemy : conquistadors)
-			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
-		for (Magellan enemy : magellans)
 			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
 		for (MagellanImproved enemy : magellanImproveds)
 			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
@@ -198,15 +184,12 @@ public class EnemyManager {
 	}
 
 	/**
-	 * A living boss (Magellan, Espinosa, or Gorilla) within {@code range} pixels of the player, or null.
+	 * A living boss (improved Magellan, Espinosa, or Gorilla) within {@code range} pixels of the player, or null.
 	 * Used by the music system to start boss music.
 	 */
 	public Enemy findBossNear(Player player, float range) {
 		float px = player.getHitbox().x + player.getHitbox().width / 2f;
 		float py = player.getHitbox().y;
-		for (Magellan boss : magellans)
-			if (boss.isActive() && boss.getState() != DEAD && isNear(boss, px, py, range))
-				return boss;
 		for (MagellanImproved boss : magellanImproveds)
 			if (boss.isActive() && boss.getState() != DEAD && isNear(boss, px, py, range)) return boss;
 		for (Espinosa e : espinosas)
@@ -219,8 +202,6 @@ public class EnemyManager {
 	}
 
 	public Enemy getActiveBossEnemy() {
-		Enemy boss = getActiveBoss();
-		if (boss != null) return boss;
 		for (MagellanImproved improved : magellanImproveds) if (improved.isActive()) return improved;
 		return null;
 	}
@@ -228,13 +209,6 @@ public class EnemyManager {
 	private static boolean isNear(Enemy enemy, float px, float py, float range) {
 		return Math.abs(enemy.getHitbox().x + enemy.getHitbox().width / 2f - px) <= range
 				&& Math.abs(enemy.getHitbox().y - py) <= range; // same floor area, not just the same column
-	}
-
-	public Magellan getActiveBoss() {
-		for (Magellan boss : magellans)
-			if (boss.isActive())
-				return boss;
-		return null;
 	}
 
 	/** True while a living enemy spawned inside the requested horizontal tile range remains. */
@@ -245,7 +219,6 @@ public class EnemyManager {
 				|| hasActiveEnemyBetweenTiles(espinosas, firstTile, lastTile)
 				|| hasActiveEnemyBetweenTiles(monkeys, firstTile, lastTile)
 				|| hasActiveEnemyBetweenTiles(gorillas, firstTile, lastTile)
-				|| hasActiveEnemyBetweenTiles(magellans, firstTile, lastTile)
 				|| hasActiveEnemyBetweenTiles(magellanImproveds, firstTile, lastTile);
 	}
 
@@ -292,9 +265,6 @@ public class EnemyManager {
 		for (Conquistador conquistador : conquistadors)
 			if (hitEnemy(conquistador, attackBox, damage, knockback, direction, hitTargets, heavy))
 				return true;
-		for (Magellan boss : magellans)
-			if (hitEnemy(boss, attackBox, damage, knockback, direction, hitTargets, heavy))
-				return true;
 		for (MagellanImproved boss : magellanImproveds)
 			if (hitEnemy(boss, attackBox, damage, knockback, direction, hitTargets, heavy)) return true;
 		for (Espinosa e : espinosas)
@@ -318,8 +288,6 @@ public class EnemyManager {
 			hitAny |= hitEnemy(boar, attackBox, damage, knockback, direction, hitTargets, heavy);
 		for (Conquistador conquistador : conquistadors)
 			hitAny |= hitEnemy(conquistador, attackBox, damage, knockback, direction, hitTargets, heavy);
-		for (Magellan boss : magellans)
-			hitAny |= hitEnemy(boss, attackBox, damage, knockback, direction, hitTargets, heavy);
 		for (MagellanImproved boss : magellanImproveds)
 			hitAny |= hitEnemy(boss, attackBox, damage, knockback, direction, hitTargets, heavy);
 		for (Espinosa e : espinosas)
@@ -412,8 +380,6 @@ public class EnemyManager {
 			boar.resetEnemy();
 		for (Conquistador conquistador : conquistadors)
 			conquistador.resetEnemy();
-		for (Magellan boss : magellans)
-			boss.resetEnemy();
 		for (MagellanImproved boss : magellanImproveds)
 			boss.resetEnemy();
 		for (Espinosa e : espinosas)

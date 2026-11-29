@@ -10,6 +10,7 @@ import java.awt.image.BufferedImage;
 
 import effects.HitEffects;
 import main.Game;
+import ui.BossUI;
 import utilz.LoadSave;
 
 /** A miniboss that chases the player and uses a slam or leap attack. */
@@ -79,6 +80,11 @@ public class Gorilla extends Enemy {
 			return;
 		}
 
+		if (BossUI.isLocked(this)) {
+			holdIdle(lvlData);
+			return;
+		}
+
 		if (state == ATTACK)
 			updateAttack(lvlData, player);
 		else if (!inAir && !IsEntityOnFloor(hitbox, lvlData))
@@ -88,6 +94,22 @@ public class Gorilla extends Enemy {
 		else
 			updateGround(lvlData, player);
 
+		updateAnimationTick();
+		updateAttackBox();
+	}
+
+	/** Boss intro / dialogue: cancel any attack and just stand idle. */
+	private void holdIdle(int[][] lvlData) {
+		if (state != IDLE) {
+			attackType = null;
+			leaping = false;
+			attackChecked = true;
+			newState(IDLE);
+		}
+		if (inAir)
+			fall(lvlData);
+		else if (!IsEntityOnFloor(hitbox, lvlData))
+			inAir = true;
 		updateAnimationTick();
 		updateAttackBox();
 	}

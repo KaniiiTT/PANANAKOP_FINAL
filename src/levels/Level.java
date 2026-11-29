@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import entities.Alimango;
-import entities.Magellan;
 import entities.MagellanImproved;
 import entities.Boar;
 import entities.Conquistador;
@@ -32,7 +31,6 @@ public class Level {
 	private List<LevelDecoration> decorations;
 	private int[][] lvlData;
 	private ArrayList<Alimango> crabs;
-	private ArrayList<Magellan> magellans;
 	private ArrayList<MagellanImproved> magellanImproveds;
 	private ArrayList<Boar> boars;
 	private ArrayList<Conquistador> conquistadors;
@@ -110,7 +108,6 @@ public class Level {
 
 	private void createEnemies() {
 		crabs = GetCrabs(img);
-		magellans = HelpMethods.GetMagellans(img);
 		magellanImproveds = HelpMethods.GetMagellanImproveds(img);
 		boars = HelpMethods.GetBoars(img);
 		conquistadors = HelpMethods.GetConquistadors(img);
@@ -163,10 +160,6 @@ public class Level {
 
 	public ArrayList<Alimango> getCrabs() {
 		return crabs;
-	}
-
-	public ArrayList<Magellan> getMagellans() {
-		return magellans;
 	}
 
 	public ArrayList<MagellanImproved> getMagellanImproveds() { return magellanImproveds; }

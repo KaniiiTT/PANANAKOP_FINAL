@@ -230,8 +230,6 @@ public class GameEditor {
 		JButton saveButton = new JButton("Save");
 		JButton saveAsButton = new JButton("Save as...");
 		JButton testButton = new JButton("Test map");
-		JButton arenaPreviewButton = new JButton("Boss arena view");
-		JButton buildArenaButton = new JButton("Build boss arena");
 
 		newButton.addActionListener(event -> createNewMap());
 		resizeButton.addActionListener(event -> resizeCurrentMap());
@@ -243,8 +241,6 @@ public class GameEditor {
 		saveAsButton.addActionListener(event -> saveMapAs());
 		testButton.setToolTipText("Play the current map, including unsaved edits.");
 		testButton.addActionListener(event -> testCurrentMap());
-		arenaPreviewButton.addActionListener(event -> showBossArenaPreview());
-		buildArenaButton.addActionListener(event -> buildBossArena());
 
 		selectButton.setToolTipText("Select and move objects in the viewport.");
 		selectButton.addActionListener(event -> {
@@ -252,10 +248,10 @@ public class GameEditor {
 			status.setText("Select mode: click an object, then drag to move it.");
 		});
 		for (JButton button : new JButton[] { selectButton, newButton, resizeButton, undoButton, redoButton, resetButton,
-				openButton, saveButton, saveAsButton, testButton, arenaPreviewButton, buildArenaButton })
+				openButton, saveButton, saveAsButton, testButton })
 			styleMenuButton(button);
 		for (JButton button : new JButton[] { selectButton, newButton, resizeButton, undoButton, redoButton, resetButton,
-				openButton, saveButton, saveAsButton, testButton, arenaPreviewButton, buildArenaButton })
+				openButton, saveButton, saveAsButton, testButton })
 			actions.add(button);
 		styleMenuControl(stagePicker);
 		styleMenuControl(currentMapLabel);
@@ -379,7 +375,7 @@ public class GameEditor {
 		sceneModel.clear();
 		if (mapImage == null)
 			return;
-		String[] markerNames = { "Alimango", "Magellan", "Boar", "Conquistador", "Espinosa", "Monkey", "Gorilla", "Magellan(improved)" };
+		String[] markerNames = { "Alimango", "Boar", "Conquistador", "Espinosa", "Monkey", "Gorilla", "Magellan(improved)" };
 		String[] objectNames = { "Red potion", "Blue potion", "Barrel", "Crate", "Spike", "Cannon left", "Cannon right" };
 		for (int y = 0; y < mapImage.getHeight(); y++)
 			for (int x = 0; x < mapImage.getWidth(); x++) {
@@ -672,9 +668,6 @@ public class GameEditor {
 					setPixel(x, y, 13, NO_MARKER, NO_MARKER);
 				}
 			setPixel(2, Game.TILES_IN_HEIGHT - 4, EMPTY_TILE, 100, NO_MARKER);
-			// Magellan's hitbox is taller than a normal mob, so its top-left
-			// spawn marker starts three tiles above the floor.
-			setPixel(width - 7, Game.TILES_IN_HEIGHT - 6, EMPTY_TILE, 1, NO_MARKER);
 		} else {
 			setPixel(2, Game.TILES_IN_HEIGHT - 2, EMPTY_TILE, 100, NO_MARKER);
 		}
@@ -688,43 +681,7 @@ public class GameEditor {
 		updateStageDisplay();
 		syncBackgroundSelection();
 		updateCanvas();
-		status.setText(stage.label + " created with Magellan and the final arena layout. Save to use it.");
-	}
-
-	private void showBossArenaPreview() {
-		try {
-			BufferedImage preview = LoadSave.GetSpriteAtlas("pananakop_boss_magellan/previews/boss_arena_preview.png");
-			JLabel image = new JLabel(new javax.swing.ImageIcon(preview));
-			JOptionPane.showMessageDialog(frame, image, "Magellan Boss Arena", JOptionPane.PLAIN_MESSAGE);
-		} catch (RuntimeException e) {
-			showError("Unable to open boss arena preview", e);
-		}
-	}
-
-	private void buildBossArena() {
-		if (!isCurrentStage(5)) {
-			selectStage(STAGES[4]);
-			return;
-		}
-		int answer = JOptionPane.showConfirmDialog(frame,
-				"Build the 50-tile Magellan arena and replace the current Stage 5 layout?",
-				"Build boss arena", JOptionPane.YES_NO_OPTION);
-		if (answer != JOptionPane.YES_OPTION)
-			return;
-		recordHistory();
-
-		for (int y = 0; y < mapImage.getHeight(); y++)
-			for (int x = 0; x < mapImage.getWidth(); x++) {
-				setPixel(x, y, EMPTY_TILE, NO_MARKER, NO_MARKER);
-				modernTilePaths[y][x] = null;
-				if (y >= Game.TILES_IN_HEIGHT - 3)
-					setPixel(x, y, 13, NO_MARKER, NO_MARKER);
-			}
-		setPixel(2, Game.TILES_IN_HEIGHT - 4, EMPTY_TILE, 100, NO_MARKER);
-		setPixel(mapImage.getWidth() - 7, Game.TILES_IN_HEIGHT - 6, EMPTY_TILE, 1, NO_MARKER);
-		unsavedChanges = true;
-		updateCanvas();
-		status.setText("Magellan arena built with sandstone floor, player start, and boss start. Save Stage 5.");
+		status.setText(stage.label + " created with the final arena layout. Save to use it.");
 	}
 
 	private void syncStagePicker() {
@@ -1034,14 +991,6 @@ public class GameEditor {
 		addToolButton(buttons, "Monkey mob", Tool.marker(5, NO_MARKER), "Monkey mob");
 		addToolButton(buttons, "Gorilla miniboss", Tool.marker(6, NO_MARKER), "Gorilla miniboss");
 		addToolButton(buttons, "Magellan(improved)", Tool.marker(7, NO_MARKER), "Magellan(improved)");
-		try {
-			BufferedImage portrait = LoadSave.GetSpriteAtlas("pananakop_boss_magellan/portrait/magellan_portrait_64.png");
-			addToolButton(buttons, "Magellan boss (all skills)", Tool.marker(1, NO_MARKER),
-					"Magellan boss (all skills)", portrait);
-		} catch (RuntimeException e) {
-			addToolButton(buttons, "Magellan boss (all skills)", Tool.marker(1, NO_MARKER),
-					"Magellan boss (all skills)");
-		}
 		addToolButton(buttons, "Red potion", Tool.object(0), "Red potion");
 		addToolButton(buttons, "Blue potion", Tool.object(1), "Blue potion");
 		addToolButton(buttons, "Barrel", Tool.object(2), "Barrel");

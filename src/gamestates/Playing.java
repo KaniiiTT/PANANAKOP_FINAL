@@ -201,7 +201,7 @@ public class Playing extends State implements Statemethods {
         if (musicBoss == null) {
             musicBoss = enemyManager.findBossNear(player, BOSS_MUSIC_RANGE_TILES * Game.TILES_SIZE);
             if (musicBoss != null)
-                SoundManager.musicBossEngaged(musicBoss instanceof entities.Magellan || musicBoss instanceof entities.MagellanImproved);
+				SoundManager.musicBossEngaged(musicBoss instanceof entities.MagellanImproved);
         } else if (!musicBoss.isActive() || musicBoss.getState() == DEAD
                 || Math.abs(musicBoss.getHitbox().x - player.getHitbox().x) > BOSS_MUSIC_LEAVE_TILES * Game.TILES_SIZE) {
             musicBoss = null;
