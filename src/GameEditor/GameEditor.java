@@ -379,7 +379,7 @@ public class GameEditor {
 		sceneModel.clear();
 		if (mapImage == null)
 			return;
-		String[] markerNames = { "Crabby", "Magellan", "Boar", "Conquistador", "Espinosa", "Monkey", "Gorilla" };
+		String[] markerNames = { "Crabby", "Magellan", "Boar", "Conquistador", "Espinosa", "Monkey", "Gorilla", "Magellan(improved)" };
 		String[] objectNames = { "Red potion", "Blue potion", "Barrel", "Crate", "Spike", "Cannon left", "Cannon right" };
 		for (int y = 0; y < mapImage.getHeight(); y++)
 			for (int x = 0; x < mapImage.getWidth(); x++) {
@@ -1033,6 +1033,7 @@ public class GameEditor {
 		addToolButton(buttons, "Espinosa mob", Tool.marker(4, NO_MARKER), "Espinosa mob");
 		addToolButton(buttons, "Monkey mob", Tool.marker(5, NO_MARKER), "Monkey mob");
 		addToolButton(buttons, "Gorilla miniboss", Tool.marker(6, NO_MARKER), "Gorilla miniboss");
+		addToolButton(buttons, "Magellan(improved)", Tool.marker(7, NO_MARKER), "Magellan(improved)");
 		try {
 			BufferedImage portrait = LoadSave.GetSpriteAtlas("pananakop_boss_magellan/portrait/magellan_portrait_64.png");
 			addToolButton(buttons, "Magellan boss (all skills)", Tool.marker(1, NO_MARKER),
@@ -1636,7 +1637,7 @@ public class GameEditor {
 		case MARKER:
 			if (selectedTool.green == 100)
 				clearPlayerMarkers();
-			if (selectedTool.green == 1)
+			if (selectedTool.green == 1 || selectedTool.green == 7)
 				clearBossMarkers();
 			setPixel(x, y, pixel.getRed(), selectedTool.green, pixel.getBlue());
 			break;
@@ -1715,7 +1716,7 @@ public class GameEditor {
 		for (int y = 0; y < mapImage.getHeight(); y++)
 			for (int x = 0; x < mapImage.getWidth(); x++) {
 				Color pixel = new Color(mapImage.getRGB(x, y));
-				if (pixel.getGreen() == 1)
+				if (pixel.getGreen() == 1 || pixel.getGreen() == 7)
 					setPixel(x, y, pixel.getRed(), NO_MARKER, pixel.getBlue());
 			}
 	}

@@ -5,7 +5,7 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
-import entities.Magellan;
+import entities.Enemy;
 import entities.Player;
 import main.Game;
 import utilz.LoadSave;
@@ -29,7 +29,7 @@ public class BossUI {
 		portrait = LoadSave.GetSpriteAtlas("pananakop_boss_magellan/portrait/magellan_portrait_64.png");
 	}
 
-	public void update(Player player, Magellan boss) {
+	public void update(Player player, Enemy boss) {
 		if (boss == null || !boss.isActive()) {
 			dialogueTicks = 0;
 			return;
@@ -48,7 +48,7 @@ public class BossUI {
 		}
 	}
 
-	public void draw(Graphics graphics, Magellan boss) {
+	public void draw(Graphics graphics, Enemy boss) {
 		if (boss == null || !boss.isActive())
 			return;
 
@@ -95,7 +95,7 @@ public class BossUI {
 		g.drawString(INTRO_LINES[dialogueLine], x + 16 * scale, y + 52 * scale);
 	}
 
-	private boolean isPlayerNearBoss(Player player, Magellan boss) {
+	private boolean isPlayerNearBoss(Player player, Enemy boss) {
 		float playerCenter = player.getHitbox().x + player.getHitbox().width / 2;
 		float bossCenter = boss.getHitbox().x + boss.getHitbox().width / 2;
 		return Math.abs(playerCenter - bossCenter) <= Game.TILES_SIZE * INTRO_RANGE_TILES;

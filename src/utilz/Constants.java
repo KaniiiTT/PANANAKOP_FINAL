@@ -101,6 +101,8 @@ public class Constants {
 		public static final int MONKEY = 5;
 		/** Green channel marker used by the editor and level loader for Gorilla. */
 		public static final int GORILLA = 6;
+		/** Green channel marker and enemy type for the separate improved Magellan. */
+		public static final int MAGELLAN_IMPROVED = 7;
 
 		public static final int IDLE = 0;
 		public static final int RUNNING = 1;
@@ -224,6 +226,8 @@ public class Constants {
 				return 10;
 			case MAGELLAN:
 				return 300;
+			case MAGELLAN_IMPROVED:
+				return 600;
 			case BOAR:
 				return 20;
 			case CONQUISTADOR:
@@ -243,6 +247,8 @@ public class Constants {
 				return 15;
 			case MAGELLAN:
 				return 30;
+			case MAGELLAN_IMPROVED:
+				return 35;
 			case BOAR:
 				return 20;
 			case CONQUISTADOR:

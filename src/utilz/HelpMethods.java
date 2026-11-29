@@ -6,6 +6,7 @@ import static utilz.Constants.EnemyConstants.GORILLA;
 import entities.Espinosa;
 import static utilz.Constants.EnemyConstants.CRABBY;
 import static utilz.Constants.EnemyConstants.MAGELLAN;
+import static utilz.Constants.EnemyConstants.MAGELLAN_IMPROVED;
 import static utilz.Constants.EnemyConstants.BOAR;
 import static utilz.Constants.EnemyConstants.CONQUISTADOR;
 import static utilz.Constants.ObjectConstants.*;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 
 import entities.Crabby;
 import entities.Magellan;
+import entities.MagellanImproved;
 import entities.Boar;
 import entities.Conquistador;
 import entities.Monkey;
@@ -174,6 +176,15 @@ public class HelpMethods {
 				if (color.getGreen() == MAGELLAN)
 					list.add(new Magellan(i * Game.TILES_SIZE, j * Game.TILES_SIZE));
 			}
+		return list;
+	}
+
+	public static ArrayList<MagellanImproved> GetMagellanImproveds(BufferedImage img) {
+		ArrayList<MagellanImproved> list = new ArrayList<>();
+		for (int j = 0; j < img.getHeight(); j++)
+			for (int i = 0; i < img.getWidth(); i++)
+				if (new Color(img.getRGB(i, j)).getGreen() == MAGELLAN_IMPROVED)
+					list.add(new MagellanImproved(i * Game.TILES_SIZE, j * Game.TILES_SIZE));
 		return list;
 	}
 

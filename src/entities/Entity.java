@@ -67,4 +67,8 @@ public abstract class Entity {
 		return aniIndex;
 	}
 
+	public int getHealth() { return currentHealth; }
+
+	public int getMaxHealth() { return maxHealth; }
+
 }

@@ -14,7 +14,6 @@ import background.GroundLifeLayer;
 import background.ParallaxBackground;
 import entities.EnemyManager;
 import entities.Enemy;
-import entities.Magellan;
 import entities.Player;
 import levels.LevelManager;
 import main.Game;
@@ -191,7 +190,7 @@ public class Playing extends State implements Statemethods {
             if (tutorialGuide != null)
                 tutorialGuide.update(player.getHitbox().x + player.getHitbox().width / 2f);
 
-            bossUI.update(player, enemyManager.getActiveBoss());
+            bossUI.update(player, enemyManager.getActiveBossEnemy());
             updateMusic(dt);
 
             checkCloseToBorder();
@@ -208,7 +207,7 @@ public class Playing extends State implements Statemethods {
         if (musicBoss == null) {
             musicBoss = enemyManager.findBossNear(player, BOSS_MUSIC_RANGE_TILES * Game.TILES_SIZE);
             if (musicBoss != null)
-                SoundManager.musicBossEngaged(musicBoss instanceof Magellan);
+                SoundManager.musicBossEngaged(musicBoss instanceof entities.Magellan || musicBoss instanceof entities.MagellanImproved);
         } else if (!musicBoss.isActive() || musicBoss.getState() == DEAD
                 || Math.abs(musicBoss.getHitbox().x - player.getHitbox().x) > BOSS_MUSIC_LEAVE_TILES * Game.TILES_SIZE) {
             musicBoss = null;
@@ -258,7 +257,7 @@ public class Playing extends State implements Statemethods {
 			BufferedImage scene = renderUltimateScene(cameraX);
 			g.drawImage(player.applyUltimateImpactFrame(scene), 0, 0, null);
 			player.renderUI(g);
-			bossUI.draw(g, enemyManager.getActiveBoss());
+			bossUI.draw(g, enemyManager.getActiveBossEnemy());
 			return;
 		}
 		Graphics2D world = (Graphics2D) g.create();
@@ -277,7 +276,7 @@ public class Playing extends State implements Statemethods {
 		world.dispose();
 		player.renderUI(g);
 
-        bossUI.draw(g, enemyManager.getActiveBoss());
+        bossUI.draw(g, enemyManager.getActiveBossEnemy());
 
         if (!paused && !gameOver && !lvlCompleted)
             areaTitle.draw(g);

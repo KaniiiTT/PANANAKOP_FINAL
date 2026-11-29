@@ -7,6 +7,7 @@ import java.util.List;
 
 import entities.Crabby;
 import entities.Magellan;
+import entities.MagellanImproved;
 import entities.Boar;
 import entities.Conquistador;
 import entities.Espinosa;
@@ -32,6 +33,7 @@ public class Level {
 	private int[][] lvlData;
 	private ArrayList<Crabby> crabs;
 	private ArrayList<Magellan> magellans;
+	private ArrayList<MagellanImproved> magellanImproveds;
 	private ArrayList<Boar> boars;
 	private ArrayList<Conquistador> conquistadors;
 	private ArrayList<Espinosa> espinosas;          // with the other enemy lists
@@ -109,6 +111,7 @@ public class Level {
 	private void createEnemies() {
 		crabs = GetCrabs(img);
 		magellans = HelpMethods.GetMagellans(img);
+		magellanImproveds = HelpMethods.GetMagellanImproveds(img);
 		boars = HelpMethods.GetBoars(img);
 		conquistadors = HelpMethods.GetConquistadors(img);
 		espinosas = HelpMethods.GetEspinosas(img);
@@ -165,6 +168,8 @@ public class Level {
 	public ArrayList<Magellan> getMagellans() {
 		return magellans;
 	}
+
+	public ArrayList<MagellanImproved> getMagellanImproveds() { return magellanImproveds; }
 
 	public ArrayList<Boar> getBoars() {
 		return boars;
