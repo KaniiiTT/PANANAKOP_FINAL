@@ -17,6 +17,7 @@ import java.util.Set;
 
 import gamestates.Playing;
 import main.Game;
+import ui.BossUI;
 import effects.HitEffects;
 import utilz.LoadSave;
 import utilz.SoundManager;
@@ -131,6 +132,9 @@ public class Player extends Entity {
 			return;
 		}
 
+		if (BossUI.isDialogueActive())
+			freezeForDialogue();
+
 		updateAttackBox();
 
 		boolean wasInAir = inAir;
@@ -158,6 +162,19 @@ public class Player extends Entity {
 			ultAnimation.update(aniIndex);
 		updateAnimationTick();
 		setAnimation();
+	}
+
+	/** Boss dialogue: drop all input and cancel actions; gravity still runs so he lands normally. */
+	private void freezeForDialogue() {
+		cancelAttackPhase();
+		blocking = false;
+		dashing = false;
+		dashRemaining = 0;
+		left = false;
+		right = false;
+		jump = false;
+		running = false;
+		horizontalMomentum = 0;
 	}
 
 	private void checkSpikesTouched() {
@@ -893,7 +910,7 @@ public class Player extends Entity {
 	}
 
 	public void setAttacking(boolean attacking) {
-		if (!attacking || usingUltimate)
+		if (!attacking || usingUltimate || BossUI.isDialogueActive())
 			return;
 		if (attackPhase == AttackPhase.HORIZONTAL) {
 			if (aniIndex >= getCurrentAttackDefinition().hitActiveEnd)
@@ -909,7 +926,7 @@ public class Player extends Entity {
 	}
 
 	public void setBlocking(boolean blocking) {
-		if (usingUltimate && blocking)
+		if ((usingUltimate || BossUI.isDialogueActive()) && blocking)
 			return;
 		if (blocking && !canCancelAttack())
 			return;
@@ -919,13 +936,13 @@ public class Player extends Entity {
 	}
 
 	public void setRunning(boolean running) {
-		this.running = running;
+		this.running = running && !BossUI.isDialogueActive();
 	}
 
 	// Call this once per key press. The direction is locked to where the
 	// player is facing when the dash starts, no matter what keys are held.
 	public void setDash(boolean dash) {
-		if (!dash || usingUltimate || dashing || dashCooldownTicks > 0 || !canCancelAttack())
+		if (!dash || usingUltimate || BossUI.isDialogueActive() || dashing || dashCooldownTicks > 0 || !canCancelAttack())
 			return;
 		if (inAir && airDashUsed)
 			return;
@@ -942,7 +959,7 @@ public class Player extends Entity {
 	}
 
 	public void setUltimate(boolean ultimate) {
-		if (ultimate && !usingUltimate) {
+		if (ultimate && !usingUltimate && !BossUI.isDialogueActive()) {
 			if (femaleSheet) {
 				cancelAttackPhase();
 			} else {
@@ -985,7 +1002,7 @@ public class Player extends Entity {
 	}
 
 	public void setLeft(boolean left) {
-		this.left = left;
+		this.left = left && !BossUI.isDialogueActive();
 	}
 
 	public boolean isRight() {
@@ -993,11 +1010,11 @@ public class Player extends Entity {
 	}
 
 	public void setRight(boolean right) {
-		this.right = right;
+		this.right = right && !BossUI.isDialogueActive();
 	}
 
 	public void setJump(boolean jump) {
-		if (usingUltimate && jump)
+		if ((usingUltimate || BossUI.isDialogueActive()) && jump)
 			return;
 		if (jump && !canCancelAttack())
 			return;

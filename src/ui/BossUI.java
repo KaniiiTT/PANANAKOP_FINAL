@@ -77,6 +77,13 @@ public class BossUI {
 		return locked && boss == lockedBoss;
 	}
 
+	private static boolean dialogueActive;
+
+	/** True only while the dialogue is playing: use it to freeze the player's input. */
+	public static boolean isDialogueActive() {
+		return dialogueActive;
+	}
+
 	private int dialogueTicks;
 	private int dialogueLine;
 
@@ -95,6 +102,7 @@ public class BossUI {
 		if (boss == null || !boss.isActive()) {
 			locked = false;
 			lockedBoss = null;
+			dialogueActive = false;
 			cinematic = 0;
 			shakeTicks = 0;
 			dialogueTicks = 0;
@@ -130,6 +138,7 @@ public class BossUI {
 			shakeTicks--;
 
 		lockedBoss = boss;
+		dialogueActive = dialogueTicks > 0;
 		locked = dialogueTicks > 0 || (LOCK_UNTIL_INTRO && !introducedBosses.contains(key));
 
 		if (dialogueTicks > 0) {
@@ -418,6 +427,7 @@ public class BossUI {
 		dialogueLine = 0;
 		locked = false;
 		lockedBoss = null;
+		dialogueActive = false;
 		cinematic = 0;
 		shakeTicks = 0;
 		savedTransform = null;
