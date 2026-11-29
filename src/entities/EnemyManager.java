@@ -11,6 +11,7 @@ import gamestates.Playing;
 import effects.HitEffects;
 import levels.Level;
 import main.Game;
+import ui.DamageUI;
 import utilz.LoadSave;
 import static utilz.Constants.EnemyConstants.*;
 
@@ -30,6 +31,9 @@ public class EnemyManager {
 	private ArrayList<Espinosa> espinosas = new ArrayList<>();
 	private ArrayList<Monkey> monkeys = new ArrayList<>();
 	private ArrayList<Gorilla> gorillas = new ArrayList<>();
+	private final DamageUI damageUI = new DamageUI();
+	private final BufferedImage mobHealthEmpty = LoadSave.GetSpriteAtlas("mobhp/health_empty.png");
+	private final BufferedImage mobHealthFilling = LoadSave.GetSpriteAtlas("mobhp/health_filling.png");
 
 	public EnemyManager(Playing playing) {
 		this.playing = playing;
@@ -122,6 +126,44 @@ public class EnemyManager {
 		for (Gorilla gorilla : gorillas)
 			if (gorilla.isActive() || gorilla.getState() == DEAD)
 				gorilla.draw(g, xLvlOffset);
+		drawMobHealthBars(g, xLvlOffset);
+		damageUI.draw(g, xLvlOffset);
+	}
+
+	public void updateDamageUI(float dt) {
+		damageUI.update(dt);
+	}
+
+	private void drawMobHealthBars(Graphics g, int xLvlOffset) {
+		for (Crabby enemy : crabbies)
+			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
+		for (Boar enemy : boars)
+			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
+		for (Conquistador enemy : conquistadors)
+			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
+		for (Magellan enemy : magellans)
+			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
+		for (Espinosa enemy : espinosas)
+			if (enemy.isActive() && !enemy.isDefeated()) drawMobHealthBar(g, enemy, xLvlOffset);
+		for (Monkey enemy : monkeys)
+			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
+		for (Gorilla enemy : gorillas)
+			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
+	}
+
+	private void drawMobHealthBar(Graphics g, Enemy enemy, int xLvlOffset) {
+		Rectangle2D.Float hitbox = enemy.getHitbox();
+		int barWidth = Math.max(28, Math.round(42 * Game.SCALE));
+		int barHeight = Math.max(5, Math.round(7 * Game.SCALE));
+		int x = Math.round(hitbox.x + hitbox.width / 2f - xLvlOffset - barWidth / 2f);
+		int y = Math.round(hitbox.y - barHeight - 4 * Game.SCALE);
+		g.drawImage(mobHealthEmpty, x, y, barWidth, barHeight, null);
+		float healthRatio = enemy.maxHealth <= 0 ? 0f
+				: Math.max(0f, Math.min(1f, enemy.currentHealth / (float) enemy.maxHealth));
+		int fillWidth = Math.round(barWidth * healthRatio);
+		if (fillWidth > 0)
+			g.drawImage(mobHealthFilling, x, y, x + fillWidth, y + barHeight,
+					0, 0, Math.round(mobHealthFilling.getWidth() * healthRatio), mobHealthFilling.getHeight(), null);
 	}
 
 	private void drawBoars(Graphics g, int xLvlOffset) {
@@ -271,8 +313,12 @@ public class EnemyManager {
 				|| !attackBox.intersects(enemy.getHitbox()))
 			return false;
 		hitTargets.add(enemy);
+		int healthBeforeHit = enemy.currentHealth;
 		enemy.hurt(damage);
 		enemy.applyKnockback(knockback, direction);
+		int damageDealt = Math.max(0, healthBeforeHit - enemy.currentHealth);
+		Rectangle2D.Float hitbox = enemy.getHitbox();
+		damageUI.addDamage(damageDealt, hitbox.x + hitbox.width / 2f, hitbox.y, heavy, damageDealt == 0);
 		enemy.setFlashTimer(playing.getHitEffects().flashSeconds());
 		playing.getHitEffects().trigger(heavy);
 		return true;

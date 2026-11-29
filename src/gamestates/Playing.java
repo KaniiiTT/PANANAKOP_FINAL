@@ -67,7 +67,6 @@ public class Playing extends State implements Statemethods {
     private Enemy musicBoss; // the boss whose fight the music is currently following
     private boolean lvlCompleted;
     private boolean playerDying;
-    private float tutorialAdvanceTimer;
 
     public Playing(Game game) {
         this(game, null);
@@ -163,14 +162,7 @@ public class Playing extends State implements Statemethods {
             pauseOverlay.update();
 
         } else if (lvlCompleted) {
-            levelCompletedOverlay.update();
-            if (tutorialGuide != null && levelManager.getAmountOfLevels() > 1) {
-                tutorialAdvanceTimer += dt;
-                if (tutorialAdvanceTimer >= 1.6f) {
-                    loadNextLevel();
-                    return;
-                }
-            }
+            levelCompletedOverlay.update(dt);
 
         } else if (gameOver) {
             gameOverOverlay.update();
@@ -179,6 +171,7 @@ public class Playing extends State implements Statemethods {
             player.update();
 
         } else {
+            enemyManager.updateDamageUI(dt);
             areaTitle.update(dt);
             parallaxBackground.setFocusY(player.getHitbox().y + player.getHitbox().height / 2f);
             parallaxBackground.update();
@@ -343,7 +336,6 @@ public class Playing extends State implements Statemethods {
         gameOver = false;
         paused = false;
         lvlCompleted = false;
-        tutorialAdvanceTimer = 0f;
         playerDying = false;
 
         player.resetAll();
@@ -541,8 +533,6 @@ public class Playing extends State implements Statemethods {
     }
 
     public void setLevelCompleted(boolean levelCompleted) {
-        if (levelCompleted && !lvlCompleted)
-            tutorialAdvanceTimer = 0f;
         this.lvlCompleted = levelCompleted;
     }
 

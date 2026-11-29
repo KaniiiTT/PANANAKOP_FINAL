@@ -1,7 +1,11 @@
 package ui;
 
 import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
@@ -9,85 +13,122 @@ import gamestates.Gamestate;
 import gamestates.Playing;
 import main.Game;
 import utilz.LoadSave;
-import static utilz.Constants.UI.URMButtons.*;
 
+/** Completion screen styled with the shared menu artwork. */
 public class LevelCompletedOverlay {
-
-	private Playing playing;
-	private UrmButton menu, next;
-	private BufferedImage img;
-	private int bgX, bgY, bgW, bgH;
+	private static final float DESIGN_WIDTH = 1280f;
+	private static final float DESIGN_HEIGHT = 720f;
+	private static final Color INK = new Color(35, 42, 58);
+	private static final Color MUTED_INK = new Color(83, 94, 112);
+	private final Playing playing;
+	private final float scaleX = Game.GAME_WIDTH / DESIGN_WIDTH;
+	private final float scaleY = Game.GAME_HEIGHT / DESIGN_HEIGHT;
+	private final BufferedImage panel = LoadSave.GetSpriteAtlas("menu/panel_small.png");
+	private final BufferedImage divider = LoadSave.GetSpriteAtlas("menu/divider.png");
+	private final ProgressMapUI progressMap = new ProgressMapUI();
+	private final MenuButton menuButton;
+	private final MenuButton continueButton;
+	private final MenuButton mapContinueButton;
+	private boolean showingMap;
 
 	public LevelCompletedOverlay(Playing playing) {
 		this.playing = playing;
-		initImg();
-		initButtons();
+		float buttonScale = Math.min(scaleX, scaleY) * 0.62f;
+		int centerX = Game.GAME_WIDTH / 2;
+		continueButton = new MenuButton(centerX, sy(367), "continue", Gamestate.PLAYING, buttonScale);
+		menuButton = new MenuButton(centerX, sy(425), "mainmenu", Gamestate.MENU, buttonScale);
+		mapContinueButton = new MenuButton(centerX, Game.GAME_HEIGHT - sy(62), "continue", Gamestate.PLAYING,
+				buttonScale);
 	}
 
-	private void initButtons() {
-		int menuX = (int) (330 * Game.SCALE);
-		int nextX = (int) (445 * Game.SCALE);
-		int y = (int) (195 * Game.SCALE);
-		next = new UrmButton(nextX, y, URM_SIZE, URM_SIZE, 0);
-		menu = new UrmButton(menuX, y, URM_SIZE, URM_SIZE, 2);
-	}
+	private int sx(int value) { return Math.round(value * scaleX); }
+	private int sy(int value) { return Math.round(value * scaleY); }
 
-	private void initImg() {
-		img = LoadSave.GetSpriteAtlas(LoadSave.COMPLETED_IMG);
-		bgW = (int) (img.getWidth() * Game.SCALE);
-		bgH = (int) (img.getHeight() * Game.SCALE);
-		bgX = Game.GAME_WIDTH / 2 - bgW / 2;
-		bgY = (int) (75 * Game.SCALE);
-	}
-
-	public void draw(Graphics g) {
-		// Added after youtube upload
-		g.setColor(new Color(0, 0, 0, 200));
+	public void draw(Graphics graphics) {
+		if (showingMap) {
+			progressMap.drawFullMap(graphics, playing.getLevelManager().getLevelIndex() + 1);
+			if (progressMap.isRouteTransitionComplete())
+				mapContinueButton.draw(graphics);
+			return;
+		}
+		Graphics2D g = (Graphics2D) graphics.create();
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		g.setColor(new Color(12, 18, 30, 172));
 		g.fillRect(0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT);
 
-		g.drawImage(img, bgX, bgY, bgW, bgH, null);
-		next.draw(g);
-		menu.draw(g);
+		int panelWidth = sx(600);
+		int panelHeight = sy(380);
+		int panelX = (Game.GAME_WIDTH - panelWidth) / 2;
+		int panelY = (Game.GAME_HEIGHT - panelHeight) / 2;
+		g.drawImage(panel, panelX, panelY, panelWidth, panelHeight, null);
+
+		g.setColor(INK);
+		g.setFont(new Font(Font.SERIF, Font.BOLD, Math.max(24, sy(42))));
+		drawCentered(g, "LEVEL COMPLETE", Game.GAME_WIDTH / 2, panelY + sy(100));
+
+		g.drawImage(divider, sx(430), panelY + sy(116), sx(420), sy(28), null);
+		g.setColor(MUTED_INK);
+		g.setFont(new Font(Font.SERIF, Font.PLAIN, Math.max(12, sy(17))));
+		drawCentered(g, "A NEW JOURNEY AWAITS", Game.GAME_WIDTH / 2, panelY + sy(184));
+
+		continueButton.draw(g);
+		menuButton.draw(g);
+		g.dispose();
 	}
 
-	public void update() {
-		next.update();
-		menu.update();
+	private void drawCentered(Graphics2D g, String text, int centerX, int baselineY) {
+		FontMetrics metrics = g.getFontMetrics();
+		g.drawString(text, centerX - metrics.stringWidth(text) / 2, baselineY);
 	}
 
-	private boolean isIn(UrmButton b, MouseEvent e) {
-		return b.getBounds().contains(e.getX(), e.getY());
+	public void update(float dt) {
+		continueButton.update();
+		menuButton.update();
+		mapContinueButton.update();
+		if (showingMap)
+			progressMap.update(dt);
+	}
+
+	private boolean isIn(MenuButton button, MouseEvent e) {
+		return button.getBounds().contains(e.getPoint());
 	}
 
 	public void mouseMoved(MouseEvent e) {
-		next.setMouseOver(false);
-		menu.setMouseOver(false);
-
-		if (isIn(menu, e))
-			menu.setMouseOver(true);
-		else if (isIn(next, e))
-			next.setMouseOver(true);
-	}
-
-	public void mouseReleased(MouseEvent e) {
-		if (isIn(menu, e)) {
-			if (menu.isMousePressed()) {
-				playing.resetAll();
-				Gamestate.state = Gamestate.MENU;
-			}
-		} else if (isIn(next, e))
-			if (next.isMousePressed())
-				playing.loadNextLevel();
-
-		menu.resetBools();
-		next.resetBools();
+		if (showingMap) {
+			mapContinueButton.setMouseOver(isIn(mapContinueButton, e));
+			return;
+		}
+		continueButton.setMouseOver(isIn(continueButton, e));
+		menuButton.setMouseOver(isIn(menuButton, e));
 	}
 
 	public void mousePressed(MouseEvent e) {
-		if (isIn(menu, e))
-			menu.setMousePressed(true);
-		else if (isIn(next, e))
-			next.setMousePressed(true);
+		if (showingMap) {
+			mapContinueButton.setMousePressed(progressMap.isRouteTransitionComplete() && isIn(mapContinueButton, e));
+			return;
+		}
+		continueButton.setMousePressed(isIn(continueButton, e));
+		menuButton.setMousePressed(isIn(menuButton, e));
 	}
 
+	public void mouseReleased(MouseEvent e) {
+		if (showingMap) {
+			if (progressMap.isRouteTransitionComplete() && isIn(mapContinueButton, e)
+					&& mapContinueButton.isMousePressed()) {
+				showingMap = false;
+				playing.loadNextLevel();
+			}
+			mapContinueButton.resetBools();
+			return;
+		}
+		if (isIn(continueButton, e) && continueButton.isMousePressed()) {
+			showingMap = true;
+			progressMap.beginRouteTransition(playing.getLevelManager().getLevelIndex() + 1);
+		} else if (isIn(menuButton, e) && menuButton.isMousePressed()) {
+			playing.resetAll();
+			Gamestate.state = Gamestate.MENU;
+		}
+		continueButton.resetBools();
+		menuButton.resetBools();
+	}
 }

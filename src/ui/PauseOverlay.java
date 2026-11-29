@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Polygon;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
@@ -21,6 +22,7 @@ import utilz.SoundManager;
 public class PauseOverlay {
 	private static final float DESIGN_WIDTH = 1280f;
 	private static final float DESIGN_HEIGHT = 720f;
+	private static final float CONTENT_SCALE = 0.88f;
 	private final Playing playing;
 	private final float scaleX = Game.GAME_WIDTH / DESIGN_WIDTH;
 	private final float scaleY = Game.GAME_HEIGHT / DESIGN_HEIGHT;
@@ -74,6 +76,9 @@ public class PauseOverlay {
 		Graphics2D g = (Graphics2D) graphics.create();
 		g.setColor(new Color(13, 20, 34, 155));
 		g.fillRect(0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT);
+		g.translate((1f - CONTENT_SCALE) * Game.GAME_WIDTH / 2f,
+				(1f - CONTENT_SCALE) * Game.GAME_HEIGHT / 2f);
+		g.scale(CONTENT_SCALE, CONTENT_SCALE);
 		drawAsset(g, panel, 360, 35, 560, 650);
 
 		g.setColor(new Color(35, 42, 58));
@@ -127,7 +132,7 @@ public class PauseOverlay {
 
 	public void mouseDragged(MouseEvent e) {
 		if (sliderPressed)
-			setVolume(e.getX());
+			setVolume(toUiPoint(e).x);
 	}
 
 	public void mousePressed(MouseEvent e) {
@@ -135,10 +140,11 @@ public class PauseOverlay {
 		else if (isIn(e, restartButton)) restartButton.setMousePressed(true);
 		else if (isIn(e, resumeButton)) resumeButton.setMousePressed(true);
 		else {
-			musicPressed = musicBounds.contains(e.getPoint());
-			sfxPressed = sfxBounds.contains(e.getPoint());
-			sliderPressed = sliderBounds.contains(e.getPoint());
-			if (sliderPressed) setVolume(e.getX());
+			Point point = toUiPoint(e);
+			musicPressed = musicBounds.contains(point);
+			sfxPressed = sfxBounds.contains(point);
+			sliderPressed = sliderBounds.contains(point);
+			if (sliderPressed) setVolume(point.x);
 		}
 	}
 
@@ -152,9 +158,10 @@ public class PauseOverlay {
 		} else if (isIn(e, resumeButton) && resumeButton.isMousePressed()) {
 			playing.unpauseGame();
 		} else {
-			if (musicPressed && musicBounds.contains(e.getPoint()))
+			Point point = toUiPoint(e);
+			if (musicPressed && musicBounds.contains(point))
 				SoundManager.setMusicMuted(!SoundManager.isMusicMuted());
-			if (sfxPressed && sfxBounds.contains(e.getPoint()))
+			if (sfxPressed && sfxBounds.contains(point))
 				SoundManager.setMuted(!SoundManager.isMuted());
 		}
 		musicPressed = sfxPressed = sliderPressed = false;
@@ -177,6 +184,13 @@ public class PauseOverlay {
 	}
 
 	private boolean isIn(MouseEvent e, MenuButton button) {
-		return button.getBounds().contains(e.getPoint());
+		return button.getBounds().contains(toUiPoint(e));
+	}
+
+	private Point toUiPoint(MouseEvent e) {
+		float offsetX = (1f - CONTENT_SCALE) * Game.GAME_WIDTH / 2f;
+		float offsetY = (1f - CONTENT_SCALE) * Game.GAME_HEIGHT / 2f;
+		return new Point(Math.round((e.getX() - offsetX) / CONTENT_SCALE),
+				Math.round((e.getY() - offsetY) / CONTENT_SCALE));
 	}
 }
