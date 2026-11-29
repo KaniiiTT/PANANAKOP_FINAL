@@ -1,16 +1,29 @@
 package ui;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
-import java.awt.image.BufferedImage;
+import java.awt.Graphics2D;
+import java.awt.GradientPaint;
+import java.awt.RenderingHints;
 
 import entities.Enemy;
 import entities.Player;
 import main.Game;
-import utilz.LoadSave;
 
-/** Draws the active boss health bar and Magellan's introduction dialogue. */
+/**
+ * Elden Ring styled boss health bar plus Magellan's introduction subtitles.
+ *
+ * - Thin, wide bar with a gold hairline frame and the boss name above it.
+ * - A pale "chip" bar trails behind the red fill after a hit and then drains.
+ * - Total recent damage is shown as a number above the right end of the bar.
+ * - Dialogue is a small shadowed subtitle (no box) under the bar so it does not
+ *   cover the playfield, and it fades in/out per line.
+ *
+ * Timings are in update ticks (the game runs at 200 UPS).
+ */
 public class BossUI {
 	private static final int INTRO_LINE_TICKS = 240;
 	private static final int INTRO_RANGE_TILES = 8;
@@ -20,20 +33,42 @@ public class BossUI {
 			"Kukuku... your journey ends here!"
 	};
 
-	private final BufferedImage portrait;
+	private static final int FADE_IN_TICKS = 60;
+	private static final int CHIP_DELAY_TICKS = 100; // pause before the chip bar drains
+	private static final int DAMAGE_SHOW_TICKS = 400; // how long the damage number stays
+	private static final int LINE_FADE_TICKS = 30;
+
+	private static final Color GOLD = new Color(196, 164, 96);
+	private static final Color GOLD_DARK = new Color(110, 88, 48);
+	private static final Color NAME_COLOR = new Color(232, 224, 205);
+
 	private int dialogueTicks;
 	private int dialogueLine;
 	private boolean introductionShown;
 
+	// bar state
+	private int fadeTicks;
+	private float chipHealth = -1;
+	private int chipDelay;
+	private int lastHealth = -1;
+	private int recentDamage;
+	private int damageTimer;
+
 	public BossUI() {
-		portrait = null;
 	}
 
 	public void update(Player player, Enemy boss) {
 		if (boss == null || !boss.isActive()) {
 			dialogueTicks = 0;
+			fadeTicks = 0;
+			chipHealth = -1;
+			lastHealth = -1;
+			recentDamage = 0;
+			damageTimer = 0;
 			return;
 		}
+
+		updateBar(boss);
 
 		if (!introductionShown && isPlayerNearBoss(player, boss)) {
 			introductionShown = true;
@@ -48,52 +83,156 @@ public class BossUI {
 		}
 	}
 
+	private void updateBar(Enemy boss) {
+		if (fadeTicks < FADE_IN_TICKS)
+			fadeTicks++;
+
+		int health = Math.max(0, boss.getHealth());
+		if (lastHealth < 0) {
+			lastHealth = health;
+			chipHealth = health;
+		}
+
+		if (health < lastHealth) {
+			recentDamage += lastHealth - health;
+			damageTimer = DAMAGE_SHOW_TICKS;
+			chipDelay = CHIP_DELAY_TICKS;
+		} else if (health > lastHealth) {
+			// healed or phase change: snap the chip bar up
+			chipHealth = Math.max(chipHealth, health);
+		}
+		lastHealth = health;
+
+		if (chipDelay > 0) {
+			chipDelay--;
+		} else if (chipHealth > health) {
+			float drain = Math.max(0.15f, boss.getMaxHealth() / 600f);
+			chipHealth = Math.max(health, chipHealth - drain);
+		}
+
+		if (damageTimer > 0) {
+			damageTimer--;
+			if (damageTimer == 0)
+				recentDamage = 0;
+		}
+	}
+
 	public void draw(Graphics graphics, Enemy boss) {
 		if (boss == null || !boss.isActive())
 			return;
 
-		Graphics g = graphics.create();
+		Graphics2D g = (Graphics2D) graphics.create();
+		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
 		int scale = Math.max(1, Math.round(Game.SCALE));
-		int barWidth = 420 * scale;
-		int barHeight = 24 * scale;
+		float fade = Math.min(1f, fadeTicks / (float) FADE_IN_TICKS);
+		g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, fade));
+
+		int barWidth = 300 * scale;
+		int barHeight = 6 * scale;
 		int x = (Game.GAME_WIDTH - barWidth) / 2;
-		int y = 18 * scale;
+		int y = 22 * scale;
 
-		g.setColor(new Color(20, 15, 25, 220));
-		g.fillRoundRect(x - 8 * scale, y - 8 * scale, barWidth + 16 * scale, 62 * scale, 8 * scale, 8 * scale);
-		g.setColor(new Color(145, 30, 40));
-		g.fillOval(x - 70 * scale, y - 4 * scale, 56 * scale, 56 * scale);
-
-		g.setColor(Color.WHITE);
-		g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16 * scale));
-		g.drawString("FERDINAND MAGELLAN", x, y + 2 * scale);
-
-		g.setColor(new Color(75, 25, 35));
-		g.fillRect(x, y + 10 * scale, barWidth, barHeight);
-		int healthWidth = (int) (barWidth * boss.getHealth() / (float) boss.getMaxHealth());
-		g.setColor(new Color(205, 35, 45));
-		g.fillRect(x, y + 10 * scale, Math.max(0, healthWidth), barHeight);
-		g.setColor(Color.WHITE);
-		g.drawRect(x, y + 10 * scale, barWidth, barHeight);
+		drawName(g, x, y, barWidth, scale);
+		drawBar(g, boss, x, y, barWidth, barHeight, scale);
 
 		if (dialogueTicks > 0)
-			drawDialogue(g, scale);
+			drawDialogue(g, y + barHeight + 18 * scale, scale);
+
 		g.dispose();
 	}
 
-	private void drawDialogue(Graphics g, int scale) {
-		int width = Math.min(Game.GAME_WIDTH - 40 * scale, 620 * scale);
-		int x = (Game.GAME_WIDTH - width) / 2;
-		int y = Game.GAME_HEIGHT - 112 * scale;
-		g.setColor(new Color(15, 18, 28, 235));
-		g.fillRoundRect(x, y, width, 78 * scale, 10 * scale, 10 * scale);
-		g.setColor(new Color(205, 150, 45));
-		g.drawRoundRect(x, y, width, 78 * scale, 10 * scale, 10 * scale);
-		g.setColor(Color.WHITE);
-		g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15 * scale));
-		g.drawString("MAGELLAN", x + 16 * scale, y + 24 * scale);
-		g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14 * scale));
-		g.drawString(INTRO_LINES[dialogueLine], x + 16 * scale, y + 52 * scale);
+	private void drawName(Graphics2D g, int x, int y, int barWidth, int scale) {
+		g.setFont(new Font(Font.SERIF, Font.BOLD, 13 * scale));
+		drawShadowText(g, "Ferdinand Magellan", x + 2 * scale, y - 6 * scale, NAME_COLOR, scale);
+
+		if (recentDamage > 0) {
+			float a = Math.min(1f, damageTimer / 60f);
+			g.setFont(new Font(Font.SERIF, Font.BOLD, 12 * scale));
+			String text = String.valueOf(recentDamage);
+			FontMetrics fm = g.getFontMetrics();
+			Color c = new Color(240, 232, 215, Math.max(0, Math.min(255, (int) (255 * a))));
+			drawShadowText(g, text, x + barWidth - fm.stringWidth(text) - 2 * scale, y - 6 * scale, c, scale);
+		}
+	}
+
+	private void drawBar(Graphics2D g, Enemy boss, int x, int y, int w, int h, int scale) {
+		int max = Math.max(1, boss.getMaxHealth());
+		float healthRatio = Math.max(0f, Math.min(1f, boss.getHealth() / (float) max));
+		float chipRatio = Math.max(healthRatio, Math.min(1f, chipHealth / max));
+
+		// soft dark backing so the bar reads on any background
+		g.setColor(new Color(0, 0, 0, 150));
+		g.fillRect(x - 3 * scale, y - 3 * scale, w + 6 * scale, h + 6 * scale);
+
+		// empty track
+		g.setColor(new Color(34, 10, 12));
+		g.fillRect(x, y, w, h);
+
+		// chip (recent damage) bar
+		int chipW = Math.round(w * chipRatio);
+		g.setColor(new Color(214, 170, 62));
+		g.fillRect(x, y, chipW, h);
+
+		// current health
+		int hpW = Math.round(w * healthRatio);
+		if (hpW > 0) {
+			g.setPaint(new GradientPaint(0, y, new Color(206, 48, 44), 0, y + h, new Color(112, 14, 18)));
+			g.fillRect(x, y, hpW, h);
+			g.setColor(new Color(255, 150, 130, 110));
+			g.fillRect(x, y, hpW, Math.max(1, scale));
+		}
+
+		// gold hairline frame
+		g.setColor(GOLD_DARK);
+		g.drawRect(x - scale, y - scale, w + 2 * scale - 1, h + 2 * scale - 1);
+		g.setColor(GOLD);
+		g.drawRect(x - 2 * scale, y - 2 * scale, w + 4 * scale - 1, h + 4 * scale - 1);
+
+		// small diamond ornaments on the ends
+		drawDiamond(g, x - 5 * scale, y + h / 2, 3 * scale);
+		drawDiamond(g, x + w + 5 * scale, y + h / 2, 3 * scale);
+	}
+
+	private void drawDiamond(Graphics2D g, int cx, int cy, int r) {
+		int[] xs = { cx, cx + r, cx, cx - r };
+		int[] ys = { cy - r, cy, cy + r, cy };
+		g.setColor(GOLD);
+		g.fillPolygon(xs, ys, 4);
+		g.setColor(GOLD_DARK);
+		g.drawPolygon(xs, ys, 4);
+	}
+
+	/** Small subtitle under the bar: no panel, just shadowed text that fades per line. */
+	private void drawDialogue(Graphics2D g, int y, int scale) {
+		int lineElapsed = INTRO_LINE_TICKS - 1 - ((dialogueTicks - 1) % INTRO_LINE_TICKS);
+		float a = 1f;
+		if (lineElapsed < LINE_FADE_TICKS)
+			a = lineElapsed / (float) LINE_FADE_TICKS;
+		else if (lineElapsed > INTRO_LINE_TICKS - LINE_FADE_TICKS)
+			a = (INTRO_LINE_TICKS - lineElapsed) / (float) LINE_FADE_TICKS;
+		a = Math.max(0f, Math.min(1f, a));
+		int alpha = (int) (255 * a);
+
+		String line = INTRO_LINES[dialogueLine];
+		g.setFont(new Font(Font.SERIF, Font.ITALIC, 12 * scale));
+		FontMetrics fm = g.getFontMetrics();
+		String speaker = "Magellan: ";
+		int total = fm.stringWidth(speaker) + fm.stringWidth(line);
+		int x = (Game.GAME_WIDTH - total) / 2;
+
+		drawShadowText(g, speaker, x, y, new Color(GOLD.getRed(), GOLD.getGreen(), GOLD.getBlue(), alpha), scale);
+		drawShadowText(g, line, x + fm.stringWidth(speaker), y, new Color(240, 236, 226, alpha), scale);
+	}
+
+	private void drawShadowText(Graphics2D g, String text, int x, int y, Color color, int scale) {
+		int o = Math.max(1, scale);
+		g.setColor(new Color(0, 0, 0, Math.min(200, color.getAlpha())));
+		g.drawString(text, x + o, y + o);
+		g.drawString(text, x - o, y + o);
+		g.setColor(color);
+		g.drawString(text, x, y);
 	}
 
 	private boolean isPlayerNearBoss(Player player, Enemy boss) {
@@ -106,5 +245,11 @@ public class BossUI {
 		dialogueTicks = 0;
 		dialogueLine = 0;
 		introductionShown = false;
+		fadeTicks = 0;
+		chipHealth = -1;
+		chipDelay = 0;
+		lastHealth = -1;
+		recentDamage = 0;
+		damageTimer = 0;
 	}
 }
