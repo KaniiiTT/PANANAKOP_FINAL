@@ -12,6 +12,7 @@ import java.util.Random;
 
 import effects.HitEffects;
 import main.Game;
+import ui.BossUI;
 import utilz.LoadSave;
 
 /**
@@ -194,6 +195,11 @@ public class Espinosa extends Enemy {
 		advanceAnimation(UPDATE_DT);
 		applyGravity(lvlData);
 
+		if (phase != Phase.DEAD && BossUI.isLocked(this)) {
+			holdIdle(player);
+			return;
+		}
+
 		switch (phase) {
 		case CHASE -> updateChase(lvlData, player);
 		case COOLDOWN -> {
@@ -214,6 +220,15 @@ public class Espinosa extends Enemy {
 			}
 		}
 		}
+	}
+
+	/** Boss intro / dialogue: cancel any attack and stand idle, facing the player. */
+	private void holdIdle(Player player) {
+		clearAttackState();
+		if (phase == Phase.ATTACK || phase == Phase.STAGGER || phase == Phase.COOLDOWN)
+			changePhase(Phase.CHASE);
+		faceTowards(player);
+		setAnim(Anim.IDLE);
 	}
 
 	private void updateChase(int[][] lvlData, Player player) {

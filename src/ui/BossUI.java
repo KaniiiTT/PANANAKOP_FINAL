@@ -66,6 +66,17 @@ public class BossUI {
 	private float focusX, focusY; // boss center in world coordinates
 	private java.awt.geom.AffineTransform savedTransform;
 
+	// ---- boss lock: bosses call BossUI.isLocked(this) at the top of update() and just idle while true
+	/** If true, the boss also stays idle from the moment it is shown until its intro dialogue has finished. */
+	private static final boolean LOCK_UNTIL_INTRO = true;
+	private static boolean locked;
+	private static Enemy lockedBoss;
+
+	/** True while this boss must stand idle (intro not played yet, or dialogue in progress). */
+	public static boolean isLocked(Enemy boss) {
+		return locked && boss == lockedBoss;
+	}
+
 	private int dialogueTicks;
 	private int dialogueLine;
 
@@ -82,6 +93,8 @@ public class BossUI {
 
 	public void update(Player player, Enemy boss) {
 		if (boss == null || !boss.isActive()) {
+			locked = false;
+			lockedBoss = null;
 			cinematic = 0;
 			shakeTicks = 0;
 			dialogueTicks = 0;
@@ -115,6 +128,9 @@ public class BossUI {
 			cinematic = Math.max(0f, cinematic - CINEMATIC_EASE_PER_TICK);
 		if (shakeTicks > 0)
 			shakeTicks--;
+
+		lockedBoss = boss;
+		locked = dialogueTicks > 0 || (LOCK_UNTIL_INTRO && !introducedBosses.contains(key));
 
 		if (dialogueTicks > 0) {
 			dialogueTicks--;
@@ -400,6 +416,8 @@ public class BossUI {
 	public void reset() {
 		dialogueTicks = 0;
 		dialogueLine = 0;
+		locked = false;
+		lockedBoss = null;
 		cinematic = 0;
 		shakeTicks = 0;
 		savedTransform = null;
