@@ -155,20 +155,42 @@ public class MagellanImproved extends Enemy {
 	}
 
 	private void logic(Player player) {
-		if (state == DEAD) { updateDeath(); return; }
-		if (transitioning) { updateTransition(); return; }
-		if (phase == 1 && !transitionTriggered && currentHealth <= maxHealth / 2) { startTransition(); return; }
-		if (bossState == BossState.INTERRUPTED) { updateInterrupted(); return; }
+		if (state == DEAD) {
+			updateDeath();
+			return;
+		}
+		if (transitioning) {
+			updateTransition();
+			return;
+		}
+		if (phase == 1 && !transitionTriggered && currentHealth <= maxHealth / 2) {
+			startTransition();
+			return;
+		}
+		if (bossState == BossState.INTERRUPTED) {
+			updateInterrupted();
+			return;
+		}
 		if (firstUpdate) firstUpdateCheck(data);
-		if (inAir) { play(idleKey(), true, uni(IDLE_TICKS), -1, true); updateBossInAir(); return; }
+		if (inAir) {
+			play(idleKey(), true, uni(IDLE_TICKS), -1, true);
+			updateBossInAir();
+			return;
+		}
 		switch (bossState) {
 		case IDLE: updateIdle(); break;
 		case CHOOSE_ATTACK: chooseAttack(); break;
 		case TELEGRAPH: updateTelegraph(); break;
 		case ATTACK: updateAttack(player); break;
 		case RECOVER:
-			play("idle".equals(idleKey()) ? "idle" : idleKey(), true, uni(IDLE_TICKS), -1, true);
-			if (++stateTicks >= RECOVER_TICKS) { bossState = BossState.IDLE; cooldown = pendingCooldown; }
+			play(idleKey(), true, uni(IDLE_TICKS), -1, true);
+			if (++stateTicks >= RECOVER_TICKS) {
+				bossState = BossState.IDLE;
+				cooldown = pendingCooldown;
+			}
+			break;
+		case INTERRUPTED:
+			// Handled above so the boss cannot act during the stun.
 			break;
 		}
 	}
@@ -271,8 +293,15 @@ public class MagellanImproved extends Enemy {
 	}
 
 	private void startAttack(Attack a) {
-		attack = a; stateTicks = 0; attackStep = 0; lastWindow = 0;
-		hitLanded = false; gunFired = false; shockwaveFired = false; blocking = false; blockReleased = false;
+		attack = a;
+		stateTicks = 0;
+		attackStep = 0;
+		lastWindow = 0;
+		hitLanded = false;
+		gunFired = false;
+		shockwaveFired = false;
+		blocking = false;
+		blockReleased = false;
 		bossState = BossState.TELEGRAPH;
 		switch (a) {
 		case RAPIER: play("thrust", false, uni(THRUST_FRAME_TICKS), RAPIER_WINDUP_FRAME); break;
@@ -296,11 +325,14 @@ public class MagellanImproved extends Enemy {
 
 	private void updateTelegraph() {
 		stateTicks++;
-		if (attack == Attack.RAPIER && stateTicks <= RAPIER_BACKSTEP_TICKS) moveForward(-RAPIER_BACKSTEP_SPEED * Game.SCALE);
+		if (attack == Attack.RAPIER && stateTicks <= RAPIER_BACKSTEP_TICKS)
+			moveForward(-RAPIER_BACKSTEP_SPEED * Game.SCALE);
 		boolean timeDone = stateTicks >= telegraphTicks(attack);
 		boolean animReady = attack == Attack.CANNON ? anim.finished : anim.atPause();
-		if (!(timeDone && animReady)) return;
-		bossState = BossState.ATTACK; stateTicks = 0;
+		if (!timeDone || !animReady)
+			return;
+		bossState = BossState.ATTACK;
+		stateTicks = 0;
 		if (attack == Attack.CANNON) {
 			play("hold", true, uni(CANNON_FRAME_TICKS), -1);
 			holdTicks = 0; flameTick = 0;
@@ -319,7 +351,9 @@ public class MagellanImproved extends Enemy {
 		switch (attack) {
 		case RAPIER:
 			if (idx >= RAPIER_ACTIVE_FROM && idx <= RAPIER_ACTIVE_TO) {
-				window = 1; dmg = RAPIER_DAMAGE; box = frontBox(RAPIER_REACH);
+				window = 1;
+				dmg = RAPIER_DAMAGE;
+				box = frontBox(RAPIER_REACH);
 				int activeTicks = Math.round((RAPIER_ACTIVE_TO - RAPIER_ACTIVE_FROM + 1) * THRUST_FRAME_TICKS * ANIM_TIME_SCALE);
 				moveForward(Game.GAME_WIDTH * RAPIER_DISTANCE_FRAC / activeTicks);
 			}
@@ -328,28 +362,48 @@ public class MagellanImproved extends Enemy {
 		case SLASH:
 			if (idx >= SLASH_HIT1_FROM && idx <= SLASH_HIT1_TO) window = 1;
 			else if (idx >= SLASH_HIT2_FROM && idx <= SLASH_HIT2_TO) window = 2;
-			if (window > 0) { dmg = SLASH_DAMAGE; box = frontBox(SLASH_REACH); }
+			if (window > 0) {
+				dmg = SLASH_DAMAGE;
+				box = frontBox(SLASH_REACH);
+			}
 			if (anim.finished) finishAttack();
 			break;
 		case GUN:
-			if (!gunFired && idx >= GUN_FLASH_FRAME) { fireBullet(); gunFired = true; }
+			if (!gunFired && idx >= GUN_FLASH_FRAME) {
+				fireBullet();
+				gunFired = true;
+			}
 			if (anim.finished) finishAttack();
 			break;
 		case BLOCK:
 			if (!blockReleased) {
 				blocking = true;
-				if (stateTicks >= blockDuration) { blocking = false; blockReleased = true; anim.resume(); }
+				if (stateTicks >= blockDuration) {
+					blocking = false;
+					blockReleased = true;
+					anim.resume();
+				}
 			} else if (anim.finished) finishAttack();
 			break;
 		case DASH:
 			if (idx >= DASH_MOVE_FROM && idx <= DASH_MOVE_TO) {
-				window = 1; dmg = DASH_DAMAGE; box = frontBox(DASH_REACH);
-				if (Math.abs(playerCenterX - centerX()) > DASH_STOP_DIST * Game.SCALE) moveForward(DASH_SPEED * Game.SCALE);
+				window = 1;
+				dmg = DASH_DAMAGE;
+				box = frontBox(DASH_REACH);
+				if (Math.abs(playerCenterX - centerX()) > DASH_STOP_DIST * Game.SCALE)
+					moveForward(DASH_SPEED * Game.SCALE);
 			} else if (idx >= DASH_SLASH_FROM && idx <= DASH_SLASH_TO) {
-				window = 2; dmg = DASH_DAMAGE; box = frontBox(DASH_SLASH_REACH);
+				window = 2;
+				dmg = DASH_DAMAGE;
+				box = frontBox(DASH_SLASH_REACH);
 				moveForward(DASH_SPEED * 0.4f * Game.SCALE);
-				if (!shockwaveFired) { shockwaveFired = true; spawnCrossShockwave(); }
-			} else if (idx > DASH_SLASH_TO) moveForward(DASH_SPEED * 0.15f * Game.SCALE); // slide
+				if (!shockwaveFired) {
+					shockwaveFired = true;
+					spawnCrossShockwave();
+				}
+			} else if (idx > DASH_SLASH_TO) {
+				moveForward(DASH_SPEED * 0.15f * Game.SCALE); // slide
+			}
 			if (anim.finished) finishAttack();
 			break;
 		case CANNON:
@@ -385,8 +439,13 @@ public class MagellanImproved extends Enemy {
 	private void spawnCrossShockwave() { }
 
 	private void finishAttack() {
-		if (attack == Attack.GUN) { startAttack(Attack.BLOCK); return; } // gun is always followed by a block
-		bossState = BossState.RECOVER; stateTicks = 0; blocking = false;
+		if (attack == Attack.GUN) {
+			startAttack(Attack.BLOCK);
+			return;
+		}
+		bossState = BossState.RECOVER;
+		stateTicks = 0;
+		blocking = false;
 		float mult = phase == 2 ? PHASE2_COOLDOWN_MULT : 1f;
 		pendingCooldown = Math.round(ATTACK_COOLDOWN * mult) + (attack == Attack.CANNON ? CANNON_EXTRA_COOLDOWN : 0);
 	}
@@ -402,7 +461,10 @@ public class MagellanImproved extends Enemy {
 				int hi = Math.round(BALL_START_MAX + (BALL_END_MAX - BALL_START_MAX) * prog);
 				nextBallIn = lo + random.nextInt(hi - lo + 1);
 			}
-			if (holdTicks >= CANNON_HOLD_TICKS) { attackStep = 1; play("down", false, uni(CANNON_FRAME_TICKS), -1); }
+			if (holdTicks >= CANNON_HOLD_TICKS) {
+				attackStep = 1;
+				play("down", false, uni(CANNON_FRAME_TICKS), -1);
+			}
 		} else if (anim.finished) finishAttack();
 	}
 
@@ -410,7 +472,10 @@ public class MagellanImproved extends Enemy {
 		float s = Game.SCALE, levelW = data[0].length * Game.TILES_SIZE;
 		float left = Math.max(0, playerCenterX - Game.GAME_WIDTH / 2f + 40 * s);
 		float right = Math.min(levelW, playerCenterX + Game.GAME_WIDTH / 2f - 40 * s);
-		if (right <= left) { left = 0; right = levelW; }
+		if (right <= left) {
+			left = 0;
+			right = levelW;
+		}
 		float gap = ARENA_SAFE_GAP * s, x = left;
 		for (int i = 0; i < 30; i++) {
 			x = left + random.nextFloat() * (right - left);
@@ -471,8 +536,13 @@ public class MagellanImproved extends Enemy {
 
 	// ============================== TRANSITION / DEATH ==============================
 	private void startTransition() {
-		transitionTriggered = true; transitioning = true; shakeFired = false; transitionTicks = 0;
-		bossState = BossState.IDLE; attack = null; blocking = false;
+		transitionTriggered = true;
+		transitioning = true;
+		shakeFired = false;
+		transitionTicks = 0;
+		bossState = BossState.IDLE;
+		attack = null;
+		blocking = false;
 		play("transition", false, TRANSITION_TICKS, -1);
 	}
 
@@ -484,8 +554,12 @@ public class MagellanImproved extends Enemy {
 			onPhase2Music(); // TODO: switch to phase-2 boss music if the project has a hook
 		}
 		if (anim.finished) {
-			transitioning = false; phase = 2;
-			bossState = BossState.IDLE; stateTicks = 0; sameCount = 0; previousAttack = null;
+			transitioning = false;
+			phase = 2;
+			bossState = BossState.IDLE;
+			stateTicks = 0;
+			sameCount = 0;
+			previousAttack = null;
 			cooldown = Math.round(ATTACK_COOLDOWN * PHASE2_COOLDOWN_MULT);
 			play("p2idle", true, uni(IDLE_TICKS), -1);
 		}
@@ -506,7 +580,8 @@ public class MagellanImproved extends Enemy {
 	 * are resolved here, while EnemyManager only handles player-to-boss hits.
 	 */
 	public void interrupt() {
-		if (!active || transitioning || state == DEAD || bossState == BossState.INTERRUPTED) return;
+		if (!active || transitioning || state == DEAD || bossState == BossState.INTERRUPTED)
+			return;
 		bossState = BossState.INTERRUPTED;
 		attack = null;
 		stateTicks = 0;
@@ -524,19 +599,22 @@ public class MagellanImproved extends Enemy {
 	/** Called by EnemyManager for player hits; direction = direction of the hit (+1 right, -1 left). */
 	public void receiveHit(int amount, int direction) {
 		boolean frontal = (walkDir == RIGHT && direction < 0) || (walkDir == LEFT && direction > 0);
-		if (blocking && frontal) return; // blocked: 0 damage (EnemyManager's DamageUI shows it as blocked)
+		if (blocking && frontal)
+			return; // blocked: 0 damage (EnemyManager's DamageUI shows it as blocked)
 		applyDamage(amount);
 	}
 
 	/** Other damage sources: frontal test uses the player's position. */
 	@Override
 	public void hurt(int amount) {
-		if (blocking && (playerCenterX >= centerX()) == facingRight()) return;
+		if (blocking && (playerCenterX >= centerX()) == facingRight())
+			return;
 		applyDamage(amount);
 	}
 
 	private void applyDamage(int amount) {
-		if (!active || amount <= 0 || state == DEAD || transitioning) return; // invulnerable in transition
+		if (!active || amount <= 0 || state == DEAD || transitioning)
+			return; // invulnerable in transition
 		int floor = phase == 1 ? maxHealth / 2 : 0; // phase 1 can never drop below 50%
 		int damage = bossState == BossState.INTERRUPTED
 				? Math.max(1, Math.round(amount * INTERRUPT_DAMAGE_MULT)) : amount;
@@ -556,11 +634,27 @@ public class MagellanImproved extends Enemy {
 	@Override
 	public void resetEnemy() {
 		super.resetEnemy();
-		phase = 1; transitionTriggered = false; transitioning = false; blocking = false; interruptTicks = 0;
+		phase = 1;
+		transitionTriggered = false;
+		transitioning = false;
+		blocking = false;
+		interruptTicks = 0;
 		shots.clear(); bullets.clear();
-		previousAttack = null; attack = null; sameCount = 0; cooldown = 0; pendingCooldown = 0; hitFlashTicks = 0; deathTicks = 0;
-		debugAttackBox = null; hitLanded = false; gunFired = false; shockwaveFired = false; blockReleased = false; lastWindow = 0;
-		bossState = BossState.IDLE; lastBallX = Float.NaN;
+		previousAttack = null;
+		attack = null;
+		sameCount = 0;
+		cooldown = 0;
+		pendingCooldown = 0;
+		hitFlashTicks = 0;
+		deathTicks = 0;
+		debugAttackBox = null;
+		hitLanded = false;
+		gunFired = false;
+		shockwaveFired = false;
+		blockReleased = false;
+		lastWindow = 0;
+		bossState = BossState.IDLE;
+		lastBallX = Float.NaN;
 		play("idle", true, uni(IDLE_TICKS), -1);
 	}
 
