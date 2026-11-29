@@ -111,6 +111,9 @@ public class MagellanImproved extends Enemy {
 	private static final int[][] SWORD_TIP_OFFSETS = { { 74, 36 }, { 78, 34 }, { 82, 32 }, { 86, 30 }, { 90, 28 }, { 94, 26 } };
 	// --- death
 	private static final int DEATH_FRAME_TICKS = 24, DEATH_HOLD_TICKS = 60;
+	private static final int DEATH_LOOP_FRAME_TICKS = 60;
+	// Death sheet uses 1-based frame numbers: hold 4..6, then finish with 7..8.
+	private static final int DEATH_LOOP_FIRST = 3, DEATH_LOOP_LAST = 4, DEATH_FINAL_FIRST = 6;
 
 	/** Toggle with MagellanImproved.toggleDebug() (hook it to your existing debug key). */
 	public static boolean DEBUG_DRAW = false;
@@ -149,9 +152,10 @@ public class MagellanImproved extends Enemy {
 	private BossState bossState = BossState.IDLE;
 	private Attack attack, previousAttack;
 	private int phase = 1, sameCount, cooldown, pendingCooldown;
-	private int stateTicks, interruptTicks, hitFlashTicks, deathTicks;
+	private int stateTicks, interruptTicks, hitFlashTicks, deathTicks, deathFrameTicks;
 	private int attackStep, holdTicks, flameTick, nextBallIn, blockDuration, lastWindow;
-	private boolean transitionTriggered, transitioning, shakeFired;
+	private boolean transitionTriggered, transitioning, shakeFired, deathEnding;
+	private int deathFrameDirection = 1;
 	private boolean hitLanded, gunFired, shockwaveFired, blocking, blockReleased;
 	private float lastBallX = Float.NaN, playerCenterX;
 	private int[][] data;
@@ -182,7 +186,7 @@ public class MagellanImproved extends Enemy {
 			return;
 		}
 		logic(player);
-		anim.tick(); // always ticked, including transition and death
+		if (state != DEAD) anim.tick();
 	}
 
 	private void logic(Player player) {
@@ -536,6 +540,27 @@ public class MagellanImproved extends Enemy {
 	private void onPhase2Music() { } // Playing.updateMusic uses SoundManager.musicBossEngaged(boolean); no phase-switch call exists yet
 
 	private void updateDeath() {
+		if (BossUI.isDeathDialogueActive(this)) {
+			if (++deathFrameTicks >= DEATH_LOOP_FRAME_TICKS) {
+				deathFrameTicks = 0;
+				anim.index += deathFrameDirection;
+				if (anim.index >= DEATH_LOOP_LAST) {
+					anim.index = DEATH_LOOP_LAST;
+					deathFrameDirection = -1;
+				} else if (anim.index <= DEATH_LOOP_FIRST) {
+					anim.index = DEATH_LOOP_FIRST;
+					deathFrameDirection = 1;
+				}
+			}
+			return;
+		}
+		if (!deathEnding) {
+			deathEnding = true;
+			once("death", DEATH_FRAME_TICKS, -1);
+			anim.index = DEATH_FINAL_FIRST;
+			anim.ticks = 0;
+		}
+		if (!anim.finished) anim.tick();
 		if (anim.finished && ++deathTicks >= DEATH_HOLD_TICKS) active = false;
 	}
 
@@ -565,7 +590,11 @@ public class MagellanImproved extends Enemy {
 			blocking = false;
 			shots.clear();
 			bullets.clear();
+			deathFrameTicks = 0;
+			deathFrameDirection = 1;
+			deathEnding = false;
 			once("death", DEATH_FRAME_TICKS, -1);
+			anim.index = DEATH_LOOP_FIRST;
 		}
 	}
 
@@ -581,7 +610,9 @@ public class MagellanImproved extends Enemy {
 		clearAttackState();
 		attack = previousAttack = null;
 		sameCount = cooldown = pendingCooldown = 0;
-		hitFlashTicks = deathTicks = interruptTicks = 0;
+		hitFlashTicks = deathTicks = deathFrameTicks = interruptTicks = 0;
+		deathEnding = false;
+		deathFrameDirection = 1;
 		shots.clear();
 		bullets.clear();
 		lastBallX = Float.NaN;

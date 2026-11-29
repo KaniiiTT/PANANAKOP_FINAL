@@ -14,6 +14,7 @@ import java.awt.geom.AffineTransform;
 import entities.Enemy;
 import entities.Player;
 import main.Game;
+import static utilz.Constants.EnemyConstants.DEAD;
 
 /**
  * Elden Ring styled boss health bar plus Magellan's introduction subtitles.
@@ -33,6 +34,10 @@ public class BossUI {
 			"So... you finally arrived.",
 			"You dare challenge Magellan?",
 			"Kukuku... your journey ends here!"
+	};
+	private static final String[] MAGELLAN_DEATH_LINES = {
+			"No... this cannot be my fate...",
+			"History will remember my name..."
 	};
 	private static final String[] ESPINOSA_LINES = {
 			"In the name of the King, stand down!",
@@ -78,10 +83,18 @@ public class BossUI {
 	}
 
 	private static boolean dialogueActive;
+	private static Enemy deathDialogueBoss;
+	private boolean deathDialogue;
+	private boolean deathDialoguePlayed;
 
 	/** True only while the dialogue is playing: use it to freeze the player's input. */
 	public static boolean isDialogueActive() {
 		return dialogueActive;
+	}
+
+	/** True while the improved Magellan death dialogue is holding its death animation. */
+	public static boolean isDeathDialogueActive(Enemy boss) {
+		return boss != null && deathDialogueBoss == boss && dialogueActive;
 	}
 
 	private int dialogueTicks;
@@ -106,6 +119,9 @@ public class BossUI {
 			cinematic = 0;
 			shakeTicks = 0;
 			dialogueTicks = 0;
+			deathDialogueBoss = null;
+			deathDialogue = false;
+			deathDialoguePlayed = false;
 			fadeTicks = 0;
 			chipHealth = -1;
 			lastHealth = -1;
@@ -122,7 +138,16 @@ public class BossUI {
 		focusY = boss.getHitbox().y + boss.getHitbox().height / 2;
 
 		String key = boss.getClass().getSimpleName();
-		if (!introducedBosses.contains(key) && isPlayerNearBoss(player, boss)) {
+		if (boss.getState() == DEAD && !deathDialogue && !deathDialoguePlayed && typeIsMagellan(boss)) {
+			deathDialogue = true;
+			deathDialogueBoss = boss;
+			introLines = MAGELLAN_DEATH_LINES;
+			speaker = "Magellan";
+			bossName = "Ferdinand Magellan";
+			dialogueLine = 0;
+			dialogueTicks = INTRO_LINE_TICKS * introLines.length;
+			shakeTicks = SHAKE_TICKS;
+		} else if (boss.getState() != DEAD && !introducedBosses.contains(key) && isPlayerNearBoss(player, boss)) {
 			introducedBosses.add(key);
 			dialogueLine = 0;
 			dialogueTicks = INTRO_LINE_TICKS * introLines.length;
@@ -146,6 +171,16 @@ public class BossUI {
 			dialogueLine = Math.min(introLines.length - 1,
 					(INTRO_LINE_TICKS * introLines.length - dialogueTicks) / INTRO_LINE_TICKS);
 		}
+		if (deathDialogue && dialogueTicks <= 0) {
+			deathDialogue = false;
+			deathDialoguePlayed = true;
+			deathDialogueBoss = null;
+			dialogueActive = false;
+		}
+	}
+
+	private static boolean typeIsMagellan(Enemy boss) {
+		return boss.getClass().getSimpleName().equals("MagellanImproved");
 	}
 
 	/** Called whenever the boss being shown changes: picks name/lines and resets the bar. */
@@ -166,6 +201,9 @@ public class BossUI {
 			introLines = MAGELLAN_LINES;
 		}
 		dialogueTicks = 0;
+		deathDialogue = false;
+		deathDialoguePlayed = false;
+		if (deathDialogueBoss == boss) deathDialogueBoss = null;
 		dialogueLine = 0;
 		fadeTicks = 0;
 		chipHealth = -1;
@@ -428,6 +466,9 @@ public class BossUI {
 		locked = false;
 		lockedBoss = null;
 		dialogueActive = false;
+		deathDialogueBoss = null;
+		deathDialogue = false;
+		deathDialoguePlayed = false;
 		cinematic = 0;
 		shakeTicks = 0;
 		savedTransform = null;

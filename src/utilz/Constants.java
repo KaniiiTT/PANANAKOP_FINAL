@@ -192,7 +192,7 @@ public class Constants {
 			case CRABBY:
 				return 10;
 			case MAGELLAN_IMPROVED:
-				return 600;
+				return 1;
 			case BOAR:
 				return 20;
 			case CONQUISTADOR:
