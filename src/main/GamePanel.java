@@ -1,6 +1,7 @@
 package main;
 
 import java.awt.Dimension;
+import java.awt.Color;
 import java.awt.Graphics;
 import javax.swing.JPanel;
 import inputs.KeyboardInputs;
@@ -16,6 +17,8 @@ public class GamePanel extends JPanel {
 	public GamePanel(Game game) {
 		mouseInputs = new MouseInputs(this);
 		this.game = game;
+		setOpaque(true);
+		setBackground(Color.BLACK);
 		setPanelSize();
 		addKeyListener(new KeyboardInputs(this));
 		addMouseListener(mouseInputs);

@@ -60,13 +60,15 @@ public class Game implements Runnable {
 	public Game(Level testLevel, Runnable onTestClosed) {
 		testMode = testLevel != null;
 		initClasses(testLevel);
+		// Set the state before creating the visible window. Otherwise the first
+		// Swing paint can happen while the game is still in the menu state.
+		if (testLevel != null)
+			Gamestate.state = Gamestate.PLAYING;
 
 		gamePanel = new GamePanel(this);
 		gameWindow = new GameWindow(gamePanel, testMode, onTestClosed);
 		gamePanel.setFocusable(true);
 		gamePanel.requestFocus();
-		if (testLevel != null)
-			Gamestate.state = Gamestate.PLAYING;
 
 		startGameLoop();
 	}
@@ -76,7 +78,7 @@ public class Game implements Runnable {
 		menu = new Menu(this);
 		playing = new Playing(this, testLevel);
 		unlockedLevelCount = Math.min(playing.getLevelManager().getAmountOfLevels(),
-				Math.max(3, PROGRESS.getInt(UNLOCKED_LEVELS_KEY, 3)));
+				Math.max(1, PROGRESS.getInt(UNLOCKED_LEVELS_KEY, 1)));
 		gameOptions = new GameOptions(this);
 		characterSelect = new CharacterSelect(this);
 		levelSelect = new LevelSelect(this);
