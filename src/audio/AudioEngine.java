@@ -151,6 +151,58 @@ public final class AudioEngine {
 		}
 	}
 
+	// ------------------------------------------------------------------ one-shot effects
+
+	/** Decodes these sounds on the loader thread so that the first time they are needed they play without delay. */
+	public void preload(String... ids) {
+		if (loader == null) {
+			for (String id : ids)
+				library.get(id);
+			return;
+		}
+		try {
+			loader.execute(() -> {
+				for (String id : ids)
+					library.get(id);
+			});
+		} catch (java.util.concurrent.RejectedExecutionException ignored) {
+			// shutting down
+		}
+	}
+
+	/**
+	 * Plays a short effect right now on its bus (SFX mute and the volume slider apply). Never blocks: if the sound
+	 * is not decoded yet it is loaded in the background and this call returns null. Returns null as well if no
+	 * voice is free.
+	 */
+	public SfxHandle playSfx(String id, float level) {
+		SoundData data = library.peek(id);
+		if (data == null) {
+			preload(id);
+			return null;
+		}
+		synchronized (lock) {
+			if (shutDown)
+				return null;
+			Voice v = mixer.start(data, 0f, level);
+			return v == null ? null : new SfxHandle(v);
+		}
+	}
+
+	/** Fades out an effect that is still playing. Harmless if it has already finished. */
+	public void stopSfx(SfxHandle handle, float fadeSeconds) {
+		if (handle == null)
+			return;
+		synchronized (lock) {
+			if (mixer.isAlive(handle.voice, handle.generation))
+				mixer.fadeOut(handle.voice, fadeSeconds);
+		}
+	}
+
+	public boolean isSfxPlaying(SfxHandle handle) {
+		return handle != null && mixer.isAlive(handle.voice, handle.generation);
+	}
+
 	// ------------------------------------------------------------------ channel logic
 
 	private void request(Channel ch, String id, float fadeSeconds, float level) {

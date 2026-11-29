@@ -17,9 +17,9 @@ import java.util.Set;
 
 import gamestates.Playing;
 import main.Game;
-import ui.BossUI;
 import effects.HitEffects;
 import utilz.LoadSave;
+import audio.PlayerSound;
 import utilz.SoundManager;
 
 public class Player extends Entity {
@@ -74,6 +74,15 @@ public class Player extends Entity {
 	private float attackMovementStartX;
 	private float horizontalMomentum;
 	private boolean attackStartedInAir;
+	private int attackChain; // how many swings in a row; picks attack sound 1, 2 or 3
+	private float landingImpactSpeed; // downward speed at the moment of the last landing
+	private boolean suppressNextLanding; // the settle-onto-the-ground after a spawn is not a landing
+	/**
+	 * Landing sound thresholds, as downward speed at impact. Soft: a fall of more than about half a tile. Hard: a
+	 * fall longer than the highest double jump can reach (about 5 tiles), so ordinary jumping never thuds.
+	 */
+	private static final float SOFT_LANDING_SPEED = 1.2f * Game.SCALE;
+	private static final float HARD_LANDING_SPEED = 3.7f * Game.SCALE;
 	private static final int ATTACK_RECOIL = 17;
 	private final Set<Enemy> attackHitTargets = Collections.newSetFromMap(new IdentityHashMap<>());
 	private final UltAnimation ultAnimation = new UltAnimation();
@@ -106,6 +115,7 @@ public class Player extends Entity {
 		inAir = true;
 		airSpeed = 0;
 		jumpsUsed = 0;
+		suppressNextLanding = true;
 	}
 
 	private void initAttackBox() {
@@ -122,6 +132,8 @@ public class Player extends Entity {
 				state = DEAD;
 				aniTick = 0;
 				aniIndex = 0;
+				SoundManager.stopPlayerSound(PlayerSound.SPECIAL_CHARGE);
+				SoundManager.playerSound(PlayerSound.DEATH);
 				playing.setPlayerDying(true);
 			} else if (aniIndex == getAnimationFrameCount(DEAD) - 1
 					&& aniTick >= getAnimationSpeed(DEAD) - 1) {
@@ -132,16 +144,18 @@ public class Player extends Entity {
 			return;
 		}
 
-		if (BossUI.isDialogueActive())
-			freezeForDialogue();
-
 		updateAttackBox();
 
 		boolean wasInAir = inAir;
 		attackMovementStartX = hitbox.x;
 		updatePos();
-		if (wasInAir && !inAir)
+		if (wasInAir && !inAir) {
 			landingTicks = ANI_SPEED;
+			if (!suppressNextLanding)
+				playLandingSound();
+		}
+		if (!inAir)
+			suppressNextLanding = false;
 		if (landingTicks > 0)
 			landingTicks--;
 		if (hitTicks > 0)
@@ -164,19 +178,6 @@ public class Player extends Entity {
 		setAnimation();
 	}
 
-	/** Boss dialogue: drop all input and cancel actions; gravity still runs so he lands normally. */
-	private void freezeForDialogue() {
-		cancelAttackPhase();
-		blocking = false;
-		dashing = false;
-		dashRemaining = 0;
-		left = false;
-		right = false;
-		jump = false;
-		running = false;
-		horizontalMomentum = 0;
-	}
-
 	private void checkSpikesTouched() {
 		playing.checkSpikesTouched(this);
 
@@ -196,6 +197,8 @@ public class Player extends Entity {
 				attackHitTargets, hit.heavy);
 			playing.checkObjectHit(attackBox);
 			ultimateHitApplied = true;
+			SoundManager.stopPlayerSound(PlayerSound.SPECIAL_CHARGE);
+			SoundManager.playerSound(PlayerSound.SPECIAL_RELEASE);
 			ultAnimation.onImpact(attackBox.x + attackBox.width / 2f, attackBox.y + attackBox.height / 2f);
 			return;
 		}
@@ -215,8 +218,10 @@ public class Player extends Entity {
 		if (attackFrame < attack.hitActiveStart || attackFrame > attack.hitActiveEnd)
 			return;
 		if (playing.checkEnemyHit(attackBox, attack.damage, attack.knockback, flipW, attackHitTargets,
-				attackPhase == AttackPhase.VERTICAL))
+				attackPhase == AttackPhase.VERTICAL)) {
+			SoundManager.playerSound(PlayerSound.SLASH_HIT);
 			applyAttackRecoil();
+		}
 		playing.checkObjectHit(attackBox);
 	}
 
@@ -411,6 +416,11 @@ public class Player extends Entity {
 	}
 
 	private void beginAttackPhase(AttackPhase phase) {
+		// A swing that follows another one (queued, or inside the chain grace time) continues the chain.
+		boolean continuingChain = attackPhase != AttackPhase.NONE || attackGraceTicks > 0;
+		attackChain = continuingChain ? attackChain + 1 : 0;
+		SoundManager.playerSound(attackChain % 3 == 0 ? PlayerSound.ATTACK_1
+				: attackChain % 3 == 1 ? PlayerSound.ATTACK_2 : PlayerSound.ATTACK_3);
 		attackPhase = phase;
 		attackQueued = false;
 		attackGraceTicks = 0;
@@ -619,7 +629,7 @@ public class Player extends Entity {
 	private void jump() {
 		if (jumpsUsed >= 2)
 			return;
-		SoundManager.play(SoundManager.Effect.JUMP);
+		SoundManager.playerSound(jumpsUsed == 0 ? PlayerSound.JUMP : PlayerSound.DOUBLE_JUMP);
 		inAir = true;
 		airSpeed = jumpSpeed;
 		jumpsUsed++;
@@ -635,6 +645,7 @@ public class Player extends Entity {
 	}
 
 	private void resetInAir() {
+		landingImpactSpeed = airSpeed;
 		inAir = false;
 		airSpeed = 0;
 		jumpsUsed = 0;
@@ -651,10 +662,14 @@ public class Player extends Entity {
 	public void changeHealth(int value) {
 		if (dashing && value < 0)
 			return;
-		if (blocking && value < 0)
+		if (blocking && value < 0) {
+			onGuardHit(false); // damage from a source that is not an enemy swing (e.g. Magellan) is blocked
 			return;
-		if (value < 0)
-			SoundManager.play(SoundManager.Effect.HIT);
+		}
+		if (value < 0 && currentHealth + value > 0)
+			SoundManager.playerSound(PlayerSound.HURT); // a lethal hit plays the death sound instead
+		if (value > 0 && currentHealth < maxHealth)
+			SoundManager.playerSound(PlayerSound.HEAL);
 		if (value < 0) {
 			setFlashTimer(playing.getHitEffects().flashSeconds());
 			playing.getHitEffects().trigger(false);
@@ -676,6 +691,21 @@ public class Player extends Entity {
 
 	public boolean isBlocking() {
 		return blocking;
+	}
+
+	/**
+	 * An attack ran into the player's guard. {@code parried} is true when the player was facing the attacker
+	 * (the enemy is stunned or the projectile is sent back), false when the damage was simply blocked.
+	 */
+	public void onGuardHit(boolean parried) {
+		SoundManager.playerSound(parried ? PlayerSound.PARRY : PlayerSound.BLOCK);
+	}
+
+	private void playLandingSound() {
+		if (landingImpactSpeed >= HARD_LANDING_SPEED)
+			SoundManager.playerSound(PlayerSound.LAND_HARD);
+		else if (landingImpactSpeed >= SOFT_LANDING_SPEED)
+			SoundManager.playerSound(PlayerSound.LAND_SOFT);
 	}
 
 	public boolean isFacingSource(float sourceX) {
@@ -898,8 +928,10 @@ public class Player extends Entity {
 
 	public void loadLvlData(int[][] lvlData) {
 		this.lvlData = lvlData;
-		if (!IsEntityOnFloor(hitbox, lvlData))
+		if (!IsEntityOnFloor(hitbox, lvlData)) {
 			inAir = true;
+			suppressNextLanding = true;
+		}
 	}
 
 	public void resetDirBooleans() {
@@ -910,7 +942,7 @@ public class Player extends Entity {
 	}
 
 	public void setAttacking(boolean attacking) {
-		if (!attacking || usingUltimate || BossUI.isDialogueActive())
+		if (!attacking || usingUltimate)
 			return;
 		if (attackPhase == AttackPhase.HORIZONTAL) {
 			if (aniIndex >= getCurrentAttackDefinition().hitActiveEnd)
@@ -926,7 +958,7 @@ public class Player extends Entity {
 	}
 
 	public void setBlocking(boolean blocking) {
-		if ((usingUltimate || BossUI.isDialogueActive()) && blocking)
+		if (usingUltimate && blocking)
 			return;
 		if (blocking && !canCancelAttack())
 			return;
@@ -936,18 +968,19 @@ public class Player extends Entity {
 	}
 
 	public void setRunning(boolean running) {
-		this.running = running && !BossUI.isDialogueActive();
+		this.running = running;
 	}
 
 	// Call this once per key press. The direction is locked to where the
 	// player is facing when the dash starts, no matter what keys are held.
 	public void setDash(boolean dash) {
-		if (!dash || usingUltimate || BossUI.isDialogueActive() || dashing || dashCooldownTicks > 0 || !canCancelAttack())
+		if (!dash || usingUltimate || dashing || dashCooldownTicks > 0 || !canCancelAttack())
 			return;
 		if (inAir && airDashUsed)
 			return;
 
 		dashing = true;
+		SoundManager.playerSound(PlayerSound.DASH);
 		dashDir = flipW;
 		dashRemaining = dashDistance;
 		if (inAir)
@@ -959,7 +992,7 @@ public class Player extends Entity {
 	}
 
 	public void setUltimate(boolean ultimate) {
-		if (ultimate && !usingUltimate && !BossUI.isDialogueActive()) {
+		if (ultimate && !usingUltimate) {
 			if (femaleSheet) {
 				cancelAttackPhase();
 			} else {
@@ -969,6 +1002,7 @@ public class Player extends Entity {
 				horizontalMomentum = 0;
 			}
 			usingUltimate = true;
+			SoundManager.playerSound(PlayerSound.SPECIAL_CHARGE);
 			ultimateHitApplied = false;
 			attackHitTargets.clear();
 			ultAnimation.start(flipW > 0);
@@ -1002,7 +1036,7 @@ public class Player extends Entity {
 	}
 
 	public void setLeft(boolean left) {
-		this.left = left && !BossUI.isDialogueActive();
+		this.left = left;
 	}
 
 	public boolean isRight() {
@@ -1010,11 +1044,11 @@ public class Player extends Entity {
 	}
 
 	public void setRight(boolean right) {
-		this.right = right && !BossUI.isDialogueActive();
+		this.right = right;
 	}
 
 	public void setJump(boolean jump) {
-		if ((usingUltimate || BossUI.isDialogueActive()) && jump)
+		if (usingUltimate && jump)
 			return;
 		if (jump && !canCancelAttack())
 			return;
@@ -1024,6 +1058,8 @@ public class Player extends Entity {
 	}
 
 	public void resetAll() {
+		SoundManager.stopPlayerSound(PlayerSound.SPECIAL_CHARGE);
+		attackChain = 0;
 		resetDirBooleans();
 		inAir = false;
 		attacking = false;
@@ -1051,8 +1087,10 @@ public class Player extends Entity {
 		hitbox.x = x;
 		hitbox.y = y;
 
-		if (!IsEntityOnFloor(hitbox, lvlData))
+		if (!IsEntityOnFloor(hitbox, lvlData)) {
 			inAir = true;
+			suppressNextLanding = true;
+		}
 	}
 
 	public int getTileY() {

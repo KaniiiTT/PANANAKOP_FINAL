@@ -42,6 +42,8 @@ public final class SoundManager {
 
 	private static AudioEngine engine;
 	private static MusicDirector music;
+	/** Read without any lock, so a gameplay sound can never wait on the legacy clip player's lock. */
+	private static volatile audio.PlayerSounds playerSounds;
 	private static boolean musicMuted;
 	private static boolean pausedState;
 	private static boolean shutdownHookAdded;
@@ -58,12 +60,36 @@ public final class SoundManager {
 			engine.setBusMuted(audio.Bus.AMBIENCE, muted);
 			engine.setBusMuted(audio.Bus.SFX, muted);
 			music = new MusicDirector(engine, MusicZones.defaultWorld());
+			playerSounds = new audio.PlayerSounds(engine);
 			if (!shutdownHookAdded) {
 				shutdownHookAdded = true;
 				Runtime.getRuntime().addShutdownHook(new Thread(SoundManager::shutdown, "PANANAKOP-audio-shutdown"));
 			}
 		}
 		return music;
+	}
+
+	// ------------------------------------------------------------------ player sounds (audio pack)
+
+	/**
+	 * Plays one player sound effect (jump, attack, hurt...). Call it when the action really happens. It uses the
+	 * SFX bus, so the SFX mute button and the volume slider apply, and it never blocks the game thread.
+	 */
+	public static void playerSound(audio.PlayerSound sound) {
+		audio.PlayerSounds ps = playerSounds;
+		if (ps == null) {
+			music(); // the engine is normally created in the menu; this only covers starting straight into a level
+			ps = playerSounds;
+		}
+		if (ps != null)
+			ps.play(sound);
+	}
+
+	/** Stops a player sound that is still playing (for example the special-attack charge). */
+	public static void stopPlayerSound(audio.PlayerSound sound) {
+		audio.PlayerSounds ps = playerSounds;
+		if (ps != null)
+			ps.stop(sound);
 	}
 
 	/** Main menu, character select and options screens. Cheap to call every update. */
@@ -94,6 +120,8 @@ public final class SoundManager {
 		if (paused == pausedState)
 			return;
 		pausedState = paused;
+		if (paused)
+			stopPlayerSound(audio.PlayerSound.SPECIAL_CHARGE); // the charge animation freezes, so the sound must not run on
 		music().setPaused(paused);
 	}
 
@@ -134,6 +162,7 @@ public final class SoundManager {
 			engine.shutdown();
 			engine = null;
 			music = null; // a later call (e.g. another test run in the editor) builds a fresh engine
+			playerSounds = null;
 			pausedState = false;
 		}
 	}

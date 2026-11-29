@@ -143,6 +143,7 @@ public class ObjectManager {
 						float playerCenterX = player.getHitbox().x + player.getHitbox().width / 2;
 						float sourceX = playerCenterX + (p.getDirection() > 0 ? -1 : 1);
 						boolean projectileCameFromFront = player.isFacingSource(sourceX);
+						player.onGuardHit(projectileCameFromFront);
 						if (projectileCameFromFront)
 							p.setDirection(-p.getDirection());
 						else

@@ -1,3 +1,4 @@
+
 package gamestates;
 import java.awt.Color;
 import java.awt.Graphics;
@@ -6,12 +7,14 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.Random;
 import java.util.Set;
 
 import background.GroundLifeLayer;
 import background.ParallaxBackground;
 import entities.EnemyManager;
 import entities.Enemy;
+import entities.MagellanImproved;
 import entities.Player;
 import levels.LevelManager;
 import main.Game;
@@ -23,7 +26,9 @@ import effects.HitEffects;
 import ui.GameOverOverlay;
 import ui.LevelCompletedOverlay;
 import ui.PauseOverlay;
+import utilz.LoadSave;
 import static utilz.Constants.EnemyConstants.DEAD;
+import static utilz.Constants.Environment.*;
 import utilz.SoundManager;
 
 public class Playing extends State implements Statemethods {
@@ -33,8 +38,11 @@ public class Playing extends State implements Statemethods {
     private EnemyManager enemyManager;
     private ObjectManager objectManager;
 
+    private BufferedImage backgroundImg, bigCloud, smallCloud;
     private ParallaxBackground parallaxBackground;
     private GroundLifeLayer groundLife;
+    private int[] smallCloudsPos;
+    private Random rnd = new Random();
     private PauseOverlay pauseOverlay;
     private GameOverOverlay gameOverOverlay;
     private LevelCompletedOverlay levelCompletedOverlay;
@@ -57,9 +65,9 @@ public class Playing extends State implements Statemethods {
     private static final int BOSS_MUSIC_RANGE_TILES = 8; // same distance as Magellan's introduction
     private static final int BOSS_MUSIC_LEAVE_TILES = 22; // far wider than the entry range: no flicker at the edge
     private Enemy musicBoss; // the boss whose fight the music is currently following
-    private Enemy activeBoss; // the boss BossUI is showing (picked once per update)
     private boolean lvlCompleted;
     private boolean playerDying;
+    private float tutorialAdvanceTimer;
 
     public Playing(Game game) {
         this(game, null);
@@ -70,6 +78,13 @@ public class Playing extends State implements Statemethods {
         initClasses(testLevel);
         parallaxBackground = new ParallaxBackground();
         groundLife = new GroundLifeLayer(parallaxBackground.getCycle(), 200.0); // 200 = Game.UPS_SET
+
+        backgroundImg = LoadSave.GetSpriteAtlas(LoadSave.PLAYING_BG_IMG);
+        bigCloud = LoadSave.GetSpriteAtlas(LoadSave.BIG_CLOUDS);
+        smallCloud = LoadSave.GetSpriteAtlas(LoadSave.SMALL_CLOUDS);
+        smallCloudsPos = new int[8];
+        for (int i = 0; i < smallCloudsPos.length; i++)
+            smallCloudsPos[i] = (int) (90 * Game.SCALE) + rnd.nextInt((int) (100 * Game.SCALE));
 
         calcLvlOffset();
         loadStartLevel();
@@ -149,6 +164,13 @@ public class Playing extends State implements Statemethods {
 
         } else if (lvlCompleted) {
             levelCompletedOverlay.update(dt);
+            if (tutorialGuide != null && levelManager.getAmountOfLevels() > 1) {
+                tutorialAdvanceTimer += dt;
+                if (tutorialAdvanceTimer >= 1.6f) {
+                    loadNextLevel();
+                    return;
+                }
+            }
 
         } else if (gameOver) {
             gameOverOverlay.update();
@@ -157,15 +179,7 @@ public class Playing extends State implements Statemethods {
             player.update();
 
         } else {
-            enemyManager.updateDamageUI(dt);
             areaTitle.update(dt);
-			if (tutorialGuide != null && !areaTitle.isShowing()
-					&& !tutorialGuide.isOpeningActionPerformed()) {
-				// The first movement lesson must be acknowledged before gameplay
-				// can continue past the opening tutorial.
-				tutorialGuide.update(player.getHitbox().x + player.getHitbox().width / 2f);
-				return;
-			}
             parallaxBackground.setFocusY(player.getHitbox().y + player.getHitbox().height / 2f);
             parallaxBackground.update();
             levelManager.update();
@@ -184,8 +198,7 @@ public class Playing extends State implements Statemethods {
             if (tutorialGuide != null)
                 tutorialGuide.update(player.getHitbox().x + player.getHitbox().width / 2f);
 
-            activeBoss = enemyManager.getActiveBossEnemy(player);
-            bossUI.update(player, activeBoss);
+            bossUI.update(player, enemyManager.getActiveBossEnemy(player));
             updateMusic(dt);
 
             checkCloseToBorder();
@@ -202,7 +215,7 @@ public class Playing extends State implements Statemethods {
         if (musicBoss == null) {
             musicBoss = enemyManager.findBossNear(player, BOSS_MUSIC_RANGE_TILES * Game.TILES_SIZE);
             if (musicBoss != null)
-				SoundManager.musicBossEngaged(musicBoss instanceof entities.MagellanImproved);
+                SoundManager.musicBossEngaged(musicBoss instanceof MagellanImproved);
         } else if (!musicBoss.isActive() || musicBoss.getState() == DEAD
                 || Math.abs(musicBoss.getHitbox().x - player.getHitbox().x) > BOSS_MUSIC_LEAVE_TILES * Game.TILES_SIZE) {
             musicBoss = null;
@@ -252,12 +265,11 @@ public class Playing extends State implements Statemethods {
 			BufferedImage scene = renderUltimateScene(cameraX);
 			g.drawImage(player.applyUltimateImpactFrame(scene), 0, 0, null);
 			player.renderUI(g);
-			bossUI.draw(g, activeBoss);
+			bossUI.draw(g, enemyManager.getActiveBossEnemy(player));
 			return;
 		}
 		Graphics2D world = (Graphics2D) g.create();
 		hitEffects.applyShake(world);
-		bossUI.beginCamera(world, cameraX, 0); // dialogue zoom (no-op otherwise)
 
         parallaxBackground.draw(world, cameraX, levelManager.getCurrentLevel().getLevelData());
 
@@ -268,12 +280,11 @@ public class Playing extends State implements Statemethods {
         objectManager.draw(world, cameraX);
         if (tutorialGuide != null)
             tutorialGuide.drawGates(world, cameraX);
-		bossUI.endCamera(world);
 		hitEffects.removeShake(world);
 		world.dispose();
 		player.renderUI(g);
 
-        bossUI.draw(g, activeBoss);
+        bossUI.draw(g, enemyManager.getActiveBossEnemy(player));
 
         if (!paused && !gameOver && !lvlCompleted)
             areaTitle.draw(g);
@@ -290,8 +301,7 @@ public class Playing extends State implements Statemethods {
             levelCompletedOverlay.draw(g);
         }
 
-        if (tutorialGuide != null && !areaTitle.isShowing()
-				&& !paused && !gameOver && !lvlCompleted)
+        if (tutorialGuide != null && !paused && !gameOver && !lvlCompleted)
             tutorialGuide.drawPrompt(g, player.getHitbox().x + player.getHitbox().width / 2f);
 	}
 
@@ -317,19 +327,29 @@ public class Playing extends State implements Statemethods {
 		return ultimateScene;
 	}
 
+    private void drawClouds(Graphics g) {
+        for (int i = 0; i < 3; i++)
+            g.drawImage(bigCloud, i * BIG_CLOUD_WIDTH - (int) (xLvlOffset * 0.3),
+                    (int) (204 * Game.SCALE), BIG_CLOUD_WIDTH, BIG_CLOUD_HEIGHT, null);
+
+        for (int i = 0; i < smallCloudsPos.length; i++)
+            g.drawImage(smallCloud, SMALL_CLOUD_WIDTH * 4 * i - (int) (xLvlOffset * 0.7),
+                    smallCloudsPos[i], SMALL_CLOUD_WIDTH, SMALL_CLOUD_HEIGHT, null);
+    }
+
     public void resetAll() {
         musicBoss = null;
         SoundManager.musicBossEnded();
         gameOver = false;
         paused = false;
         lvlCompleted = false;
+        tutorialAdvanceTimer = 0f;
         playerDying = false;
 
         player.resetAll();
         enemyManager.resetAllEnemies();
         objectManager.resetAllObjects();
         bossUI.reset();
-        activeBoss = null;
         if (tutorialGuide != null)
             tutorialGuide.reset();
     }
@@ -391,8 +411,6 @@ public class Playing extends State implements Statemethods {
         if (gameOver) {
             gameOverOverlay.keyPressed(e);
         } else {
-			if (tutorialGuide != null && !areaTitle.isShowing())
-				tutorialGuide.handleRequiredKey(e.getKeyCode());
             switch (e.getKeyCode()) {
 
             case KeyEvent.VK_A:
@@ -468,7 +486,6 @@ public class Playing extends State implements Statemethods {
                     && !paused && !lvlCompleted) {
 
                 player.setAttacking(true);
-                SoundManager.play(SoundManager.Effect.ATTACK);
 
             } else if (e.getButton() == MouseEvent.BUTTON3
                     && !paused && !lvlCompleted) {
@@ -523,6 +540,8 @@ public class Playing extends State implements Statemethods {
     }
 
     public void setLevelCompleted(boolean levelCompleted) {
+        if (levelCompleted && !lvlCompleted)
+            tutorialAdvanceTimer = 0f;
         this.lvlCompleted = levelCompleted;
     }
 

@@ -167,8 +167,11 @@ public class Monkey extends Enemy {
 		if (attackBox.intersects(player.hitbox) || hitbox.intersects(player.hitbox)) {
 			if (player.isBlocking()) {
 				float monkeyCenterX = hitbox.x + hitbox.width / 2;
-				if (player.isFacingSource(monkeyCenterX))
+				if (player.isFacingSource(monkeyCenterX)) {
 					parry();
+					player.onGuardHit(true);
+				} else
+					player.onGuardHit(false);
 			} else
 				player.changeHealth(-ATTACK_DAMAGE);
 			attackChecked = true; // only used up on a hit, so a miss is checked again next tick

@@ -115,7 +115,7 @@ public abstract class Enemy extends Entity {
 	public void hurt(int amount) {
 		if (!active || state == DEAD)
 			return;
-		currentHealth = Math.max(0, currentHealth - Math.max(0, amount));
+		currentHealth -= amount;
 		if (currentHealth <= 0)
 			newState(DEAD);
 		else
@@ -131,8 +131,11 @@ public abstract class Enemy extends Entity {
 		if (attackBox.intersects(player.hitbox)) {
 			if (player.isBlocking()) {
 				float enemyCenterX = hitbox.x + hitbox.width / 2;
-				if (player.isFacingSource(enemyCenterX))
+				if (player.isFacingSource(enemyCenterX)) {
 					parry();
+					player.onGuardHit(true);
+				} else
+					player.onGuardHit(false);
 			} else
 				player.changeHealth(-GetEnemyDmg(enemyType));
 		}

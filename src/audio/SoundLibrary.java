@@ -1,6 +1,7 @@
 package audio;
 
 import java.io.BufferedInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,6 +32,8 @@ public final class SoundLibrary {
 		}
 	};
 	private final Set<String> failed = new HashSet<>();
+	/** Decoded one-shot effects, readable WITHOUT the library lock (the loader thread holds that while decoding). */
+	private final java.util.concurrent.ConcurrentHashMap<String, SoundData> ready = new java.util.concurrent.ConcurrentHashMap<>();
 	private int decodeCount;
 
 	public SoundLibrary(AudioManifest manifest) {
@@ -59,9 +62,16 @@ public final class SoundLibrary {
 			return null;
 		if (isMusic)
 			musicCache.put(id, loaded);
-		else
+		else {
 			cache.put(id, loaded);
+			ready.put(id, loaded);
+		}
 		return loaded;
+	}
+
+	/** The sound if it is already decoded, otherwise null. Never waits and never decodes. */
+	public SoundData peek(String id) {
+		return ready.get(id);
 	}
 
 	private SoundData decode(AudioManifest.Entry entry) {
@@ -102,6 +112,7 @@ public final class SoundLibrary {
 	 * exists to balance music against effects; stacked on the volume slider it made the music hard to hear.</li>
 	 * <li>Ambience files differ by about 10 dB in loudness (a night shrine is far quieter than a beach), so one bus
 	 * level cannot balance them. Each is brought to a common loudness, without letting its peaks reach full scale.</li>
+	 * <li>Sound effects play at their mastered level; their loudness is set by the SFX bus (80%).</li>
 	 * <li>Everything else keeps the pack's suggested level.</li>
 	 * </ul>
 	 */
@@ -110,6 +121,8 @@ public final class SoundLibrary {
 			return 0f;
 		if (entry.kind == Kind.AMBIENCE)
 			return ambienceTrimDb(samples);
+		if (entry.kind == Kind.SFX)
+			return 0f; // the pack's uniform -6 dB is headroom; the SFX bus level and the limiter provide that
 		return entry.volumeDb;
 	}
 
