@@ -18,13 +18,13 @@ import static utilz.Constants.EnemyConstants.*;
 public class EnemyManager {
 
 	private Playing playing;
-	private BufferedImage[][] crabbyArr;
+	private BufferedImage[][] alimangoArr;
 	private BufferedImage[][] boarArr;
 	private BufferedImage[][] conquistadorArr;
-	private BufferedImage[][] crabbyWhiteArr;
+	private BufferedImage[][] alimangoWhiteArr;
 	private BufferedImage[][] boarWhiteArr;
 	private BufferedImage[][] conquistadorWhiteArr;
-	private ArrayList<Crabby> crabbies = new ArrayList<>();
+	private ArrayList<Alimango> alimangos = new ArrayList<>();
 	private ArrayList<Boar> boars = new ArrayList<>();
 	private ArrayList<Conquistador> conquistadors = new ArrayList<>();
 	private ArrayList<Magellan> magellans = new ArrayList<>();
@@ -42,7 +42,7 @@ public class EnemyManager {
 	}
 
 	public void loadEnemies(Level level) {
-		crabbies = level.getCrabs();
+		alimangos = level.getCrabs();
 		boars = level.getBoars();
 		conquistadors = level.getConquistadors();
 		magellans = level.getMagellans();
@@ -54,7 +54,7 @@ public class EnemyManager {
 
 	public void update(int[][] lvlData, Player player) {
 		boolean isAnyActive = false;
-		for (Crabby c : crabbies)
+		for (Alimango c : alimangos)
 			if (c.isActive()) {
 				c.update(lvlData, player);
 				isAnyActive = true;
@@ -98,7 +98,7 @@ public class EnemyManager {
 	}
 
 	public void updateFlash(float dt) {
-		for (Crabby c : crabbies)
+		for (Alimango c : alimangos)
 			c.updateFlash(dt);
 		for (Boar boar : boars)
 			boar.updateFlash(dt);
@@ -143,7 +143,7 @@ public class EnemyManager {
 	}
 
 	private void drawMobHealthBars(Graphics g, int xLvlOffset) {
-		for (Crabby enemy : crabbies)
+		for (Alimango enemy : alimangos)
 			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
 		for (Boar enemy : boars)
 			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
@@ -239,7 +239,7 @@ public class EnemyManager {
 
 	/** True while a living enemy spawned inside the requested horizontal tile range remains. */
 	public boolean hasActiveEnemyBetweenTiles(int firstTile, int lastTile) {
-		return hasActiveEnemyBetweenTiles(crabbies, firstTile, lastTile)
+		return hasActiveEnemyBetweenTiles(alimangos, firstTile, lastTile)
 				|| hasActiveEnemyBetweenTiles(boars, firstTile, lastTile)
 				|| hasActiveEnemyBetweenTiles(conquistadors, firstTile, lastTile)
 				|| hasActiveEnemyBetweenTiles(espinosas, firstTile, lastTile)
@@ -259,11 +259,11 @@ public class EnemyManager {
 	}
 
 	private void drawCrabs(Graphics g, int xLvlOffset) {
-		for (Crabby c : crabbies)
+		for (Alimango c : alimangos)
 			if (c.isActive()) {
 
-				g.drawImage(c.getFlashTimer() > 0 ? crabbyWhiteArr[c.getState()][c.getAniIndex()]
-						: crabbyArr[c.getState()][c.getAniIndex()], (int) c.getHitbox().x - xLvlOffset - CRABBY_DRAWOFFSET_X + c.flipX(), (int) c.getHitbox().y - CRABBY_DRAWOFFSET_Y,
+				g.drawImage(c.getFlashTimer() > 0 ? alimangoWhiteArr[c.getState()][c.getAniIndex()]
+						: alimangoArr[c.getState()][c.getAniIndex()], (int) c.getHitbox().x - xLvlOffset - CRABBY_DRAWOFFSET_X + c.flipX(), (int) c.getHitbox().y - CRABBY_DRAWOFFSET_Y,
 						CRABBY_WIDTH * c.flipW(), CRABBY_HEIGHT, null);
 
 //				c.drawHitbox(g, xLvlOffset);
@@ -283,7 +283,7 @@ public class EnemyManager {
 
 	public boolean checkEnemyHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
 			Set<Enemy> hitTargets, boolean heavy) {
-		for (Crabby c : crabbies)
+		for (Alimango c : alimangos)
 			if (hitEnemy(c, attackBox, damage, knockback, direction, hitTargets, heavy))
 				return true;
 		for (Boar boar : boars)
@@ -312,7 +312,7 @@ public class EnemyManager {
 	public boolean checkAllEnemiesHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
 			Set<Enemy> hitTargets, boolean heavy) {
 		boolean hitAny = false;
-		for (Crabby c : crabbies)
+		for (Alimango c : alimangos)
 			hitAny |= hitEnemy(c, attackBox, damage, knockback, direction, hitTargets, heavy);
 		for (Boar boar : boars)
 			hitAny |= hitEnemy(boar, attackBox, damage, knockback, direction, hitTargets, heavy);
@@ -350,11 +350,11 @@ public class EnemyManager {
 	}
 
 	private void loadEnemyImgs() {
-		crabbyArr = new BufferedImage[5][9];
-		BufferedImage temp = LoadSave.GetSpriteAtlas(LoadSave.CRABBY_SPRITE);
-		for (int j = 0; j < crabbyArr.length; j++)
-			for (int i = 0; i < crabbyArr[j].length; i++)
-				crabbyArr[j][i] = temp.getSubimage(i * CRABBY_WIDTH_DEFAULT, j * CRABBY_HEIGHT_DEFAULT, CRABBY_WIDTH_DEFAULT, CRABBY_HEIGHT_DEFAULT);
+		alimangoArr = new BufferedImage[5][9];
+		BufferedImage temp = LoadSave.GetSpriteAtlas(LoadSave.ALIMANGO_SPRITE);
+		for (int j = 0; j < alimangoArr.length; j++)
+			for (int i = 0; i < alimangoArr[j].length; i++)
+				alimangoArr[j][i] = temp.getSubimage(i * CRABBY_WIDTH_DEFAULT, j * CRABBY_HEIGHT_DEFAULT, CRABBY_WIDTH_DEFAULT, CRABBY_HEIGHT_DEFAULT);
 		boarArr = new BufferedImage[5][10];
 		BufferedImage boarSheet = LoadSave.GetSpriteAtlas(LoadSave.BOAR_SPRITE);
 		for (int i = 0; i < 10; i++) {
@@ -389,7 +389,7 @@ public class EnemyManager {
 			conquistadorArr[DEAD][i] = conquistadorSheet.getSubimage(i * CONQUISTADOR_WIDTH_DEFAULT,
 					CONQUISTADOR_HEIGHT_DEFAULT * 3, CONQUISTADOR_WIDTH_DEFAULT, CONQUISTADOR_HEIGHT_DEFAULT);
 		}
-		crabbyWhiteArr = whiteFrames(crabbyArr);
+		alimangoWhiteArr = whiteFrames(alimangoArr);
 		boarWhiteArr = whiteFrames(boarArr);
 		conquistadorWhiteArr = whiteFrames(conquistadorArr);
 	}
@@ -406,7 +406,7 @@ public class EnemyManager {
 	}
 
 	public void resetAllEnemies() {
-		for (Crabby c : crabbies)
+		for (Alimango c : alimangos)
 			c.resetEnemy();
 		for (Boar boar : boars)
 			boar.resetEnemy();

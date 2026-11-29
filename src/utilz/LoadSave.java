@@ -42,7 +42,7 @@ public class LoadSave {
 	public static final String PLAYING_BG_IMG = "playing_bg_img.png";
 	public static final String BIG_CLOUDS = "big_clouds.png";
 	public static final String SMALL_CLOUDS = "small_clouds.png";
-	public static final String CRABBY_SPRITE = "crabby_sprite.png";
+	public static final String ALIMANGO_SPRITE = "alimango_spritesheet.png";
 	public static final String BOAR_SPRITE = "boar_spritesheet.png";
 	public static final String CONQUISTADOR_SPRITE = "conquistador_spritesheet.png";
 	public static final String ESPINOSA_SPRITE = "espinosa_spritesheet.png";

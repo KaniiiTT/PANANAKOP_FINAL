@@ -379,7 +379,7 @@ public class GameEditor {
 		sceneModel.clear();
 		if (mapImage == null)
 			return;
-		String[] markerNames = { "Crabby", "Magellan", "Boar", "Conquistador", "Espinosa", "Monkey", "Gorilla", "Magellan(improved)" };
+		String[] markerNames = { "Alimango", "Magellan", "Boar", "Conquistador", "Espinosa", "Monkey", "Gorilla", "Magellan(improved)" };
 		String[] objectNames = { "Red potion", "Blue potion", "Barrel", "Crate", "Spike", "Cannon left", "Cannon right" };
 		for (int y = 0; y < mapImage.getHeight(); y++)
 			for (int x = 0; x < mapImage.getWidth(); x++) {
@@ -1027,7 +1027,7 @@ public class GameEditor {
 		JPanel buttons = new JPanel();
 		buttons.setLayout(new javax.swing.BoxLayout(buttons, javax.swing.BoxLayout.Y_AXIS));
 		addToolButton(buttons, "Player start", Tool.marker(100, NO_MARKER), "Player start");
-		addToolButton(buttons, "Crabby mob", Tool.marker(0, NO_MARKER), "Crabby mob");
+		addToolButton(buttons, "Alimango mob", Tool.marker(0, NO_MARKER), "Alimango mob");
 		addToolButton(buttons, "Boar mob", Tool.marker(2, NO_MARKER), "Boar mob");
 		addToolButton(buttons, "Conquistador mob", Tool.marker(3, NO_MARKER), "Conquistador mob");
 		addToolButton(buttons, "Espinosa mob", Tool.marker(4, NO_MARKER), "Espinosa mob");

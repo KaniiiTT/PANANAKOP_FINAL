@@ -5,7 +5,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
-import entities.Crabby;
+import entities.Alimango;
 import entities.Magellan;
 import entities.MagellanImproved;
 import entities.Boar;
@@ -31,7 +31,7 @@ public class Level {
 	private BufferedImage[][] modernTiles;
 	private List<LevelDecoration> decorations;
 	private int[][] lvlData;
-	private ArrayList<Crabby> crabs;
+	private ArrayList<Alimango> crabs;
 	private ArrayList<Magellan> magellans;
 	private ArrayList<MagellanImproved> magellanImproveds;
 	private ArrayList<Boar> boars;
@@ -161,7 +161,7 @@ public class Level {
 		return maxLvlOffsetX;
 	}
 
-	public ArrayList<Crabby> getCrabs() {
+	public ArrayList<Alimango> getCrabs() {
 		return crabs;
 	}
 
