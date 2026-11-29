@@ -8,6 +8,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GradientPaint;
 import java.awt.RenderingHints;
+import java.awt.RadialGradientPaint;
+import java.awt.geom.AffineTransform;
 
 import entities.Enemy;
 import entities.Player;
@@ -55,6 +57,15 @@ public class BossUI {
 	private static final Color GOLD_DARK = new Color(110, 88, 48);
 	private static final Color NAME_COLOR = new Color(232, 224, 205);
 
+	// cinematic (dialogue) camera
+	private static final float MAX_ZOOM = 1.45f;
+	private static final float CINEMATIC_EASE_PER_TICK = 1f / 70f;
+	private static final int SHAKE_TICKS = 50;
+	private float cinematic; // 0 = normal, 1 = full zoom/effects
+	private int shakeTicks;
+	private float focusX, focusY; // boss center in world coordinates
+	private java.awt.geom.AffineTransform savedTransform;
+
 	private int dialogueTicks;
 	private int dialogueLine;
 
@@ -71,6 +82,8 @@ public class BossUI {
 
 	public void update(Player player, Enemy boss) {
 		if (boss == null || !boss.isActive()) {
+			cinematic = 0;
+			shakeTicks = 0;
 			dialogueTicks = 0;
 			fadeTicks = 0;
 			chipHealth = -1;
@@ -84,13 +97,24 @@ public class BossUI {
 			switchBoss(boss);
 
 		updateBar(boss);
+		focusX = boss.getHitbox().x + boss.getHitbox().width / 2;
+		focusY = boss.getHitbox().y + boss.getHitbox().height / 2;
 
 		String key = boss.getClass().getSimpleName();
 		if (!introducedBosses.contains(key) && isPlayerNearBoss(player, boss)) {
 			introducedBosses.add(key);
 			dialogueLine = 0;
 			dialogueTicks = INTRO_LINE_TICKS * introLines.length;
+			shakeTicks = SHAKE_TICKS;
 		}
+
+		// ease the cinematic camera in while talking and out afterwards
+		if (dialogueTicks > 0)
+			cinematic = Math.min(1f, cinematic + CINEMATIC_EASE_PER_TICK);
+		else
+			cinematic = Math.max(0f, cinematic - CINEMATIC_EASE_PER_TICK);
+		if (shakeTicks > 0)
+			shakeTicks--;
 
 		if (dialogueTicks > 0) {
 			dialogueTicks--;
@@ -160,6 +184,93 @@ public class BossUI {
 		}
 	}
 
+	// ---------------------------------------------------------------- cinematic API
+
+	/** True while the boss dialogue is playing (use it to freeze player/boss input and AI). */
+	public boolean isCinematic() {
+		return dialogueTicks > 0;
+	}
+
+	/** 1.0 normally, eases up to MAX_ZOOM during dialogue. */
+	public float getZoom() {
+		return 1f + (MAX_ZOOM - 1f) * smooth(cinematic);
+	}
+
+	private static float smooth(float t) {
+		return t * t * (3f - 2f * t);
+	}
+
+	/**
+	 * Call right before drawing the world (level, enemies, player). It zooms toward the
+	 * boss and adds a short screen shake when the dialogue starts. Pair with endCamera().
+	 *
+	 * @param xLvlOffset the horizontal level scroll offset the game already uses
+	 * @param yLvlOffset vertical scroll offset, or 0 if the game does not scroll vertically
+	 */
+	public void beginCamera(Graphics2D g, int xLvlOffset, int yLvlOffset) {
+		savedTransform = g.getTransform();
+		float e = smooth(cinematic);
+		if (e <= 0f && shakeTicks <= 0)
+			return;
+
+		float cx = Game.GAME_WIDTH / 2f;
+		float cy = Game.GAME_HEIGHT / 2f;
+		float bossX = focusX - xLvlOffset;
+		float bossY = focusY - yLvlOffset;
+		// slide the view from the normal center toward the boss while zooming
+		float viewX = cx + (bossX - cx) * e;
+		float viewY = cy + (bossY - cy) * e;
+		float zoom = getZoom();
+
+		float shakeX = 0, shakeY = 0;
+		if (shakeTicks > 0) {
+			float k = shakeTicks / (float) SHAKE_TICKS;
+			float amp = 5f * Game.SCALE * k * k;
+			shakeX = (float) Math.sin(shakeTicks * 1.9f) * amp;
+			shakeY = (float) Math.cos(shakeTicks * 2.7f) * amp * 0.6f;
+		}
+
+		g.translate(cx + shakeX, cy + shakeY);
+		g.scale(zoom, zoom);
+		g.translate(-viewX, -viewY);
+	}
+
+	public void endCamera(Graphics2D g) {
+		if (savedTransform != null) {
+			g.setTransform(savedTransform);
+			savedTransform = null;
+		}
+	}
+
+	/** Letterbox bars and a vignette, drawn over the world during the dialogue. */
+	private void drawCinematicEffects(Graphics2D g, int scale) {
+		float e = smooth(cinematic);
+		if (e <= 0f)
+			return;
+		int w = Game.GAME_WIDTH, h = Game.GAME_HEIGHT;
+
+		// vignette
+		float radius = Math.max(w, h) * 0.75f;
+		RadialGradientPaint vignette = new RadialGradientPaint(w / 2f, h / 2f, radius,
+				new float[] { 0.45f, 1f },
+				new Color[] { new Color(0, 0, 0, 0), new Color(10, 0, 4, (int) (190 * e)) });
+		g.setPaint(vignette);
+		g.fillRect(0, 0, w, h);
+
+		// slight warm-red tint for tension
+		g.setColor(new Color(90, 10, 10, (int) (36 * e)));
+		g.fillRect(0, 0, w, h);
+
+		// letterbox bars
+		int bar = (int) (46 * scale * e);
+		g.setColor(Color.BLACK);
+		g.fillRect(0, 0, w, bar);
+		g.fillRect(0, h - bar, w, bar);
+		g.setColor(GOLD_DARK);
+		g.fillRect(0, bar, w, Math.max(1, scale / 2));
+		g.fillRect(0, h - bar - Math.max(1, scale / 2), w, Math.max(1, scale / 2));
+	}
+
 	public void draw(Graphics graphics, Enemy boss) {
 		if (boss == null || !boss.isActive())
 			return;
@@ -172,6 +283,8 @@ public class BossUI {
 		float fade = Math.min(1f, fadeTicks / (float) FADE_IN_TICKS);
 		g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, fade));
 
+		drawCinematicEffects(g, scale);
+
 		int barWidth = 300 * scale;
 		int barHeight = 6 * scale;
 		int x = (Game.GAME_WIDTH - barWidth) / 2;
@@ -181,7 +294,7 @@ public class BossUI {
 		drawBar(g, boss, x, y, barWidth, barHeight, scale);
 
 		if (dialogueTicks > 0)
-			drawDialogue(g, y + barHeight + 18 * scale, scale);
+			drawDialogue(g, cinematic > 0.6f ? Game.GAME_HEIGHT - 18 * scale : y + barHeight + 18 * scale, scale);
 
 		g.dispose();
 	}
@@ -287,6 +400,9 @@ public class BossUI {
 	public void reset() {
 		dialogueTicks = 0;
 		dialogueLine = 0;
+		cinematic = 0;
+		shakeTicks = 0;
+		savedTransform = null;
 		introducedBosses.clear();
 		trackedBoss = null;
 		fadeTicks = 0;
