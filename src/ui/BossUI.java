@@ -26,7 +26,7 @@ public class BossUI {
 	private boolean introductionShown;
 
 	public BossUI() {
-		portrait = LoadSave.GetSpriteAtlas("pananakop_boss_magellan/portrait/magellan_portrait_64.png");
+		portrait = null;
 	}
 
 	public void update(Player player, Enemy boss) {
@@ -61,7 +61,8 @@ public class BossUI {
 
 		g.setColor(new Color(20, 15, 25, 220));
 		g.fillRoundRect(x - 8 * scale, y - 8 * scale, barWidth + 16 * scale, 62 * scale, 8 * scale, 8 * scale);
-		g.drawImage(portrait, x - 70 * scale, y - 4 * scale, 56 * scale, 56 * scale, null);
+		g.setColor(new Color(145, 30, 40));
+		g.fillOval(x - 70 * scale, y - 4 * scale, 56 * scale, 56 * scale);
 
 		g.setColor(Color.WHITE);
 		g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16 * scale));
