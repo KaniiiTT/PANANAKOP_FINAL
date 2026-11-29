@@ -115,7 +115,7 @@ public abstract class Enemy extends Entity {
 	public void hurt(int amount) {
 		if (!active || state == DEAD)
 			return;
-		currentHealth -= amount;
+		currentHealth = Math.max(0, currentHealth - Math.max(0, amount));
 		if (currentHealth <= 0)
 			newState(DEAD);
 		else

@@ -25,6 +25,7 @@ public class LevelCompletedOverlay {
 	private final float scaleY = Game.GAME_HEIGHT / DESIGN_HEIGHT;
 	private final BufferedImage panel = LoadSave.GetSpriteAtlas("menu/panel_small.png");
 	private final BufferedImage divider = LoadSave.GetSpriteAtlas("menu/divider.png");
+	private final BufferedImage mapContinueArtwork = LoadSave.GetSpriteAtlas("continue_ui/btn_continue.png");
 	private final ProgressMapUI progressMap = new ProgressMapUI();
 	private final MenuButton menuButton;
 	private final MenuButton continueButton;
@@ -48,7 +49,7 @@ public class LevelCompletedOverlay {
 		if (showingMap) {
 			progressMap.drawFullMap(graphics, playing.getLevelManager().getLevelIndex() + 1);
 			if (progressMap.isRouteTransitionComplete())
-				mapContinueButton.draw(graphics);
+				drawMapContinueButton(graphics);
 			return;
 		}
 		Graphics2D g = (Graphics2D) graphics.create();
@@ -73,6 +74,23 @@ public class LevelCompletedOverlay {
 
 		continueButton.draw(g);
 		menuButton.draw(g);
+		g.dispose();
+	}
+
+	private void drawMapContinueButton(Graphics graphics) {
+		java.awt.Rectangle bounds = mapContinueButton.getBounds();
+		float hoverScale = mapContinueButton.isMouseOver() ? 1.05f : 1f;
+		int width = Math.round(sx(300) * hoverScale);
+		int height = Math.round(width * mapContinueArtwork.getHeight() / (float) mapContinueArtwork.getWidth());
+		int x = bounds.x + (bounds.width - width) / 2;
+		int y = bounds.y + (bounds.height - height) / 2;
+		Graphics2D g = (Graphics2D) graphics.create();
+		if (mapContinueButton.isMouseOver()) {
+			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			g.setColor(new Color(255, 205, 92, 90));
+			g.fillRoundRect(x - sx(7), y - sy(5), width + sx(14), height + sy(10), sy(20), sy(20));
+		}
+		g.drawImage(mapContinueArtwork, x, y, width, height, null);
 		g.dispose();
 	}
 

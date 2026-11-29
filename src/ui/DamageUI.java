@@ -14,8 +14,7 @@ import utilz.LoadSave;
 /** Floating damage numbers rendered from the shared digit strips. */
 public final class DamageUI {
 	private static final float LIFETIME_SECONDS = 0.9f;
-	private static final int SOURCE_DIGIT_WIDTH = 22;
-	private static final int SOURCE_DIGIT_HEIGHT = 32;
+	private static final int DIGIT_COUNT = 10;
 	private final BufferedImage normalDigits = LoadSave.GetSpriteAtlas("damage ui/dmg_digits_normal.png");
 	private final BufferedImage criticalDigits = LoadSave.GetSpriteAtlas("damage ui/dmg_digits_crit.png");
 	private final BufferedImage blockedDigits = LoadSave.GetSpriteAtlas("damage ui/dmg_digits_blocked.png");
@@ -43,8 +42,10 @@ public final class DamageUI {
 			float progress = number.age / LIFETIME_SECONDS;
 			float alpha = progress < 0.68f ? 1f : (1f - progress) / 0.32f;
 			float scale = Game.SCALE * (number.critical ? 0.62f : 0.54f);
-			int digitWidth = Math.max(7, Math.round(SOURCE_DIGIT_WIDTH * scale));
-			int digitHeight = Math.max(10, Math.round(SOURCE_DIGIT_HEIGHT * scale));
+			int sourceDigitWidth = number.digitStrip.getWidth() / DIGIT_COUNT;
+			int sourceDigitHeight = number.digitStrip.getHeight();
+			int digitWidth = Math.max(7, Math.round(sourceDigitWidth * scale));
+			int digitHeight = Math.max(10, Math.round(sourceDigitHeight * scale));
 			String text = Integer.toString(number.amount);
 			int gap = Math.max(0, Math.round(1f * scale));
 			int totalWidth = text.length() * digitWidth + (text.length() - 1) * gap;
@@ -54,8 +55,10 @@ public final class DamageUI {
 			for (int i = 0; i < text.length(); i++) {
 				int digit = text.charAt(i) - '0';
 				int dx = x + i * (digitWidth + gap);
+				int sourceX1 = digit * sourceDigitWidth;
+				int sourceX2 = digit == DIGIT_COUNT - 1 ? number.digitStrip.getWidth() : sourceX1 + sourceDigitWidth;
 				g.drawImage(number.digitStrip, dx, y, dx + digitWidth, y + digitHeight,
-						digit * SOURCE_DIGIT_WIDTH, 0, (digit + 1) * SOURCE_DIGIT_WIDTH, SOURCE_DIGIT_HEIGHT, null);
+						sourceX1, 0, sourceX2, sourceDigitHeight, null);
 			}
 		}
 		g.dispose();
