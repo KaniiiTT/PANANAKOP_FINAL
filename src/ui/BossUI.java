@@ -27,11 +27,24 @@ import main.Game;
 public class BossUI {
 	private static final int INTRO_LINE_TICKS = 240;
 	private static final int INTRO_RANGE_TILES = 8;
-	private static final String[] INTRO_LINES = {
+	private static final String[] MAGELLAN_LINES = {
 			"So... you finally arrived.",
 			"You dare challenge Magellan?",
 			"Kukuku... your journey ends here!"
 	};
+	private static final String[] ESPINOSA_LINES = {
+			"In the name of the King, stand down!",
+			"You will not pass me, native."
+	};
+	private static final String[] GORILLA_LINES = {
+			"*ROOOAAARRR!*"
+	};
+
+	private String[] introLines = MAGELLAN_LINES;
+	private String speaker = "Magellan";
+	private String bossName = "Ferdinand Magellan";
+	private Enemy trackedBoss;
+	private final java.util.Set<String> introducedBosses = new java.util.HashSet<>();
 
 	private static final int FADE_IN_TICKS = 60;
 	private static final int CHIP_DELAY_TICKS = 100; // pause before the chip bar drains
@@ -44,7 +57,6 @@ public class BossUI {
 
 	private int dialogueTicks;
 	private int dialogueLine;
-	private boolean introductionShown;
 
 	// bar state
 	private int fadeTicks;
@@ -68,19 +80,50 @@ public class BossUI {
 			return;
 		}
 
+		if (boss != trackedBoss)
+			switchBoss(boss);
+
 		updateBar(boss);
 
-		if (!introductionShown && isPlayerNearBoss(player, boss)) {
-			introductionShown = true;
+		String key = boss.getClass().getSimpleName();
+		if (!introducedBosses.contains(key) && isPlayerNearBoss(player, boss)) {
+			introducedBosses.add(key);
 			dialogueLine = 0;
-			dialogueTicks = INTRO_LINE_TICKS * INTRO_LINES.length;
+			dialogueTicks = INTRO_LINE_TICKS * introLines.length;
 		}
 
 		if (dialogueTicks > 0) {
 			dialogueTicks--;
-			dialogueLine = Math.min(INTRO_LINES.length - 1,
-					(INTRO_LINE_TICKS * INTRO_LINES.length - dialogueTicks) / INTRO_LINE_TICKS);
+			dialogueLine = Math.min(introLines.length - 1,
+					(INTRO_LINE_TICKS * introLines.length - dialogueTicks) / INTRO_LINE_TICKS);
 		}
+	}
+
+	/** Called whenever the boss being shown changes: picks name/lines and resets the bar. */
+	private void switchBoss(Enemy boss) {
+		trackedBoss = boss;
+		String type = boss.getClass().getSimpleName().toLowerCase();
+		if (type.contains("espinosa")) {
+			bossName = "Gonzalo Gomez de Espinosa";
+			speaker = "Espinosa";
+			introLines = ESPINOSA_LINES;
+		} else if (type.contains("gorilla")) {
+			bossName = "Gorilla";
+			speaker = "Gorilla";
+			introLines = GORILLA_LINES;
+		} else {
+			bossName = "Ferdinand Magellan";
+			speaker = "Magellan";
+			introLines = MAGELLAN_LINES;
+		}
+		dialogueTicks = 0;
+		dialogueLine = 0;
+		fadeTicks = 0;
+		chipHealth = -1;
+		chipDelay = 0;
+		lastHealth = -1;
+		recentDamage = 0;
+		damageTimer = 0;
 	}
 
 	private void updateBar(Enemy boss) {
@@ -145,7 +188,7 @@ public class BossUI {
 
 	private void drawName(Graphics2D g, int x, int y, int barWidth, int scale) {
 		g.setFont(new Font(Font.SERIF, Font.BOLD, 13 * scale));
-		drawShadowText(g, "Ferdinand Magellan", x + 2 * scale, y - 6 * scale, NAME_COLOR, scale);
+		drawShadowText(g, bossName, x + 2 * scale, y - 6 * scale, NAME_COLOR, scale);
 
 		if (recentDamage > 0) {
 			float a = Math.min(1f, damageTimer / 60f);
@@ -215,15 +258,15 @@ public class BossUI {
 		a = Math.max(0f, Math.min(1f, a));
 		int alpha = (int) (255 * a);
 
-		String line = INTRO_LINES[dialogueLine];
+		String line = introLines[dialogueLine];
 		g.setFont(new Font(Font.SERIF, Font.ITALIC, 12 * scale));
 		FontMetrics fm = g.getFontMetrics();
-		String speaker = "Magellan: ";
-		int total = fm.stringWidth(speaker) + fm.stringWidth(line);
+		String speakerLabel = this.speaker + ": ";
+		int total = fm.stringWidth(speakerLabel) + fm.stringWidth(line);
 		int x = (Game.GAME_WIDTH - total) / 2;
 
-		drawShadowText(g, speaker, x, y, new Color(GOLD.getRed(), GOLD.getGreen(), GOLD.getBlue(), alpha), scale);
-		drawShadowText(g, line, x + fm.stringWidth(speaker), y, new Color(240, 236, 226, alpha), scale);
+		drawShadowText(g, speakerLabel, x, y, new Color(GOLD.getRed(), GOLD.getGreen(), GOLD.getBlue(), alpha), scale);
+		drawShadowText(g, line, x + fm.stringWidth(speakerLabel), y, new Color(240, 236, 226, alpha), scale);
 	}
 
 	private void drawShadowText(Graphics2D g, String text, int x, int y, Color color, int scale) {
@@ -244,7 +287,8 @@ public class BossUI {
 	public void reset() {
 		dialogueTicks = 0;
 		dialogueLine = 0;
-		introductionShown = false;
+		introducedBosses.clear();
+		trackedBoss = null;
 		fadeTicks = 0;
 		chipHealth = -1;
 		chipDelay = 0;
