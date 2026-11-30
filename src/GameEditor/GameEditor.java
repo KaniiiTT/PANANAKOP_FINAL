@@ -1400,7 +1400,9 @@ public class GameEditor {
 				Path asset = projectRoot.resolve(fields[2]).normalize();
 				boolean validCategory = asset.startsWith(assetsRoot.resolve("Building"))
 						|| asset.startsWith(assetsRoot.resolve("Environment"))
-						|| asset.startsWith(assetsRoot.resolve("Platformer"));
+						|| asset.startsWith(assetsRoot.resolve("Platformer"))
+						|| asset.startsWith(assetsRoot.resolve("Ground"))
+						|| asset.startsWith(assetsRoot.resolve("Ground Beach"));
 				if (x >= 0 && x < image.getWidth() && y >= 0 && y < image.getHeight()
 						&& validCategory && Files.isRegularFile(asset))
 					paths[y][x] = fields[2];
