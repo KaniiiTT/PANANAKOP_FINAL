@@ -205,28 +205,28 @@
   "category": "sfx_player",
   "file_wav": "sfx/wav/player_female_attack1.wav",
   "loop": false,
-  "duration_sec": 0.36,
+  "duration_sec": 0.29,
   "suggested_volume_db": -6.0
  },
  "player_female_attack2": {
   "category": "sfx_player",
   "file_wav": "sfx/wav/player_female_attack2.wav",
   "loop": false,
-  "duration_sec": 0.28,
+  "duration_sec": 0.35,
   "suggested_volume_db": -6.0
  },
  "player_female_attack3": {
   "category": "sfx_player",
   "file_wav": "sfx/wav/player_female_attack3.wav",
   "loop": false,
-  "duration_sec": 0.33,
+  "duration_sec": 0.4,
   "suggested_volume_db": -6.0
  },
  "player_female_attack4": {
   "category": "sfx_player",
   "file_wav": "sfx/wav/player_female_attack4.wav",
   "loop": false,
-  "duration_sec": 0.36,
+  "duration_sec": 0.4,
   "suggested_volume_db": -6.0
  },
  "player_female_block": {
@@ -261,14 +261,14 @@
   "category": "sfx_player",
   "file_wav": "sfx/wav/player_female_jump.wav",
   "loop": false,
-  "duration_sec": 0.34,
+  "duration_sec": 0.3,
   "suggested_volume_db": -6.0
  },
  "player_female_ultimate": {
   "category": "sfx_player",
   "file_wav": "sfx/wav/player_female_ultimate.wav",
   "loop": false,
-  "duration_sec": 0.71,
+  "duration_sec": 0.4,
   "suggested_volume_db": -6.0
  },
  "player_female_victory": {
@@ -276,6 +276,27 @@
   "file_wav": "sfx/wav/player_female_victory.wav",
   "loop": false,
   "duration_sec": 0.5,
+  "suggested_volume_db": -6.0
+ },
+ "player_female_double_jump": {
+  "category": "sfx_player",
+  "file_wav": "sfx/wav/player_female_double_jump.wav",
+  "loop": false,
+  "duration_sec": 0.3,
+  "suggested_volume_db": -6.0
+ },
+ "player_female_heal": {
+  "category": "sfx_player",
+  "file_wav": "sfx/wav/player_female_heal.wav",
+  "loop": false,
+  "duration_sec": 0.65,
+  "suggested_volume_db": -6.0
+ },
+ "player_female_hurt": {
+  "category": "sfx_player",
+  "file_wav": "sfx/wav/player_female_hurt.wav",
+  "loop": false,
+  "duration_sec": 0.46,
   "suggested_volume_db": -6.0
  },
  "player_jump": {

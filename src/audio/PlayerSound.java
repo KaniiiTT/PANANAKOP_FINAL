@@ -10,7 +10,7 @@ package audio;
  */
 public enum PlayerSound {
 	JUMP("player_jump", "player_female_jump", Group.JUMP, 60),
-	DOUBLE_JUMP("player_double_jump", "player_female_jump", Group.JUMP, 60),
+	DOUBLE_JUMP("player_double_jump", "player_female_double_jump", Group.JUMP, 60),
 	LAND_SOFT("player_land_soft", Group.LAND, 120),
 	LAND_HARD("player_land_hard", Group.LAND, 120),
 	DASH("player_dash", "player_female_dash", Group.DASH, 150),
@@ -21,9 +21,9 @@ public enum PlayerSound {
 	SLASH_HIT("player_slash_hit", "player_female_hit", Group.SLASH_HIT, 70),
 	BLOCK("player_block", "player_female_block", Group.GUARD, 250),
 	PARRY("player_parry", Group.GUARD, 250),
-	HURT("player_hurt", Group.CONDITION, 150),
+	HURT("player_hurt", "player_female_hurt", Group.CONDITION, 150),
 	DEATH("player_death", "player_female_death", Group.CONDITION, 1500),
-	HEAL("player_heal", Group.HEAL, 300),
+	HEAL("player_heal", "player_female_heal", Group.HEAL, 300),
 	SPECIAL_CHARGE("player_special_charge", Group.SPECIAL, 300),
 	SPECIAL_RELEASE("player_special_release", Group.SPECIAL, 300),
 	ULTIMATE("player_ultimate", "player_female_ultimate", Group.SPECIAL, 300),
