@@ -22,6 +22,10 @@ public final class PlayerSounds {
 	private final Map<PlayerSound, Long> lastPlayedNanos = new EnumMap<>(PlayerSound.class);
 	private final Map<PlayerSound.Group, SfxHandle> groupVoice = new EnumMap<>(PlayerSound.Group.class);
 	private final Map<PlayerSound, SfxHandle> handles = new EnumMap<>(PlayerSound.class);
+	/** Female-only voice variation counters. */
+	private int femaleHurtVariant;
+	private int femaleHealVariant;
+	private int femaleJumpVariant;
 
 	public PlayerSounds(AudioEngine engine) {
 		this(engine, System::nanoTime);
@@ -31,11 +35,16 @@ public final class PlayerSounds {
 	public PlayerSounds(AudioEngine engine, java.util.function.LongSupplier nanoClock) {
 		this.engine = engine;
 		this.nanoClock = nanoClock;
-		String[] ids = new String[PlayerSound.values().length * 2];
+		String[] ids = new String[PlayerSound.values().length * 2 + 5];
 		for (PlayerSound s : PlayerSound.values()) {
 			ids[s.ordinal() * 2] = s.id();
 			ids[s.ordinal() * 2 + 1] = s.id(true);
 		}
+		ids[ids.length - 5] = "player_female_hurt2";
+		ids[ids.length - 4] = "player_female_hurt3";
+		ids[ids.length - 3] = "player_female_heal2";
+		ids[ids.length - 2] = "player_female_heal3";
+		ids[ids.length - 1] = "player_female_jump3";
 		// Player actions must be sample-accurate from the first input, so do not allow the initial attack/jump
 		// to race the asynchronous decoder.
 		engine.preloadAndWait(ids);
@@ -56,9 +65,33 @@ public final class PlayerSounds {
 		if (previous != null)
 			engine.stopSfx(previous, GROUP_CUT_SECONDS);
 
-		SfxHandle started = engine.playSfx(sound.id(female), 1f);
+		String soundId = sound.id(female);
+		if (female) {
+			if (sound == PlayerSound.HURT) {
+				soundId = switch (femaleHurtVariant) {
+					case 1 -> "player_female_hurt2";
+					case 2 -> "player_female_hurt3";
+					default -> sound.id(true);
+				};
+			} else if (sound == PlayerSound.HEAL) {
+				soundId = switch (femaleHealVariant) {
+					case 1 -> "player_female_heal2";
+					case 2 -> "player_female_heal3";
+					default -> sound.id(true);
+				};
+			} else if (sound == PlayerSound.JUMP && femaleJumpVariant == 1) {
+				soundId = "player_female_jump3";
+			}
+		}
+		SfxHandle started = engine.playSfx(soundId, 1f);
 		if (started == null)
 			return false;
+		if (female && sound == PlayerSound.HURT)
+			femaleHurtVariant = (femaleHurtVariant + 1) % 3;
+		if (female && sound == PlayerSound.HEAL)
+			femaleHealVariant = (femaleHealVariant + 1) % 3;
+		if (female && sound == PlayerSound.JUMP)
+			femaleJumpVariant = (femaleJumpVariant + 1) % 2;
 		lastPlayedNanos.put(sound, now);
 		groupVoice.put(sound.group(), started);
 		handles.put(sound, started);

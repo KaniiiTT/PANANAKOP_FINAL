@@ -10,14 +10,14 @@ freeze, corruption, curse, hex) were not used.
 ## Replaced (female only)
 | Game event (PlayerSound) | Female sound id | Type 3 clip |
 |---|---|---|
-| JUMP | player_female_jump | jump1 |
+| JUMP | player_female_jump / player_female_jump3 | jump1 / jump3 (alternates on normal female jumps) |
 | DOUBLE_JUMP | player_female_double_jump (new id, was sharing player_female_jump) | jump2 |
 | ATTACK_1 | player_female_attack1 | attack1 |
 | ATTACK_2 | player_female_attack2 | attack2 |
 | ATTACK_3 | player_female_attack3 | attack3 |
 | ATTACK_4 | player_female_attack4 | attack3 (only 3 attack clips exist for 4 swings) |
-| HURT | player_female_hurt (new id, was using the male player_hurt) | damaged1 |
-| HEAL | player_female_heal (new id, was using male player_heal, whose file does not exist) | healed1 |
+| HURT | player_female_hurt / player_female_hurt2 / player_female_hurt3 | damaged1 / damaged2 / damaged3 (cycles on female hurt events) |
+| HEAL | player_female_heal / player_female_heal2 / player_female_heal3 | healed1 / healed2 / healed3 (cycles on female heal events) |
 | ULTIMATE (impact) | player_female_ultimate | attack3 (closest battle cry; same recording as attack 3/4) |
 
 ## No suitable Type 3 clip: left exactly as before
@@ -26,5 +26,8 @@ VICTORY (player_female_victory): still the previous female files.
 PARRY, LAND_SOFT, LAND_HARD, SPECIAL_CHARGE (ultimate charge): the game uses male ids whose WAV files do not exist,
 so they are silent for both characters. SPECIAL_RELEASE is never triggered by the game.
 
-Unused Type 3 clips: attack/jump/damaged/healed variants not mapped (damaged2, damaged3, healed2, healed3, jump3,
-heal, cure) and all elemental/spell clips.
+Unused Type 3 clips: heal, cure, and all elemental/spell clips. Female normal jumps alternate between jump1 and jump3; double jump remains jump2. Female hurt and heal events cycle through their three matching recordings. Male playback is unchanged.
+
+
+## Remaining voice-pack gaps
+Type 3 has no dedicated dash, block, death, or victory voice recording. Those existing female sound files are left unchanged rather than assigning unrelated clips. The existing ultimate voice remains attack3 because the pack has no separate non-elemental ultimate vocalization.
