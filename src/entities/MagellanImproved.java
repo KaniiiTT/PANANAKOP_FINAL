@@ -497,8 +497,10 @@ public class MagellanImproved extends Enemy {
 		for (int i = shots.size() - 1; i >= 0; i--) {
 			Shot sh = shots.get(i);
 			sh.age++;
-			if (sh.age == CANNON_WARNING_TICKS)
+			if (sh.age == CANNON_WARNING_TICKS) {
 				SoundManager.enemySound(EnemySound.MAG_CANNON_IMPACT);
+				screenShake();
+			}
 			if (!sh.isImpacting()) continue;
 			int frame = sh.impactFrame();
 			if (frame > IMPACT_LAST_FRAME) { shots.remove(i); continue; }
