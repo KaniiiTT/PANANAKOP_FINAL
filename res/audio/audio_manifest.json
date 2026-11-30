@@ -1119,6 +1119,55 @@
   "duration_sec": 0.32,
   "suggested_volume_db": -6.0
  },
+ "magellan_gunshot": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "magellan_SPX/gunshot.wav",
+  "loop": false,
+  "duration_sec": 2.35,
+  "suggested_volume_db": -6.0
+ },
+ "magellan_ragefire_bullet": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "magellan_SPX/ragefirebullet.wav",
+  "loop": false,
+  "duration_sec": 2.85,
+  "suggested_volume_db": -6.0
+ },
+ "magellan_cannon_impact": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "magellan_SPX/explosion.wav",
+  "loop": false,
+  "duration_sec": 2.28,
+  "suggested_volume_db": -6.0
+ },
+ "volcanic_fire_jet": {
+  "category": "sfx_trap",
+  "file_wav": "fire_trap.wav",
+  "loop": false,
+  "duration_sec": 1.21,
+  "suggested_volume_db": -6.0
+ },
+ "gorilla_attack": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "GORILLA_SPX/Attack.wav",
+  "loop": false,
+  "duration_sec": 1.77,
+  "suggested_volume_db": -6.0
+ },
+ "gorilla_step": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "GORILLA_SPX/Step.wav",
+  "loop": false,
+  "duration_sec": 1.03,
+  "suggested_volume_db": -10.0
+ },
+ "gorilla_death": {
+  "category": "sfx_enemy_boss",
+  "file_wav": "GORILLA_SPX/Death.wav",
+  "loop": false,
+  "duration_sec": 4.17,
+  "suggested_volume_db": -6.0
+ },
  "monkey_attack": {
   "category": "sfx_enemy_boss",
   "file_wav": "MONKEY_SFX/ATTACK.mp3",

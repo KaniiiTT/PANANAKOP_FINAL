@@ -30,10 +30,17 @@ public enum EnemySound {
 	MAG_WALK_2("magellan_walk_2", Group.FOOTSTEP, 80),
 	MAG_INTRO_LAUGH("magellan_intro_laugh", Group.AMBIENCE, 1000),
 	MAG_ATTACK_SWING("magellan_attack_swing", Group.ATTACK, 80),
+	MAG_GUNSHOT("magellan_gunshot", Group.ATTACK, 80),
+	MAG_RAGEFIRE_BULLET("magellan_ragefire_bullet", Group.ATTACK, 80),
+	MAG_CANNON_IMPACT("magellan_cannon_impact", Group.IMPACT, 80),
+	VOLCANIC_FIRE_JET("volcanic_fire_jet", Group.TRAP, 80),
+	GORILLA_ATTACK("gorilla_attack", Group.ATTACK, 80),
+	GORILLA_STEP("gorilla_step", Group.FOOTSTEP, 80),
+	GORILLA_DEATH("gorilla_death", Group.DEATH, 500),
 	MONKEY_ATTACK("monkey_attack", Group.ATTACK, 100),
 	CONQUISTADOR_ATTACK("conquistador_attack", Group.ATTACK, 100);
 
-	public enum Group { ATTACK, DASH, CONDITION, DEATH, AMBIENCE, FOOTSTEP }
+	public enum Group { ATTACK, IMPACT, TRAP, DASH, CONDITION, DEATH, AMBIENCE, FOOTSTEP }
 
 	private final String id;
 	private final Group group;

@@ -450,6 +450,7 @@ public class MagellanImproved extends Enemy {
 	private static int lerp(int a, int b, float t) { return Math.round(a + (b - a) * t); }
 
 	private void spawnShot() {
+		SoundManager.enemySound(EnemySound.MAG_RAGEFIRE_BULLET);
 		float s = Game.SCALE, levelW = data[0].length * Game.TILES_SIZE, gap = ARENA_SAFE_GAP * s;
 		float left = Math.max(0, playerCenterX - Game.GAME_WIDTH / 2f + 40 * s);
 		float right = Math.min(levelW, playerCenterX + Game.GAME_WIDTH / 2f - 40 * s);
@@ -471,6 +472,7 @@ public class MagellanImproved extends Enemy {
 
 	// ============================== PROJECTILES ==============================
 	private void fireBullet() {
+		SoundManager.enemySound(EnemySound.MAG_GUNSHOT);
 		float s = Game.SCALE;
 		float bx = centerX() + dir() * BARREL_X * s;
 		float by = hitbox.y + hitbox.height + 1 - BARREL_Y_FROM_FEET * s; // +1: the sprite is drawn 1px below the hitbox bottom
@@ -495,6 +497,8 @@ public class MagellanImproved extends Enemy {
 		for (int i = shots.size() - 1; i >= 0; i--) {
 			Shot sh = shots.get(i);
 			sh.age++;
+			if (sh.age == CANNON_WARNING_TICKS)
+				SoundManager.enemySound(EnemySound.MAG_CANNON_IMPACT);
 			if (!sh.isImpacting()) continue;
 			int frame = sh.impactFrame();
 			if (frame > IMPACT_LAST_FRAME) { shots.remove(i); continue; }

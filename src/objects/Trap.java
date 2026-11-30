@@ -19,7 +19,9 @@ public abstract class Trap extends GameObject {
 	private boolean touchingPlayer;
 	private boolean triggered;
 	private boolean wasNearby;
+	private boolean wasDangerousFrame;
 	private int damageCooldown;
+	private int triggerCooldown;
 
 	protected Trap(int x, int y, int objType) {
 		super(x, y, objType);
@@ -34,6 +36,9 @@ public abstract class Trap extends GameObject {
 	protected boolean isAlwaysActive() { return false; }
 	protected boolean isDangerousFrame(int frame) { return false; }
 	protected boolean isBouncePad() { return false; }
+	protected boolean retriggerWhileNearby() { return false; }
+	protected int triggerCooldownTicks() { return 0; }
+	protected void onDangerousFrameStarted() { }
 
 	public static Trap create(int x, int y, int objType) {
 		Type type = Type.forObjectId(objType)
@@ -97,6 +102,8 @@ public abstract class Trap extends GameObject {
 		boolean nearby = activationArea.intersects(playerHitbox);
 		if (damageCooldown > 0)
 			damageCooldown--;
+		if (triggerCooldown > 0)
+			triggerCooldown--;
 
 		// Rotating and swinging hazards are live continuously. Triggered hazards
 		// play their animation only when a player approaches them.
@@ -107,6 +114,7 @@ public abstract class Trap extends GameObject {
 				if (isOneShot() && aniIndex == frames.length - 1) {
 					triggered = false;
 					aniIndex = 0;
+					triggerCooldown = triggerCooldownTicks();
 				} else
 					aniIndex = (aniIndex + 1) % frames.length;
 			}
@@ -116,10 +124,14 @@ public abstract class Trap extends GameObject {
 		}
 
 		boolean touching = hitbox.intersects(playerHitbox);
-		if (nearby && !wasNearby && isOneShot())
+		if (nearby && isOneShot() && !triggered && triggerCooldown == 0
+				&& (!wasNearby || retriggerWhileNearby()))
 			triggered = true;
 		wasNearby = nearby;
 		boolean dangerousFrame = isAlwaysActive() || isDangerousFrame(aniIndex);
+		if (dangerousFrame && !wasDangerousFrame)
+			onDangerousFrameStarted();
+		wasDangerousFrame = dangerousFrame;
 		if (touching && dangerousFrame && damageCooldown == 0) {
 			if (isBouncePad() && (!touchingPlayer || aniIndex >= 3 && aniIndex <= 5)) {
 				int playerFeet = (int) (playerHitbox.y + playerHitbox.height);
@@ -150,7 +162,9 @@ public abstract class Trap extends GameObject {
 		touchingPlayer = false;
 		triggered = false;
 		wasNearby = false;
+		wasDangerousFrame = false;
 		damageCooldown = 0;
+		triggerCooldown = 0;
 	}
 
 	public static Type[] getTypes() {

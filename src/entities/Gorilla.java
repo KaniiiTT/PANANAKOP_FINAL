@@ -11,6 +11,8 @@ import java.awt.image.BufferedImage;
 import effects.HitEffects;
 import main.Game;
 import utilz.LoadSave;
+import audio.EnemySound;
+import utilz.SoundManager;
 
 /** A miniboss that chases the player and uses a slam or leap attack. */
 public class Gorilla extends Enemy {
@@ -56,6 +58,8 @@ public class Gorilla extends Enemy {
 	private int attackDirection;
 	private int deathHoldTicks;
 	private boolean leaping;
+	private boolean attackSoundPlayed;
+	private int lastStepFrame = -1;
 	private float leapSpeed = LEAP_SPEED;
 
 	public Gorilla(float x, float y) {
@@ -91,6 +95,7 @@ public class Gorilla extends Enemy {
 			updateGround(lvlData, player);
 
 		updateAnimationTick();
+		playMovementSound();
 		updateAttackBox();
 	}
 
@@ -155,6 +160,7 @@ public class Gorilla extends Enemy {
 		}
 		newState(ATTACK);
 		attackChecked = false;
+		attackSoundPlayed = false;
 		attackCooldown = ATTACK_COOLDOWN_TICKS;
 	}
 
@@ -172,6 +178,10 @@ public class Gorilla extends Enemy {
 				fall(lvlData);
 		}
 		if (!attackChecked && (attackType == AttackType.LEAP || aniIndex == ATTACK_HIT_FRAME)) {
+			if (!attackSoundPlayed && aniIndex == ATTACK_HIT_FRAME) {
+				SoundManager.enemySound(EnemySound.GORILLA_ATTACK);
+				attackSoundPlayed = true;
+			}
 			updateAttackBox();
 			checkPlayerHit(attackBox, player);
 		}
@@ -216,6 +226,7 @@ public class Gorilla extends Enemy {
 			attackBox.width = 0;
 			attackBox.height = 0;
 			newState(DEAD);
+			SoundManager.enemySound(EnemySound.GORILLA_DEATH);
 		} else if (state != ATTACK) {
 			newState(HIT);
 		}
@@ -308,6 +319,8 @@ public class Gorilla extends Enemy {
 		attackType = null;
 		attackDirection = LEFT;
 		leaping = false;
+		attackSoundPlayed = false;
+		lastStepFrame = -1;
 		leapSpeed = LEAP_SPEED;
 		attackChecked = false;
 		deathHoldTicks = 0;
@@ -315,6 +328,16 @@ public class Gorilla extends Enemy {
 
 	public int getHealth() {
 		return currentHealth;
+	}
+
+	private void playMovementSound() {
+		if (state == RUNNING) {
+			if (aniIndex != lastStepFrame && (aniIndex == 1 || aniIndex == 5))
+				SoundManager.enemySound(EnemySound.GORILLA_STEP);
+			lastStepFrame = aniIndex;
+		} else {
+			lastStepFrame = -1;
+		}
 	}
 
 	public int getMaxHealth() {
