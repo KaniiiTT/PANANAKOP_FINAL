@@ -18,6 +18,7 @@ import java.util.Set;
 import gamestates.Playing;
 import main.Game;
 import effects.HitEffects;
+import ui.BossUI;
 import utilz.LoadSave;
 import audio.PlayerSound;
 import utilz.SoundManager;
@@ -493,6 +494,7 @@ public class Player extends Entity {
 	private void updatePos() {
 		moving = false;
 		lastAttackLungeStep = 0;
+		boolean dialogueMovementLocked = BossUI.isDialogueActive();
 		if (usingUltimate) {
 			dashing = false;
 			dashRemaining = 0;
@@ -502,22 +504,30 @@ public class Player extends Entity {
 		}
 
 		// Dash overrides everything: fixed direction, fixed distance, no gravity.
-		if (dashing) {
+		if (dashing && !dialogueMovementLocked) {
 			updateDash();
 			return;
 		}
+		if (dialogueMovementLocked) {
+			dashing = false;
+			dashRemaining = 0;
+			attackLungeRemaining = 0;
+			horizontalMomentum = 0;
+			jumpConsumed = jump;
+		}
 
-		if (jump && !jumpConsumed) {
+		if (!dialogueMovementLocked && jump && !jumpConsumed) {
 			jump();
 			jumpConsumed = true;
 		} else if (!jump)
 			jumpConsumed = false;
 
-		boolean attackMovementLocked = (LOCK_MOVEMENT_DURING_ATTACK && attackPhase != AttackPhase.NONE)
+		boolean attackMovementLocked = dialogueMovementLocked
+				|| (LOCK_MOVEMENT_DURING_ATTACK && attackPhase != AttackPhase.NONE)
 				|| blocking || usingUltimate;
 		int horizontalDirection = getEffectiveHorizontalDirection();
 		boolean hasHorizontalInput = horizontalDirection != 0;
-		boolean attackLungeActive = attackPhase != AttackPhase.NONE && !attackStartedInAir
+		boolean attackLungeActive = !dialogueMovementLocked && attackPhase != AttackPhase.NONE && !attackStartedInAir
 				&& attackLungeRemaining > 0;
 		if (!inAir && !hasHorizontalInput)
 			horizontalMomentum = 0;
@@ -567,7 +577,7 @@ public class Player extends Entity {
 
 		} else
 			updateXPos(xSpeed);
-		moving = !usingUltimate && hasHorizontalInput;
+		moving = !usingUltimate && !dialogueMovementLocked && hasHorizontalInput;
 	}
 
 	private int getEffectiveHorizontalDirection() {
