@@ -880,7 +880,6 @@ public class MagellanImproved extends Enemy {
 			for (int x = 0; x < f.getWidth(); x++)
 				if ((f.getRGB(x, y) >>> 24) != 0) { low = y; break; }
 		int pad = low < 0 ? 0 : f.getHeight() - 1 - low;
-		System.out.println("Magellan(improved) foot pad for '" + key + "': " + pad + " px below boots");
 		return pad;
 	}
 
@@ -901,7 +900,6 @@ public class MagellanImproved extends Enemy {
 	private static float footShift(String key) {
 		BufferedImage idle = SHEETS.get("idle")[0], f = SHEETS.get(key)[0];
 		float shift = (detectFootX(f) - f.getWidth() / 2f) - (detectFootX(idle) - idle.getWidth() / 2f);
-		System.out.println("Magellan(improved) foot shift for '" + key + "': " + shift + " px");
 		return shift;
 	}
 
@@ -918,7 +916,7 @@ public class MagellanImproved extends Enemy {
 		}
 	}
 
-	/** trimTrailing: drop empty cells after the last non-empty one (block / thrust / slash). Logs detected sizes/counts. */
+	/** trimTrailing: drop empty cells after the last non-empty one (block / thrust / slash). */
 	private static void sheet(Path root, String key, int cw, int ch, boolean trimTrailing, String... tokens) {
 		Path p = find(root, tokens);
 		if (p == null) throw new IllegalStateException("Magellan(improved): no png in " + root + " matching " + String.join("+", tokens));
@@ -926,19 +924,14 @@ public class MagellanImproved extends Enemy {
 			BufferedImage img = ImageIO.read(p.toFile());
 			int cols = Math.max(1, img.getWidth() / cw), rows = Math.max(1, img.getHeight() / ch);
 			boolean[] filled = new boolean[cols * rows];
-			int used = 0, last = filled.length - 1;
+			int last = filled.length - 1;
 			for (int i = 0; i < filled.length; i++) {
 				filled[i] = cellHasPixels(img, (i % cols) * cw, (i / cols) * ch, cw, ch);
-				if (filled[i]) used++;
 			}
 			if (trimTrailing) while (last > 0 && !filled[last]) last--;
 			BufferedImage[] f = new BufferedImage[last + 1];
 			for (int i = 0; i <= last; i++) f[i] = img.getSubimage((i % cols) * cw, (i / cols) * ch, cw, ch);
 			SHEETS.put(key, f);
-			System.out.println("Magellan(improved) sheet '" + key + "' " + p.getFileName() + ": image " + img.getWidth() + "x" + img.getHeight()
-					+ ", cell " + cw + "x" + ch + ", grid " + cols + "x" + rows + ", non-empty cells " + used + ", frames used " + f.length);
-			if (img.getWidth() % cw != 0 || img.getHeight() % ch != 0)
-				System.out.println("  WARNING: image size is not a multiple of the cell size, check the grid for '" + key + "'");
 		} catch (IOException e) {
 			throw new IllegalStateException("Unable to load " + p, e);
 		}
