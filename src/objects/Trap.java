@@ -46,28 +46,10 @@ public abstract class Trap extends GameObject {
 		switch (type) {
 		case BOUNCE_PAD:
 			return new BambooBouncePad(x, y);
-		case BAMBOO_SPIKES:
-			return new BambooSpikeTrap(x, y);
-		case BAMBOO_SPIKES_DOWN:
-			return new BambooSpikeTrapDown(x, y);
-		case BAMBOO_SPIKES_LEFT:
-			return new BambooSpikeTrapLeft(x, y);
-		case BAMBOO_SPIKES_RIGHT:
-			return new BambooSpikeTrapRight(x, y);
-		case BLOWGUN:
-			return new BlowgunDartTrap(x, y);
 		case CARNIVOROUS_FLOWER:
 			return new CarnivorousFlowerTrap(x, y);
 		case CRUMBLING_PLATFORM:
 			return new CrumblingPlatformTrap(x, y);
-		case FALLING_BOULDER:
-			return new FallingBoulderTrap(x, y);
-		case KAMPILAN_PENDULUM:
-			return new KampilanPendulumTrap(x, y);
-		case ROLLING_BOULDER:
-			return new RollingBoulderTrap(x, y);
-		case SAW_BLADE:
-			return new SawBladeTrap(x, y);
 		case SAW_RAIL:
 			return new SawRailTrap(x, y);
 		case SPANISH_CANNON:
@@ -189,17 +171,8 @@ public abstract class Trap extends GameObject {
 
 	public enum Type {
 		BOUNCE_PAD(TRAP_BOUNCE_PAD, "Bamboo bounce pad", "bamboo_bounce_pad_strip.png", 32, 32, true, false, false, frames(3, 4, 5)),
-		BAMBOO_SPIKES(TRAP_BAMBOO_SPIKES, "Bamboo spikes", "bamboo_spike_trap_strip.png", 32, 32, false, false, false, frames(4, 5)),
-		BAMBOO_SPIKES_DOWN(TRAP_BAMBOO_SPIKES_DOWN, "Bamboo spikes down", "bamboo_spike_trap_down_strip.png", 32, 32, false, false, false, frames(4, 5)),
-		BAMBOO_SPIKES_LEFT(TRAP_BAMBOO_SPIKES_LEFT, "Bamboo spikes left", "bamboo_spike_trap_left_strip.png", 32, 32, false, false, false, frames(4, 5)),
-		BAMBOO_SPIKES_RIGHT(TRAP_BAMBOO_SPIKES_RIGHT, "Bamboo spikes right", "bamboo_spike_trap_right_strip.png", 32, 32, false, false, false, frames(4, 5)),
-		BLOWGUN(TRAP_BLOWGUN, "Blowgun dart trap", "blowgun_dart_trap_strip.png", 48, 32, false, true, false, frames(3)),
 		CARNIVOROUS_FLOWER(TRAP_CARNIVOROUS_FLOWER, "Carnivorous flower", "carnivorous_flower_strip.png", 48, 56, false, false, false, frames(6)),
 		CRUMBLING_PLATFORM(TRAP_CRUMBLING_PLATFORM, "Crumbling platform", "crumbling_platform_strip.png", 40, 28, false, true, false, frames()),
-		FALLING_BOULDER(TRAP_FALLING_BOULDER, "Falling boulder", "falling_boulder_strip.png", 40, 40, false, true, false, frames(4)),
-		KAMPILAN_PENDULUM(TRAP_KAMPILAN_PENDULUM, "Kampilan pendulum", "kampilan_pendulum_strip.png", 128, 128, false, false, true, frames(11, 0, 1, 5, 6, 7)),
-		ROLLING_BOULDER(TRAP_ROLLING_BOULDER, "Rolling boulder", "rolling_boulder_strip.png", 48, 48, false, false, true, frames()),
-		SAW_BLADE(TRAP_SAW_BLADE, "Saw blade", "saw_blade_strip.png", 32, 32, false, false, true, frames()),
 		SAW_RAIL(TRAP_SAW_RAIL, "Saw rail", "saw_rail_strip.png", 32, 32, false, false, false, frames()),
 		SPANISH_CANNON(TRAP_SPANISH_CANNON, "Spanish cannon trap", "spanish_cannon_trap_strip.png", 96, 48, false, true, false, frames(3)),
 		VOLCANIC_FIRE_JET(TRAP_VOLCANIC_FIRE_JET, "Volcanic fire jet", "volcanic_fire_jet_strip.png", 32, 112, false, false, false, frames(4, 5, 6, 7, 8));

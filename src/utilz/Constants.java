@@ -36,17 +36,8 @@ public class Constants {
 		public static final int CANNON_LEFT = 5;
 		public static final int CANNON_RIGHT = 6;
 		public static final int TRAP_BOUNCE_PAD = 7;
-		public static final int TRAP_BAMBOO_SPIKES = 8;
-		public static final int TRAP_BAMBOO_SPIKES_DOWN = 9;
-		public static final int TRAP_BAMBOO_SPIKES_LEFT = 10;
-		public static final int TRAP_BAMBOO_SPIKES_RIGHT = 11;
-		public static final int TRAP_BLOWGUN = 12;
 		public static final int TRAP_CARNIVOROUS_FLOWER = 13;
 		public static final int TRAP_CRUMBLING_PLATFORM = 14;
-		public static final int TRAP_FALLING_BOULDER = 15;
-		public static final int TRAP_KAMPILAN_PENDULUM = 16;
-		public static final int TRAP_ROLLING_BOULDER = 17;
-		public static final int TRAP_SAW_BLADE = 18;
 		public static final int TRAP_SAW_RAIL = 19;
 		public static final int TRAP_SPANISH_CANNON = 20;
 		public static final int TRAP_VOLCANIC_FIRE_JET = 21;
