@@ -50,16 +50,28 @@ public class MenuBg {
 		return true;
 	}
 
-	private void loadFrames() {
-		Path directory = LoadSave.GetProjectRoot().resolve("res").resolve("menuBg");
+	/** Loads only frame 000 for static screens that share the menu background style. */
+	public static BufferedImage loadFirstFrame() {
 		try {
-			if (!Files.isDirectory(directory))
-				throw new IOException("folder not found: " + directory);
-			Path frameDirectory = directory;
-			// The supplied asset package keeps the frames in res/menuBg/frames/.
-			if (!Files.isRegularFile(frameDirectory.resolve("frame_000.png"))
-					&& Files.isDirectory(frameDirectory.resolve("frames")))
-				frameDirectory = frameDirectory.resolve("frames");
+			Path frameDirectory = findFrameDirectory();
+			Path path = frameDirectory.resolve("frame_000.png");
+			if (!Files.isRegularFile(path))
+				throw new IOException("missing frame: " + path.getFileName());
+			BufferedImage source = ImageIO.read(path.toFile());
+			if (source == null)
+				throw new IOException("unreadable frame: " + path.getFileName());
+			BufferedImage firstFrame = scaleToMenu(source);
+			source.flush();
+			return firstFrame;
+		} catch (Exception e) {
+			System.err.println("[MenuBg] First frame unavailable; using static fallback: " + e.getMessage());
+			return null;
+		}
+	}
+
+	private void loadFrames() {
+		try {
+			Path frameDirectory = findFrameDirectory();
 
 			BufferedImage[] loadedFrames = new BufferedImage[FRAME_COUNT];
 			for (int i = 0; i < FRAME_COUNT; i++) {
@@ -78,6 +90,17 @@ public class MenuBg {
 			System.err.println("[MenuBg] Animated menu background unavailable; using static fallback: "
 					+ e.getMessage());
 		}
+	}
+
+	private static Path findFrameDirectory() throws IOException {
+		Path directory = LoadSave.GetProjectRoot().resolve("res").resolve("menuBg");
+		if (!Files.isDirectory(directory))
+			throw new IOException("folder not found: " + directory);
+		// The supplied asset package keeps the frames in res/menuBg/frames/.
+		if (!Files.isRegularFile(directory.resolve("frame_000.png"))
+				&& Files.isDirectory(directory.resolve("frames")))
+			return directory.resolve("frames");
+		return directory;
 	}
 
 	private static BufferedImage scaleToMenu(BufferedImage source) {

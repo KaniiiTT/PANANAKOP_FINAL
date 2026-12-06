@@ -6,6 +6,7 @@ import java.awt.RenderingHints;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
+import background.MenuBg;
 import gamestates.Gamestate;
 import main.Game;
 import utilz.LoadSave;
@@ -31,7 +32,9 @@ public class CharacterSelectUI {
 	public CharacterSelectUI() {
 		scaleX = Game.GAME_WIDTH / DESIGN_WIDTH;
 		scaleY = Game.GAME_HEIGHT / DESIGN_HEIGHT;
-		background = LoadSave.GetSpriteAtlas("menu/menu_background.png");
+		BufferedImage staticBackground = LoadSave.GetSpriteAtlas("menu/menu_background.png");
+		BufferedImage menuFirstFrame = MenuBg.loadFirstFrame();
+		background = menuFirstFrame != null ? menuFirstFrame : staticBackground;
 		title = LoadSave.GetSpriteAtlas("charselect/title_choose_hero.png");
 		cards[0] = LoadSave.GetSpriteAtlas("charselect/card_normal.png");
 		cards[1] = LoadSave.GetSpriteAtlas("charselect/card_selected.png");
