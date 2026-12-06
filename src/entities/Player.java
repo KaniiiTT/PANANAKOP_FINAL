@@ -63,6 +63,14 @@ public class Player extends Entity {
 	private int healthBarXStart = (int) (34 * Game.SCALE);
 	private int healthBarYStart = (int) (14 * Game.SCALE);
 	private int healthWidth = healthBarWidth;
+	private static final int ULTIMATE_MAX_CHARGE = 100;
+	private static final int ULTIMATE_HIT_CHARGE = 10;
+	private int ultimateCharge;
+	private int powerBarWidth = (int) (100 * Game.SCALE);
+	private int powerBarHeight = (int) (4 * Game.SCALE);
+	private int powerBarXStart = (int) (47 * Game.SCALE);
+	private int powerBarYStart = (int) (33 * Game.SCALE);
+	private int powerWidth;
 
 	private int flipW = 1;
 
@@ -125,6 +133,7 @@ public class Player extends Entity {
 
 	public void update() {
 		updateHealthBar();
+		updatePowerBar();
 
 		if (currentHealth <= 0) {
 			ultAnimation.reset();
@@ -208,8 +217,10 @@ public class Player extends Entity {
 			if (hitFrame < 0 || attackCheckedFrame == hitFrame)
 				return;
 			attackCheckedFrame = hitFrame;
-			if (playing.checkEnemyHit(attackBox))
+			if (playing.checkEnemyHit(attackBox)) {
+				addUltimateCharge(ULTIMATE_HIT_CHARGE);
 				applyAttackRecoil();
+			}
 			playing.checkObjectHit(attackBox);
 			return;
 		}
@@ -220,6 +231,7 @@ public class Player extends Entity {
 			return;
 		if (playing.checkEnemyHit(attackBox, attack.damage, attack.knockback, flipW, attackHitTargets,
 				attackPhase == AttackPhase.VERTICAL)) {
+			addUltimateCharge(ULTIMATE_HIT_CHARGE);
 			SoundManager.playerSound(PlayerSound.SLASH_HIT);
 			applyAttackRecoil();
 		}
@@ -357,6 +369,8 @@ public class Player extends Entity {
 		g.drawImage(statusBarImg, statusBarX, statusBarY, statusBarWidth, statusBarHeight, null);
 		g.setColor(Color.red);
 		g.fillRect(healthBarXStart + statusBarX, healthBarYStart + statusBarY, healthWidth, healthBarHeight);
+		g.setColor(Color.YELLOW);
+		g.fillRect(powerBarXStart + statusBarX, powerBarYStart + statusBarY, powerWidth, powerBarHeight);
 	}
 
 	private void updateAnimationTick() {
@@ -754,7 +768,16 @@ public class Player extends Entity {
 	}
 
 	public void changePower(int value) {
-		System.out.println("Added power!");
+		addUltimateCharge(value);
+	}
+
+	private void addUltimateCharge(int amount) {
+		if (amount > 0)
+			ultimateCharge = Math.min(ULTIMATE_MAX_CHARGE, ultimateCharge + amount);
+	}
+
+	private void updatePowerBar() {
+		powerWidth = (int) ((ultimateCharge / (float) ULTIMATE_MAX_CHARGE) * powerBarWidth);
 	}
 
 	private void loadAnimations() {
@@ -1035,7 +1058,7 @@ public class Player extends Entity {
 	}
 
 	public void setUltimate(boolean ultimate) {
-		if (ultimate && !usingUltimate) {
+		if (ultimate && !usingUltimate && ultimateCharge >= ULTIMATE_MAX_CHARGE) {
 			if (femaleSheet) {
 				cancelAttackPhase();
 			} else {
@@ -1045,6 +1068,7 @@ public class Player extends Entity {
 				horizontalMomentum = 0;
 			}
 			usingUltimate = true;
+			ultimateCharge = 0;
 			SoundManager.playerSound(PlayerSound.SPECIAL_CHARGE);
 			ultimateHitApplied = false;
 			attackHitTargets.clear();
@@ -1120,6 +1144,7 @@ public class Player extends Entity {
 		airDashUsed = false;
 		usingUltimate = false;
 		ultimateHitApplied = false;
+		ultimateCharge = 0;
 		ultAnimation.reset();
 		victory = false;
 		moving = false;

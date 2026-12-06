@@ -101,7 +101,8 @@ public class TutorialGuide {
 		// and centered instead of letting it compete with the area announcement.
 		int scale = Math.max(1, Math.round(Game.SCALE));
 		int width = Math.min(Game.GAME_WIDTH - 24 * scale, 340 * scale);
-		int height = 88 * scale;
+		boolean ultimateLesson = lesson == 8;
+		int height = (ultimateLesson ? 104 : 88) * scale;
 		int x = (Game.GAME_WIDTH - width) / 2;
 		// Match the area-title position at the top of the playfield.
 		int y = Math.round(Game.GAME_HEIGHT * 0.055f);
@@ -117,8 +118,14 @@ public class TutorialGuide {
 		g.setFont(new Font(Font.SERIF, Font.BOLD, 18 * scale));
 		g.drawString(TITLES[lesson], textX, y + 28 * scale);
 		g.setColor(new Color(255, 246, 220));
-		g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16 * scale));
-		g.drawString(INSTRUCTIONS[lesson], textX, y + 54 * scale);
+		if (ultimateLesson) {
+			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14 * scale));
+			g.drawString("Press R when the yellow bar", textX, y + 49 * scale);
+			g.drawString("is full to unleash your ultimate", textX, y + 65 * scale);
+		} else {
+			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16 * scale));
+			g.drawString(INSTRUCTIONS[lesson], textX, y + 54 * scale);
+		}
 		int gate = firstClosedGate();
 		if (gate >= 0 && tileX >= GATES[gate] - 5 && tileX <= GATES[gate]) {
 			int remaining = countEnemiesForGate(gate);
@@ -126,11 +133,11 @@ public class TutorialGuide {
 			String challenge = "GATE " + (gate + 1) + "  ·  " + remaining + " "
 					+ (remaining == 1 ? "ENEMY" : "ENEMIES") + " LEFT";
 			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14 * scale));
-			g.drawString(challenge, textX, y + 78 * scale);
+			g.drawString(challenge, textX, y + (ultimateLesson ? 94 : 78) * scale);
 		} else {
 			g.setColor(new Color(235, 195, 128));
 			g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14 * scale));
-			g.drawString(VILLAGE_LABEL, textX, y + 78 * scale);
+			g.drawString(VILLAGE_LABEL, textX, y + (ultimateLesson ? 94 : 78) * scale);
 		}
 		g.dispose();
 	}
