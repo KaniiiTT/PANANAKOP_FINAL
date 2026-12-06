@@ -82,6 +82,9 @@ Background and ambient-scene systems.
 - Enemy.java: enemy base behavior.
 - Crabby.java, Boar.java, Conquistador.java: regular enemies.
 - Magellan.java: boss behavior.
+- MagellanImproved.java: current multi-phase Magellan boss with rapier, slash, gun, block, dash, cannon-storm, transition, interruption, projectile, and death-dialogue behavior.
+- Gorilla.java: miniboss chase, slam, leap, health, death, and boss-intro lock behavior.
+- Espinosa.java: boss chase/attack/stagger behavior and boss-intro lock behavior.
 - EnemyManager.java: enemy creation, update, draw, and hit handling.
 
 ### src/objects/
@@ -109,6 +112,9 @@ Background and ambient-scene systems.
 ### src/ui/
 
 Menu buttons, pause/game-over/completion overlays, character selection UI, audio controls, volume controls, and boss UI.
+
+- BossUI.java: boss health bar, intro/death dialogue, cinematic camera effects, and the static `BossUI.isLocked(Enemy)` intro-dialogue lock used by bosses.
+- IntroCutscene.java: opening story cutscene controlled by Playing.
 
 ### src/inputs/
 
@@ -248,6 +254,15 @@ Inspect Level, LevelManager, LevelDecoration, LoadSave, and GameEditor before ed
 - Hard-coded absolute asset paths break classpath/project-root fallback loading.
 - Changing Game.GAME_WIDTH, GAME_HEIGHT, or scale assumptions affects collision and UI coordinates.
 - Runtime code should not depend on editor-only classes.
+
+## Current boss and cutscene behavior
+
+- Boss intro dialogue is coordinated by `src/ui/BossUI.java`. A boss must check `BossUI.isLocked(this)` near the top of its update method and remain stationary until the dialogue/intro lock ends.
+- Gorilla (`src/entities/Gorilla.java`) cancels attack and leap state, clears vertical motion, and stays idle while `BossUI.isLocked(this)` is true. Keep this behavior when changing Gorilla movement or attacks.
+- Espinosa and MagellanImproved already implement equivalent intro-dialogue locking. Inspect their update/hold-idle methods before adding another boss.
+- MagellanImproved gun bullets may be blocked by the player, but a blocked gun bullet must not call `interrupt()` or interrupt Magellan. His close-range attacks remain interruptible when blocked; cannon-storm damage is intentionally not block-interruptible.
+- MagellanImproved's attack-source logic handles player blocking and projectile damage internally because generic EnemyManager hit handling is for player-to-enemy damage.
+- When changing boss behavior, preserve the distinction between the boss's intro/dialogue lock, attack interruption, stagger/vulnerability, and death dialogue. Do not use a generic movement freeze that accidentally disables death handling or dialogue animation.
 
 ## Recommended Claude response format
 
