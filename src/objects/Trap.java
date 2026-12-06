@@ -46,14 +46,8 @@ public abstract class Trap extends GameObject {
 		switch (type) {
 		case BOUNCE_PAD:
 			return new BambooBouncePad(x, y);
-		case CARNIVOROUS_FLOWER:
-			return new CarnivorousFlowerTrap(x, y);
 		case CRUMBLING_PLATFORM:
 			return new CrumblingPlatformTrap(x, y);
-		case SAW_RAIL:
-			return new SawRailTrap(x, y);
-		case SPANISH_CANNON:
-			return new SpanishCannonTrap(x, y);
 		case VOLCANIC_FIRE_JET:
 			return new VolcanicFireJetTrap(x, y);
 		default:
@@ -171,10 +165,7 @@ public abstract class Trap extends GameObject {
 
 	public enum Type {
 		BOUNCE_PAD(TRAP_BOUNCE_PAD, "Bamboo bounce pad", "bamboo_bounce_pad_strip.png", 32, 32, true, false, false, frames(3, 4, 5)),
-		CARNIVOROUS_FLOWER(TRAP_CARNIVOROUS_FLOWER, "Carnivorous flower", "carnivorous_flower_strip.png", 48, 56, false, false, false, frames(6)),
 		CRUMBLING_PLATFORM(TRAP_CRUMBLING_PLATFORM, "Crumbling platform", "crumbling_platform_strip.png", 40, 28, false, true, false, frames()),
-		SAW_RAIL(TRAP_SAW_RAIL, "Saw rail", "saw_rail_strip.png", 32, 32, false, false, false, frames()),
-		SPANISH_CANNON(TRAP_SPANISH_CANNON, "Spanish cannon trap", "spanish_cannon_trap_strip.png", 96, 48, false, true, false, frames(3)),
 		VOLCANIC_FIRE_JET(TRAP_VOLCANIC_FIRE_JET, "Volcanic fire jet", "volcanic_fire_jet_strip.png", 32, 112, false, false, false, frames(4, 5, 6, 7, 8));
 
 		public final int objectId;
