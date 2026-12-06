@@ -9,6 +9,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
+import background.MenuBg;
 import main.Game;
 import utilz.LoadSave;
 
@@ -29,6 +30,7 @@ public class LevelSelectUI {
 	private final float scaleX = Game.GAME_WIDTH / DESIGN_WIDTH;
 	private final float scaleY = Game.GAME_HEIGHT / DESIGN_HEIGHT;
 	private final BufferedImage background = LoadSave.GetSpriteAtlas("menu/menu_background.png");
+	private final MenuBg animatedBackground = new MenuBg();
 	private final BufferedImage rowPanel = LoadSave.GetSpriteAtlas("menu/dialog_box.png");
 	private final BufferedImage backButton = LoadSave.GetSpriteAtlas("menu/buttons/btn_back_normal.png");
 	private final BufferedImage[] areaTitles = new BufferedImage[LEVEL_COUNT];
@@ -62,7 +64,8 @@ public class LevelSelectUI {
 
 	public void draw(Graphics graphics, int selectedLevel, int unlockedCount) {
 		Graphics2D g = (Graphics2D) graphics.create();
-		g.drawImage(background, 0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT, null);
+		if (!animatedBackground.draw(g))
+			g.drawImage(background, 0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT, null);
 		for (int i = 0; i < LEVEL_COUNT; i++)
 			drawRow(g, i, selectedLevel, i < unlockedCount, unlockedCount);
 
@@ -73,6 +76,10 @@ public class LevelSelectUI {
 		}
 		drawBackButton(g);
 		g.dispose();
+	}
+
+	public void update() {
+		animatedBackground.update();
 	}
 
 	private void drawRow(Graphics2D g, int index, int selectedLevel, boolean unlocked, int unlockedCount) {

@@ -18,6 +18,7 @@ public class GameOptions extends State implements Statemethods {
 
 	@Override
 	public void update() {
+		optionsUI.update();
 	}
 
 	@Override

@@ -10,6 +10,7 @@ import java.awt.geom.Arc2D;
 import java.awt.image.BufferedImage;
 import java.awt.event.MouseEvent;
 
+import background.MenuBg;
 import main.Game;
 import utilz.LoadSave;
 import utilz.SoundManager;
@@ -21,6 +22,7 @@ public class OptionsScreenUI {
 	private final float scaleX = Game.GAME_WIDTH / DESIGN_WIDTH;
 	private final float scaleY = Game.GAME_HEIGHT / DESIGN_HEIGHT;
 	private final BufferedImage background = LoadSave.GetSpriteAtlas("menu/menu_background.png");
+	private final MenuBg animatedBackground = new MenuBg();
 	private final BufferedImage mainPanel = LoadSave.GetSpriteAtlas("menu/panel_main.png");
 	private final BufferedImage togglesPanel = LoadSave.GetSpriteAtlas("options/panel_toggles.png");
 	private final BufferedImage volumePlaque = LoadSave.GetSpriteAtlas("options/plaque_volume.png");
@@ -54,7 +56,8 @@ public class OptionsScreenUI {
 
 	public void draw(Graphics graphics) {
 		Graphics2D g = (Graphics2D) graphics.create();
-		g.drawImage(background, 0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT, null);
+		if (!animatedBackground.draw(g))
+			g.drawImage(background, 0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT, null);
 		drawAsset(g, mainPanel, 400, 80, 480, 560);
 		drawAsset(g, title, 420, 102, 440, 70);
 		drawAsset(g, divider, 430, 168, 420, 28);
@@ -75,6 +78,10 @@ public class OptionsScreenUI {
 		g.drawImage(sliderKnob, knobX, sy(499), sx(32), sy(32), null);
 		drawHome(g, backBounds);
 		g.dispose();
+	}
+
+	public void update() {
+		animatedBackground.update();
 	}
 
 	private void drawAsset(Graphics2D g, BufferedImage image, int x, int y, int width, int height) {

@@ -25,6 +25,7 @@ public class LevelSelect extends State implements Statemethods {
 
 	@Override
 	public void update() {
+		ui.update();
 	}
 
 	@Override
