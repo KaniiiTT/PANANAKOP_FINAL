@@ -12,7 +12,6 @@ import gamestates.Playing;
 import gamestates.CharacterSelect;
 import gamestates.LevelSelect;
 import levels.Level;
-import ui.AudioOptions;
 import utilz.SoundManager;
 
 public class Game implements Runnable {
@@ -29,7 +28,6 @@ public class Game implements Runnable {
 	private GameOptions gameOptions;
 	private CharacterSelect characterSelect;
 	private LevelSelect levelSelect;
-	private AudioOptions audioOptions;
 	private int selectedLevelIndex;
 	private int unlockedLevelCount = 1;
 	private GameWindow gameWindow;
@@ -74,7 +72,6 @@ public class Game implements Runnable {
 	}
 
 	private void initClasses(Level testLevel) {
-		audioOptions = new AudioOptions();
 		menu = new Menu(this);
 		playing = new Playing(this, testLevel);
 		unlockedLevelCount = Math.min(playing.getLevelManager().getAmountOfLevels(),
@@ -259,10 +256,6 @@ public class Game implements Runnable {
 
 	public GameOptions getGameOptions() {
 		return gameOptions;
-	}
-
-	public AudioOptions getAudioOptions() {
-		return audioOptions;
 	}
 
 	public CharacterSelect getCharacterSelect() {

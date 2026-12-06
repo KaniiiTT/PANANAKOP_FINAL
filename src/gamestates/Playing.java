@@ -7,7 +7,6 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
-import java.util.Random;
 import java.util.Set;
 
 import background.GroundLifeLayer;
@@ -29,9 +28,7 @@ import ui.GameOverOverlay;
 import ui.LevelCompletedOverlay;
 import ui.PauseOverlay;
 import utilz.HelpMethods;
-import utilz.LoadSave;
 import static utilz.Constants.EnemyConstants.DEAD;
-import static utilz.Constants.Environment.*;
 import utilz.SoundManager;
 
 public class Playing extends State implements Statemethods {
@@ -41,11 +38,8 @@ public class Playing extends State implements Statemethods {
     private EnemyManager enemyManager;
     private ObjectManager objectManager;
 
-    private BufferedImage backgroundImg, bigCloud, smallCloud;
     private ParallaxBackground parallaxBackground;
     private GroundLifeLayer groundLife;
-    private int[] smallCloudsPos;
-    private Random rnd = new Random();
     private PauseOverlay pauseOverlay;
     private GameOverOverlay gameOverOverlay;
     private LevelCompletedOverlay levelCompletedOverlay;
@@ -82,13 +76,6 @@ public class Playing extends State implements Statemethods {
         initClasses(testLevel);
         parallaxBackground = new ParallaxBackground();
         groundLife = new GroundLifeLayer(parallaxBackground.getCycle(), 200.0); // 200 = Game.UPS_SET
-
-        backgroundImg = LoadSave.GetSpriteAtlas(LoadSave.PLAYING_BG_IMG);
-        bigCloud = LoadSave.GetSpriteAtlas(LoadSave.BIG_CLOUDS);
-        smallCloud = LoadSave.GetSpriteAtlas(LoadSave.SMALL_CLOUDS);
-        smallCloudsPos = new int[8];
-        for (int i = 0; i < smallCloudsPos.length; i++)
-            smallCloudsPos[i] = (int) (90 * Game.SCALE) + rnd.nextInt((int) (100 * Game.SCALE));
 
         calcLvlOffset();
         loadStartLevel();
@@ -355,16 +342,6 @@ public class Playing extends State implements Statemethods {
 		scene.dispose();
 		return ultimateScene;
 	}
-
-    private void drawClouds(Graphics g) {
-        for (int i = 0; i < 3; i++)
-            g.drawImage(bigCloud, i * BIG_CLOUD_WIDTH - (int) (xLvlOffset * 0.3),
-                    (int) (204 * Game.SCALE), BIG_CLOUD_WIDTH, BIG_CLOUD_HEIGHT, null);
-
-        for (int i = 0; i < smallCloudsPos.length; i++)
-            g.drawImage(smallCloud, SMALL_CLOUD_WIDTH * 4 * i - (int) (xLvlOffset * 0.7),
-                    smallCloudsPos[i], SMALL_CLOUD_WIDTH, SMALL_CLOUD_HEIGHT, null);
-    }
 
     public void resetAll() {
         musicBoss = null;

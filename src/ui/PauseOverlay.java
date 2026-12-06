@@ -43,14 +43,12 @@ public class PauseOverlay {
 	private final MenuButton menuButton;
 	private final MenuButton restartButton;
 	private final MenuButton resumeButton;
-	private final AudioOptions audioOptions;
 	private boolean musicPressed;
 	private boolean sfxPressed;
 	private boolean sliderPressed;
 
 	public PauseOverlay(Playing playing) {
 		this.playing = playing;
-		this.audioOptions = playing.getGame().getAudioOptions();
 		int centerX = Game.GAME_WIDTH / 2;
 		menuButton = new MenuButton(centerX, sy(470), "mainmenu", Gamestate.MENU, buttonScale);
 		restartButton = new MenuButton(centerX, sy(528), "restart", Gamestate.PLAYING, buttonScale);
@@ -68,8 +66,6 @@ public class PauseOverlay {
 		menuButton.update();
 		restartButton.update();
 		resumeButton.update();
-		// Keep legacy audio controls synchronized for the standalone options screen.
-		audioOptions.update();
 	}
 
 	public void draw(Graphics graphics) {

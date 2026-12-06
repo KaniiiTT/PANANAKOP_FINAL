@@ -5,23 +5,19 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 
 import main.Game;
-import ui.AudioOptions;
 import ui.OptionsScreenUI;
 
 public class GameOptions extends State implements Statemethods {
-	private final AudioOptions audioOptions;
 	private final OptionsScreenUI optionsUI;
 	private boolean backPressed;
 
 	public GameOptions(Game game) {
 		super(game);
-		audioOptions = game.getAudioOptions();
 		optionsUI = new OptionsScreenUI();
 	}
 
 	@Override
 	public void update() {
-		audioOptions.update();
 	}
 
 	@Override
