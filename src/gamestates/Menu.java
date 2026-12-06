@@ -5,6 +5,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
+import background.MenuBg;
 import background.ParallaxBackground;
 import main.Game;
 import ui.MenuButton;
@@ -17,14 +18,17 @@ public class Menu extends State implements Statemethods {
 
 	private final MenuButton[] buttons = new MenuButton[4];
 	private final ParallaxBackground background;
+	private final MenuBg animatedBackground;
 	private final int[][] backgroundLevelData;
 	private final BufferedImage titleLogo;
 	private final int titleWidth;
 	private final int titleHeight;
+	private long lastUpdateNanos;
 
 	public Menu(Game game) {
 		super(game);
 		background = new ParallaxBackground();
+		animatedBackground = new MenuBg();
 		backgroundLevelData = HelpMethods.GetLevelData(LoadSave.GetAllLevels()[0]);
 		titleLogo = LoadSave.GetSpriteAtlas("menu/title_logo.png");
 
@@ -46,6 +50,11 @@ public class Menu extends State implements Statemethods {
 
 	@Override
 	public void update() {
+		long now = System.nanoTime();
+		if (lastUpdateNanos == 0 || now - lastUpdateNanos > 500_000_000L)
+			animatedBackground.enter();
+		lastUpdateNanos = now;
+		animatedBackground.update();
 		background.update();
 		for (MenuButton button : buttons)
 			button.update();
@@ -53,7 +62,8 @@ public class Menu extends State implements Statemethods {
 
 	@Override
 	public void draw(Graphics g) {
-		background.draw(g, 0, backgroundLevelData);
+		if (!animatedBackground.draw(g))
+			background.draw(g, 0, backgroundLevelData);
 		int titleX = (Game.GAME_WIDTH - titleWidth) / 2;
 		int titleY = Math.round(12 * Game.GAME_WIDTH / DESIGN_WIDTH);
 		g.drawImage(titleLogo, titleX, titleY, titleWidth, titleHeight, null);
