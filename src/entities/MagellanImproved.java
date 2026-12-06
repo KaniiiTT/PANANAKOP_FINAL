@@ -486,8 +486,8 @@ public class MagellanImproved extends Enemy {
 			b.age++;
 			Rectangle2D.Float wall = b.wallBox();
 			if (b.hitBox().intersects(player.getHitbox())) {
-				if (blockedBy(player, b.x)) interrupt();
-				else player.changeHealth(-BULLET_DAMAGE);
+				// Gun shots can be blocked, but blocking them must not interrupt Magellan.
+				if (!blockedBy(player, b.x)) player.changeHealth(-BULLET_DAMAGE);
 				bullets.remove(i);
 			} else if (!CanMoveHere(wall.x, wall.y, wall.width, wall.height, data) // wall / level edge
 					|| Math.abs(b.x - playerCenterX) > Game.GAME_WIDTH * 1.2f) { // off screen
