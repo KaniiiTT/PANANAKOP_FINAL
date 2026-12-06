@@ -21,6 +21,7 @@ import main.Game;
 import objects.ObjectManager;
 import ui.BossUI;
 import ui.AreaTitleOverlay;
+import ui.EndingScene;
 import ui.IntroCutscene;
 import ui.TutorialGuide;
 import effects.HitEffects;
@@ -53,6 +54,7 @@ public class Playing extends State implements Statemethods {
     private TutorialGuide tutorialGuide;
     private final HitEffects hitEffects = new HitEffects();
     private final IntroCutscene introCutscene = new IntroCutscene();
+    private final EndingScene endingScene = new EndingScene();
     private BufferedImage ultimateScene;
 
     private boolean paused = false;
@@ -155,6 +157,10 @@ public class Playing extends State implements Statemethods {
     }
 
     public void update(float dt) {
+        if (endingScene.isActive()) {
+            endingScene.update(dt);
+            return;
+        }
         if (introCutscene.isActive()) {
             introCutscene.update(dt);
             return;
@@ -204,6 +210,11 @@ public class Playing extends State implements Statemethods {
             enemyManager.update(
                     levelManager.getCurrentLevel().getLevelData(), player
             );
+            if (levelManager.getLevelIndex() == levelManager.getAmountOfLevels() - 1
+                    && enemyManager.isMagellanDefeated()) {
+                startEndingScene();
+                return;
+            }
 
             if (tutorialGuide != null)
                 tutorialGuide.update(player.getHitbox().x + player.getHitbox().width / 2f);
@@ -269,6 +280,14 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void draw(Graphics g) {
+        if (endingScene.isActive()) {
+            int cameraX = Math.round(xLvlOffset);
+            parallaxBackground.draw(g, cameraX, levelManager.getCurrentLevel().getLevelData());
+            levelManager.draw(g, cameraX);
+            groundLife.draw((Graphics2D) g, cameraX);
+            endingScene.draw(g);
+            return;
+        }
         if (introCutscene.isActive()) {
             int cameraX = Math.round(xLvlOffset);
             parallaxBackground.draw(g, cameraX, levelManager.getCurrentLevel().getLevelData());
@@ -426,6 +445,10 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void keyPressed(KeyEvent e) {
+        if (endingScene.isActive()) {
+            endingScene.keyPressed(e);
+            return;
+        }
         if (introCutscene.isActive()) {
             introCutscene.keyPressed(e);
             return;
@@ -472,7 +495,7 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void keyReleased(KeyEvent e) {
-        if (introCutscene.isActive())
+        if (endingScene.isActive() || introCutscene.isActive())
             return;
         if (!gameOver) {
             switch (e.getKeyCode()) {
@@ -504,6 +527,10 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void mousePressed(MouseEvent e) {
+        if (endingScene.isActive()) {
+            endingScene.mousePressed(e);
+            return;
+        }
         if (introCutscene.isActive()) {
             introCutscene.mousePressed(e);
             return;
@@ -598,6 +625,27 @@ public class Playing extends State implements Statemethods {
         float floorY = floorRow >= 0 ? floorRow * Game.TILES_SIZE
                 : player.getHitbox().y + player.getHitbox().height;
         introCutscene.start(player, floorY, null);
+    }
+
+    private void startEndingScene() {
+        int cameraX = Math.round(xLvlOffset);
+        float heroScreenX = (player.getHitbox().x + player.getHitbox().width / 2f - cameraX)
+                / Game.GAME_WIDTH;
+        java.util.function.IntUnaryOperator floorProbe = screenX -> floorYAtWorldX(cameraX + screenX);
+        endingScene.setFloorProbe(floorProbe);
+        endingScene.start(player, floorProbe.applyAsInt(Math.round(heroScreenX * Game.GAME_WIDTH)), heroScreenX, () -> {
+            resetAll();
+            Gamestate.state = Gamestate.MENU;
+        });
+    }
+
+    private int floorYAtWorldX(int worldX) {
+        int[][] levelData = levelManager.getCurrentLevel().getLevelData();
+        int tileX = Math.max(0, Math.min(levelData[0].length - 1, worldX / Game.TILES_SIZE));
+        for (int row = 0; row < levelData.length; row++)
+            if (HelpMethods.IsTileSolid(tileX, row, levelData))
+                return row * Game.TILES_SIZE;
+        return Math.round(player.getHitbox().y + player.getHitbox().height);
     }
 
     public Player getPlayer() {

@@ -50,6 +50,15 @@ public class EnemyManager {
 		gorillas = level.getGorillas();
 	}
 
+	public boolean isMagellanDefeated() {
+		if (magellanImproveds.isEmpty())
+			return false;
+		for (MagellanImproved boss : magellanImproveds)
+			if (boss.isActive() || boss.getState() != DEAD)
+				return false;
+		return true;
+	}
+
 	public void update(int[][] lvlData, Player player) {
 		boolean isAnyActive = false;
 		for (Alimango c : alimangos)
