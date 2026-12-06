@@ -10,6 +10,7 @@ import java.awt.image.BufferedImage;
 
 import effects.HitEffects;
 import main.Game;
+import ui.BossUI;
 import utilz.LoadSave;
 import audio.EnemySound;
 import utilz.SoundManager;
@@ -84,6 +85,12 @@ public class Gorilla extends Enemy {
 				updateAnimationTick();
 			return;
 		}
+		if (BossUI.isLocked(this)) {
+			holdIdle();
+			updateAnimationTick();
+			updateAttackBox();
+			return;
+		}
 
 		if (state == ATTACK)
 			updateAttack(lvlData, player);
@@ -97,6 +104,17 @@ public class Gorilla extends Enemy {
 		updateAnimationTick();
 		playMovementSound();
 		updateAttackBox();
+	}
+
+	/** Keep the gorilla completely stationary while its intro dialogue is active. */
+	private void holdIdle() {
+		if (state != IDLE)
+			newState(IDLE);
+		attackType = null;
+		attackChecked = true;
+		leaping = false;
+		inAir = false;
+		airSpeed = 0;
 	}
 
 	private void updateGround(int[][] lvlData, Player player) {
