@@ -21,11 +21,13 @@ import main.Game;
 import objects.ObjectManager;
 import ui.BossUI;
 import ui.AreaTitleOverlay;
+import ui.IntroCutscene;
 import ui.TutorialGuide;
 import effects.HitEffects;
 import ui.GameOverOverlay;
 import ui.LevelCompletedOverlay;
 import ui.PauseOverlay;
+import utilz.HelpMethods;
 import utilz.LoadSave;
 import static utilz.Constants.EnemyConstants.DEAD;
 import static utilz.Constants.Environment.*;
@@ -50,6 +52,7 @@ public class Playing extends State implements Statemethods {
     private final AreaTitleOverlay areaTitle = new AreaTitleOverlay();
     private TutorialGuide tutorialGuide;
     private final HitEffects hitEffects = new HitEffects();
+    private final IntroCutscene introCutscene = new IntroCutscene();
     private BufferedImage ultimateScene;
 
     private boolean paused = false;
@@ -152,6 +155,10 @@ public class Playing extends State implements Statemethods {
     }
 
     public void update(float dt) {
+        if (introCutscene.isActive()) {
+            introCutscene.update(dt);
+            return;
+        }
         SoundManager.musicPaused(paused);
         // Damage numbers own their lifetime; update them every tick, including while
         // gameplay is paused/frozen, so they can never remain on screen indefinitely.
@@ -262,6 +269,14 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void draw(Graphics g) {
+        if (introCutscene.isActive()) {
+            int cameraX = Math.round(xLvlOffset);
+            parallaxBackground.draw(g, cameraX, levelManager.getCurrentLevel().getLevelData());
+            levelManager.draw(g, cameraX);
+            groundLife.draw((Graphics2D) g, cameraX);
+            introCutscene.draw(g);
+            return;
+        }
 
 		int cameraX = Math.round(xLvlOffset);
 		if (player.isUltimateEffectActive()) {
@@ -411,6 +426,10 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void keyPressed(KeyEvent e) {
+        if (introCutscene.isActive()) {
+            introCutscene.keyPressed(e);
+            return;
+        }
         if (gameOver) {
             gameOverOverlay.keyPressed(e);
         } else {
@@ -453,6 +472,8 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void keyReleased(KeyEvent e) {
+        if (introCutscene.isActive())
+            return;
         if (!gameOver) {
             switch (e.getKeyCode()) {
 
@@ -483,6 +504,10 @@ public class Playing extends State implements Statemethods {
 
     @Override
     public void mousePressed(MouseEvent e) {
+        if (introCutscene.isActive()) {
+            introCutscene.mousePressed(e);
+            return;
+        }
         if (!gameOver) {
 
             if (e.getButton() == MouseEvent.BUTTON1
@@ -558,6 +583,21 @@ public class Playing extends State implements Statemethods {
 
     public void windowFocusLost() {
         player.resetDirBooleans();
+    }
+
+    public void startIntroCutscene() {
+        int[][] levelData = levelManager.getCurrentLevel().getLevelData();
+        int worldX = Math.round(xLvlOffset + Game.GAME_WIDTH * 0.72f);
+        int tileX = Math.max(0, Math.min(levelData[0].length - 1, worldX / Game.TILES_SIZE));
+        int floorRow = -1;
+        for (int row = 0; row < levelData.length; row++)
+            if (HelpMethods.IsTileSolid(tileX, row, levelData)) {
+                floorRow = row;
+                break;
+            }
+        float floorY = floorRow >= 0 ? floorRow * Game.TILES_SIZE
+                : player.getHitbox().y + player.getHitbox().height;
+        introCutscene.start(player, floorY, null);
     }
 
     public Player getPlayer() {

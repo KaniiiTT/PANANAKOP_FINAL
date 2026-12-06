@@ -213,6 +213,7 @@ public class Game implements Runnable {
 	public void chooseCharacter(String spriteSheet) {
 		playing.startLevel(selectedLevelIndex);
 		playing.getPlayer().setSpriteSheet(spriteSheet);
+		playing.startIntroCutscene();
 		Gamestate.state = Gamestate.PLAYING;
 	}
 

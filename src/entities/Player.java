@@ -323,6 +323,32 @@ public class Player extends Entity {
 //		drawAttackBox(g, lvlOffset);
 	}
 
+	public int getPoseFrameCount(int pose) {
+		if (pose < 0 || pose >= animations.length)
+			throw new IllegalArgumentException("Invalid player pose: " + pose);
+		return animations[pose].length;
+	}
+
+	public BufferedImage getPoseFrame(int pose, int frame) {
+		if (pose < 0 || pose >= animations.length)
+			throw new IllegalArgumentException("Invalid player pose: " + pose);
+		if (frame < 0 || frame >= animations[pose].length)
+			throw new IllegalArgumentException("Invalid frame " + frame + " for player pose " + pose);
+		return animations[pose][frame];
+	}
+
+	public void renderPose(Graphics g, int pose, int frame, float centerX, float floorY, boolean faceRight) {
+		BufferedImage image = getPoseFrame(pose, frame);
+		AnimationDefinition animation = animationDefinitions[pose];
+		int width = Math.round(animation.frameWidth * Game.SCALE);
+		int height = Math.round(animation.frameHeight * Game.SCALE);
+		int x = Math.round(centerX) - width / 2;
+		if (!faceRight)
+			x += width;
+		int y = Math.round(floorY + PLAYER_SPRITE_OFFSET_Y * Game.SCALE) - height;
+		g.drawImage(image, x, y, faceRight ? width : -width, height, null);
+	}
+
 	public void renderUI(Graphics g) {
 		drawUI(g);
 	}
