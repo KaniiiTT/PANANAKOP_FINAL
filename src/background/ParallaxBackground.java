@@ -89,6 +89,16 @@ public class ParallaxBackground {
     private static final Color MOUNTAIN_NIGHT_TINT = new Color(18, 26, 70); // the colour of the night sky
     private static final float LIGHT_SHAFT_ALPHA = 0.14f;
 
+    // Stage scenery: the layers that differ per stage are replaced in place (same list position) when the stage
+    // changes. Each stage's pictures are built the first time it is shown and kept, so a stage is only built once.
+    private final StageScenery.Set[] stageSets = new StageScenery.Set[StageLook.STAGE_COUNT];
+    private BufferedImage floraFar;
+    private BufferedImage floraNear;
+    private BufferedImage skyBase;
+    private int stage = -1;
+    private int slotSky = -1, slotNightSky, slotFarMountain, slotNearMountain, slotHills, slotFarForest, slotShaft,
+            slotMidForest, slotNearForest, slotForestLife;
+
     private final BackgroundLayer sky;
     private final List<BackgroundLayer> sceneryLayers;
     private final BackgroundLayer underground;
@@ -146,7 +156,12 @@ public class ParallaxBackground {
                     && Files.isRegularFile(farImg) && Files.isRegularFile(nearImg)) {
                 // The order of insertion is the order of drawing (back to front).
                 BufferedImage skyArt = SkyLayer.withoutClouds(load(skyImg));
+                skyBase = skyArt;
+                floraFar = load(farImg);
+                floraNear = load(nearImg);
+                slotSky = layers.size();
                 layers.add(new SkyLayer(skyArt));
+                slotNightSky = layers.size();
                 layers.add(new NightSkyLayer(cycle, skyArt, UPDATES_PER_SECOND));
                 layers.add(new ShootingStarLayer(cycle, UPDATES_PER_SECOND));
                 // Lowest (farthest) cloud band first, highest (nearest) last.
@@ -156,33 +171,113 @@ public class ParallaxBackground {
                             CLOUD_DRIFT_PX_PER_SECOND[band] / UPDATES_PER_SECOND, cycle));
                 layers.add(new BirdLayer(cycle, BIRD_FACTOR, BIRD_VERTICAL, UPDATES_PER_SECOND));
                 // Distant scenery: two mountain ranges and rolling hills, then the far forest with palms.
+                slotFarMountain = layers.size();
                 layers.add(new MountainLayer(TropicalScenery.farMountains(), FAR_MOUNTAIN_FACTOR,
                         FAR_MOUNTAIN_VERTICAL, cycle, MOUNTAIN_NIGHT_TINT, 0.58f));
+                slotNearMountain = layers.size();
                 layers.add(new MountainLayer(TropicalScenery.nearMountains(), NEAR_MOUNTAIN_FACTOR,
                         NEAR_MOUNTAIN_VERTICAL, cycle, MOUNTAIN_NIGHT_TINT, 0.68f));
+                slotHills = layers.size();
                 layers.add(new ForestLayer(TropicalScenery.hills(), HILLS_FACTOR, HILLS_VERTICAL, HAZE_TINT, 0.20f));
-                layers.add(new ForestLayer(TropicalScenery.withPalms(load(farImg)), FAR_FOREST_FACTOR,
+                slotFarForest = layers.size();
+                layers.add(new ForestLayer(TropicalScenery.withPalms(floraFar), FAR_FOREST_FACTOR,
                         FAR_FOREST_VERTICAL, HAZE_TINT, HAZE_STRENGTH));
                 layers.add(new BatLayer(cycle, BAT_FACTOR, BAT_VERTICAL, UPDATES_PER_SECOND));
+                slotShaft = layers.size();
                 layers.add(new LightShaftLayer(LIGHT_SHAFT_FACTOR, LIGHT_SHAFT_VERTICAL, LIGHT_SHAFT_ALPHA,
                         UPDATES_PER_SECOND, cycle));
                 // Middle forest: banana plants, broad leaves and varied trees, between the far and near forest.
+                slotMidForest = layers.size();
                 layers.add(new ForestLayer(TropicalScenery.midForest(), MID_FOREST_FACTOR, MID_FOREST_VERTICAL,
                         HAZE_TINT, MID_HAZE_STRENGTH));
-                SwayingForestLayer nearForest = new SwayingForestLayer(TropicalScenery.raised(TropicalScenery.withFerns(load(nearImg)), NEAR_FOREST_LIFT),
+                SwayingForestLayer nearForest = new SwayingForestLayer(TropicalScenery.raised(TropicalScenery.withFerns(floraNear), NEAR_FOREST_LIFT),
                         NEAR_FOREST_FACTOR,
                         NEAR_FOREST_VERTICAL, NEAR_FOREST_SWAY, UPDATES_PER_SECOND);
+                slotNearForest = layers.size();
                 layers.add(nearForest);
+                slotForestLife = layers.size();
                 layers.add(new ForestLifeLayer(cycle, nearForest, NEAR_FOREST_VERTICAL, UPDATES_PER_SECOND));
                 layers.add(new MoodTintLayer(cycle));
                 // After the tint, so the glow is not darkened by the night colour.
                 layers.add(new FireflyLayer(cycle, NEAR_FOREST_VERTICAL, UPDATES_PER_SECOND));
+                stage = 0;
                 fallbackBackground = null;
             } else {
                 fallbackBackground = new ParallaxLayer(
                         load(bg.resolve("Full_bgx32.png")), 0.0);
             }
         }
+    }
+
+    /**
+     * Switches the scenery to a stage (0 = Barangay Mactan ... 4 = Mactan Liberty Shrine). Call it when a level is
+     * loaded; asking for the stage that is already shown does nothing. Only the sky colours, the mountains, hills,
+     * the three forest layers, the light shafts and the near forest's life are replaced; the clouds, birds, stars,
+     * mood tint and fireflies and the whole day/night cycle carry on untouched.
+     */
+    public void setStage(int levelIndex) {
+        int next = StageLook.clampStage(levelIndex);
+        if (next == stage || slotSky < 0)
+            return;
+        StageLook look = StageLook.forStage(next);
+        StageScenery.Set set = stageSets[next];
+        if (set == null)
+            stageSets[next] = set = StageScenery.build(look, floraFar, floraNear, NEAR_FOREST_LIFT);
+        BufferedImage skyArt = look.gradesSky() ? gradeSky(skyBase, look) : skyBase;
+        layers.set(slotSky, new SkyLayer(skyArt));
+        layers.set(slotNightSky, new NightSkyLayer(cycle, skyArt, UPDATES_PER_SECOND));
+        layers.set(slotFarMountain, new MountainLayer(set.farMountain, FAR_MOUNTAIN_FACTOR, FAR_MOUNTAIN_VERTICAL,
+                cycle, MOUNTAIN_NIGHT_TINT, look.farMountainNight));
+        layers.set(slotNearMountain, new MountainLayer(set.nearMountain, NEAR_MOUNTAIN_FACTOR, NEAR_MOUNTAIN_VERTICAL,
+                cycle, MOUNTAIN_NIGHT_TINT, look.nearMountainNight));
+        layers.set(slotHills, new ForestLayer(set.hills, HILLS_FACTOR, HILLS_VERTICAL, look.hazeTint, look.hillHaze));
+        layers.set(slotFarForest, new ForestLayer(set.farForest, FAR_FOREST_FACTOR, FAR_FOREST_VERTICAL,
+                look.hazeTint, look.farForestHaze));
+        layers.set(slotShaft, new LightShaftLayer(LIGHT_SHAFT_FACTOR, LIGHT_SHAFT_VERTICAL, look.lightShaftAlpha,
+                UPDATES_PER_SECOND, cycle));
+        layers.set(slotMidForest, new ForestLayer(set.midForest, MID_FOREST_FACTOR, MID_FOREST_VERTICAL,
+                look.hazeTint, look.midForestHaze));
+        SwayingForestLayer nearForest = new SwayingForestLayer(set.nearForest, NEAR_FOREST_FACTOR,
+                NEAR_FOREST_VERTICAL, NEAR_FOREST_SWAY, UPDATES_PER_SECOND);
+        layers.set(slotNearForest, nearForest);
+        layers.set(slotForestLife, new ForestLifeLayer(cycle, nearForest, NEAR_FOREST_VERTICAL, UPDATES_PER_SECOND));
+        stage = next;
+    }
+
+    /** The stage whose scenery is shown (0-4), or -1 when the image layers are not available. */
+    public int getStage() {
+        return stage;
+    }
+
+    /** A copy of the sky colours pulled towards the stage's tint, and warmed along the horizon. */
+    private static BufferedImage gradeSky(BufferedImage src, StageLook look) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        int[] px = src.getRGB(0, 0, w, h, null, 0, w);
+        for (int y = 0; y < h; y++) {
+            double low = Math.max(0, (y - h * 0.45) / (h * 0.55)); // 0 at the top, 1 at the horizon
+            double horizon = look.horizonAmount * low * low;
+            for (int x = 0; x < w; x++) {
+                int argb = px[y * w + x];
+                double r = ((argb >> 16) & 255) * look.skyBrightness;
+                double g = ((argb >> 8) & 255) * look.skyBrightness;
+                double b = (argb & 255) * look.skyBrightness;
+                r += (look.skyTint.getRed() - r) * look.skyTintAmount;
+                g += (look.skyTint.getGreen() - g) * look.skyTintAmount;
+                b += (look.skyTint.getBlue() - b) * look.skyTintAmount;
+                r += (look.horizonTint.getRed() - r) * horizon;
+                g += (look.horizonTint.getGreen() - g) * horizon;
+                b += (look.horizonTint.getBlue() - b) * horizon;
+                px[y * w + x] = (argb & 0xFF000000) | (clamp(r) << 16) | (clamp(g) << 8) | clamp(b);
+            }
+        }
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        out.setRGB(0, 0, w, h, px, 0, w);
+        return out;
+    }
+
+    private static int clamp(double v) {
+        return (int) Math.max(0, Math.min(255, Math.round(v)));
     }
 
     /** The day/night clock, for example to jump to night for a boss fight. */

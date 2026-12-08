@@ -79,6 +79,7 @@ public class Playing extends State implements Statemethods {
 
         calcLvlOffset();
         loadStartLevel();
+        parallaxBackground.setStage(levelManager.getLevelIndex());
         refreshTutorialGuide();
         areaTitle.showLevel(levelManager.getLevelIndex() + 1);
     }
@@ -87,6 +88,7 @@ public class Playing extends State implements Statemethods {
         resetAll();
         game.recordLevelCompletion(levelManager.getLevelIndex() + 1);
         levelManager.loadNextLevel();
+        parallaxBackground.setStage(levelManager.getLevelIndex());
         areaTitle.showLevel(levelManager.getLevelIndex() + 1);
         player.setSpawn(levelManager.getCurrentLevel().getPlayerSpawn());
         refreshTutorialGuide();
@@ -98,6 +100,7 @@ public class Playing extends State implements Statemethods {
     public void startLevel(int levelIndex) {
         resetAll();
         levelManager.loadLevel(levelIndex);
+        parallaxBackground.setStage(levelManager.getLevelIndex());
         refreshTutorialGuide();
         player.setSpawn(levelManager.getCurrentLevel().getPlayerSpawn());
         calcLvlOffset();
@@ -175,6 +178,7 @@ public class Playing extends State implements Statemethods {
 
         } else {
             areaTitle.update(dt);
+            parallaxBackground.setStage(levelManager.getLevelIndex()); // no-op unless the stage changed
             parallaxBackground.setFocusY(player.getHitbox().y + player.getHitbox().height / 2f);
             parallaxBackground.update();
             levelManager.update();

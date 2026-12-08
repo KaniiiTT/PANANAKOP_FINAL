@@ -24,10 +24,10 @@ public final class TropicalScenery {
     public static final int WIDTH = 960;
     public static final int HEIGHT = 544;
 
-    private static final int[][] BAYER = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
+    static final int[][] BAYER = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
 
     /** A small set of related colours, from the lit side to the deepest shadow. */
-    private static final class Palette {
+    static final class Palette {
         final int light;
         final int body;
         final int dark;
@@ -48,10 +48,10 @@ public final class TropicalScenery {
     // Colours are picked from the existing art (far forest 7e89a2..92a6b2, near forest 5f6a71..94ad8e).
     private static final Palette FAR_MOUNTAIN = new Palette(0xA3B0CF, 0x90A0C6, 0x8190BA, 0x7B8AB4, 0, 0);
     private static final Palette NEAR_MOUNTAIN = new Palette(0x93A9B9, 0x8499B0, 0x7A8FA8, 0x7186A0, 0, 0);
-    private static final Palette HILL = new Palette(0x95B0A0, 0x86A294, 0x7A9689, 0x6F8B84, 0, 0);
-    private static final Palette FAR_PALM = new Palette(0x8A98B0, 0x7F8CA6, 0x78849F, 0x727D99, 0x7A8099, 0x727893);
-    private static final Palette MID = new Palette(0x8EA891, 0x7C9689, 0x6E8882, 0x5F777A, 0x6C6A74, 0x5D5A68);
-    private static final Palette NEAR = new Palette(0x94AD8E, 0x8AA08D, 0x738488, 0x5F6A71, 0x635964, 0x5D525D);
+    static final Palette HILL = new Palette(0x95B0A0, 0x86A294, 0x7A9689, 0x6F8B84, 0, 0);
+    static final Palette FAR_PALM = new Palette(0x8A98B0, 0x7F8CA6, 0x78849F, 0x727D99, 0x7A8099, 0x727893);
+    static final Palette MID = new Palette(0x8EA891, 0x7C9689, 0x6E8882, 0x5F777A, 0x6C6A74, 0x5D5A68);
+    static final Palette NEAR = new Palette(0x94AD8E, 0x8AA08D, 0x738488, 0x5F6A71, 0x635964, 0x5D525D);
 
     private TropicalScenery() {
     }
@@ -59,7 +59,7 @@ public final class TropicalScenery {
     // ------------------------------------------------------------------ canvas
 
     /** A plain pixel buffer that wraps horizontally, so scenery near an edge continues on the other side. */
-    private static final class Canvas {
+    static final class Canvas {
         final int[] px = new int[WIDTH * HEIGHT];
 
         void set(int x, int y, int argb) {
@@ -97,7 +97,7 @@ public final class TropicalScenery {
     }
 
     /** Smooth periodic wobble: a sum of sine waves whose frequencies are whole numbers, so it tiles. */
-    private static final class Wobble {
+    static final class Wobble {
         private final int[] freq;
         private final double[] amp;
         private final double[] phase;
@@ -119,7 +119,7 @@ public final class TropicalScenery {
         }
     }
 
-    private static int wrapDistance(int a, int b) {
+    static int wrapDistance(int a, int b) {
         int d = Math.abs(a - b) % WIDTH;
         return Math.min(d, WIDTH - d);
     }
@@ -140,7 +140,7 @@ public final class TropicalScenery {
         return range(29L, NEAR_MOUNTAIN, 7, 120, 190, 456, 0.28);
     }
 
-    private static BufferedImage range(long seed, Palette p, int count, int minHigh, int maxHigh, int baseY,
+    static BufferedImage range(long seed, Palette p, int count, int minHigh, int maxHigh, int baseY,
             double fogShare) {
         Random r = new Random(seed);
         int[] centre = new int[count];
@@ -220,7 +220,7 @@ public final class TropicalScenery {
     }
 
     /** Mixes two colours with an ordered dither; {@code t} 0 = all {@code a}, 1 = all {@code b}. */
-    private static int dither(int x, int y, double t, int a, int b, double softness) {
+    static int dither(int x, int y, double t, int a, int b, double softness) {
         // a is used near t = 0, b near t = 1; the transition zone is dithered.
         double lo = 1 - softness * 2;
         if (t < lo)
@@ -277,7 +277,7 @@ public final class TropicalScenery {
      *
      * @param contrast how strongly the light and shadow tones are used (0.5 = soft, 1 = strong)
      */
-    private static void blob(Canvas c, Random r, double cx, double cy, double rad, Palette p, double contrast) {
+    static void blob(Canvas c, Random r, double cx, double cy, double rad, Palette p, double contrast) {
         double ph1 = r.nextDouble() * 6.28;
         double ph2 = r.nextDouble() * 6.28;
         int range = (int) Math.ceil(rad * 1.3) + 1;
@@ -306,7 +306,7 @@ public final class TropicalScenery {
     }
 
     /** A leaf blade: a curved, pointed strip with a darker midrib (banana leaf, fern blade). */
-    private static void blade(Canvas c, double x0, double y0, double angle, double len, double wmax, double gravity,
+    static void blade(Canvas c, double x0, double y0, double angle, double len, double wmax, double gravity,
             Palette p) {
         int steps = (int) (len * 2);
         double dx = Math.cos(angle);
@@ -333,7 +333,7 @@ public final class TropicalScenery {
     }
 
     /** One palm frond: a drooping rib with short leaflets on both sides. */
-    private static void frond(Canvas c, double x0, double y0, double angle, double len, double gravity, Palette p) {
+    static void frond(Canvas c, double x0, double y0, double angle, double len, double gravity, Palette p) {
         int steps = (int) (len * 1.5);
         double dx = Math.cos(angle);
         double dy = Math.sin(angle);
@@ -367,7 +367,7 @@ public final class TropicalScenery {
     }
 
     /** A coconut palm: a gently curved, ringed trunk and a crown of drooping fronds. */
-    private static void palm(Canvas c, Random r, Palette p, double bx, double by, double height, double lean) {
+    static void palm(Canvas c, Random r, Palette p, double bx, double by, double height, double lean) {
         double cx = bx + lean;
         double cy = by - height;
         double kx = bx + lean * 0.05;
@@ -501,11 +501,19 @@ public final class TropicalScenery {
         return c.toImage();
     }
 
-    private static void treeCluster(Canvas c, Random r, int centre, int ground) {
-        int trees = 2 + r.nextInt(2);
+    static void treeCluster(Canvas c, Random r, int centre, int ground) {
+        treeCluster(c, r, centre, ground, MID, 2, 52, 48);
+    }
+
+    /**
+     * A group of trees with its own greens. The group has 2 trees plus a random 0 to {@code extraTrees - 1} more;
+     * the trunks are {@code minHeight} plus a random 0 to {@code heightRange - 1} pixels tall.
+     */
+    static void treeCluster(Canvas c, Random r, int centre, int ground, Palette pal, int extraTrees, int minHeight, int heightRange) {
+        int trees = 2 + r.nextInt(extraTrees);
         for (int i = 0; i < trees; i++) {
             int x = centre + (i - trees / 2) * (26 + r.nextInt(14));
-            double h = 52 + r.nextInt(48);
+            double h = minHeight + r.nextInt(heightRange);
             double lean = (r.nextDouble() - 0.5) * 12;
             double topY = ground - h;
             // trunk
@@ -513,15 +521,15 @@ public final class TropicalScenery {
                 double t = s / h;
                 int tx = (int) Math.round(x + lean * t * t);
                 int ty = (int) (ground - s);
-                c.set(tx - 2, ty, MID.trunk);
-                c.set(tx - 1, ty, MID.trunk);
-                c.set(tx, ty, MID.trunk);
-                c.set(tx + 1, ty, MID.trunkDark);
+                c.set(tx - 2, ty, pal.trunk);
+                c.set(tx - 1, ty, pal.trunk);
+                c.set(tx, ty, pal.trunk);
+                c.set(tx + 1, ty, pal.trunkDark);
             }
             // a branch or two
             for (int b = 0; b < 2; b++) {
                 double side = b == 0 ? -1 : 1;
-                c.line(x + lean * 0.6, topY + h * 0.22, x + lean + side * (8 + r.nextInt(8)), topY + h * 0.05, MID.trunkDark);
+                c.line(x + lean * 0.6, topY + h * 0.22, x + lean + side * (8 + r.nextInt(8)), topY + h * 0.05, pal.trunkDark);
             }
             // a crown of clumps; each tree gets its own shape (wide, tall or round)
             double wide = 0.7 + r.nextDouble() * 0.9;
@@ -529,32 +537,36 @@ public final class TropicalScenery {
             for (int k = 0; k < clumps; k++) {
                 double ox = (r.nextDouble() - 0.5) * 44 * wide;
                 double oy = (r.nextDouble() - 0.5) * 20 + (k == 0 ? -4 : 0);
-                blob(c, r, x + lean + ox, topY + 12 + oy, 15 + r.nextInt(10), MID, 0.9);
+                blob(c, r, x + lean + ox, topY + 12 + oy, 15 + r.nextInt(10), pal, 0.9);
             }
         }
     }
 
-    private static void bananaGrove(Canvas c, Random r, int centre, int ground) {
+    static void bananaGrove(Canvas c, Random r, int centre, int ground) {
+        bananaGrove(c, r, centre, ground, MID);
+    }
+
+    static void bananaGrove(Canvas c, Random r, int centre, int ground, Palette pal) {
         int plants = 2 + r.nextInt(2);
         for (int i = 0; i < plants; i++) {
             int x = centre + (i - plants / 2) * (22 + r.nextInt(10));
-            bananaPlant(c, r, x, ground, 42 + r.nextInt(24));
+            bananaPlant(c, r, x, ground, 42 + r.nextInt(24), pal);
         }
     }
 
-    private static void bananaPlant(Canvas c, Random r, int x, int ground, int height) {
+    static void bananaPlant(Canvas c, Random r, int x, int ground, int height, Palette pal) {
         int topY = ground - height;
         for (int y = topY; y <= ground; y++) {
-            c.set(x - 1, y, MID.light);
-            c.set(x, y, MID.body);
-            c.set(x + 1, y, MID.dark);
+            c.set(x - 1, y, pal.light);
+            c.set(x, y, pal.body);
+            c.set(x + 1, y, pal.dark);
         }
         int leaves = 6 + r.nextInt(3);
         for (int i = 0; i < leaves; i++) {
             double t = (i + 0.5) / leaves;
             double angle = -Math.PI * (0.92 - 0.84 * t) + (r.nextDouble() - 0.5) * 0.2;
             double side = Math.abs(Math.cos(angle));
-            blade(c, x, topY, angle, 34 + r.nextInt(14), 6.0, 0.55 + side * 0.9, MID);
+            blade(c, x, topY, angle, 34 + r.nextInt(14), 6.0, 0.55 + side * 0.9, pal);
         }
         // a hanging bunch of bananas
         if (r.nextInt(2) == 0)
@@ -562,7 +574,11 @@ public final class TropicalScenery {
                 c.set(x + 2 + (k & 1), topY + 3 + k, 0xFF000000 | 0x8FA06E);
     }
 
-    private static void broadLeaves(Canvas c, Random r, int centre, int ground) {
+    static void broadLeaves(Canvas c, Random r, int centre, int ground) {
+        broadLeaves(c, r, centre, ground, MID);
+    }
+
+    static void broadLeaves(Canvas c, Random r, int centre, int ground, Palette pal) {
         int plants = 3 + r.nextInt(2);
         for (int i = 0; i < plants; i++) {
             int x = centre + (i - plants / 2) * (16 + r.nextInt(10));
@@ -573,9 +589,9 @@ public final class TropicalScenery {
                 double len = 26 + r.nextInt(18);
                 double ex = x + Math.cos(angle) * len * 0.8;
                 double ey = ground - 4 + Math.sin(angle) * len * 0.9;
-                c.line(x, ground - 2, ex, ey, MID.dark);
+                c.line(x, ground - 2, ex, ey, pal.dark);
                 // heart-shaped leaf: a short wide blade pointing away from the stalk
-                blade(c, ex - Math.cos(angle) * 3, ey - Math.sin(angle) * 3, angle, 18 + r.nextInt(6), 8.0, 0.35, MID);
+                blade(c, ex - Math.cos(angle) * 3, ey - Math.sin(angle) * 3, angle, 18 + r.nextInt(6), 8.0, 0.35, pal);
             }
         }
     }
@@ -606,7 +622,12 @@ public final class TropicalScenery {
      * moves them together with the bushes.
      */
     public static BufferedImage withFerns(BufferedImage near) {
-        Random r = new Random(131L);
+        return withFerns(near, NEAR, 131L, 40);
+    }
+
+    /** The same, with its own greens, random seed and number of plants (used by the other stages). */
+    static BufferedImage withFerns(BufferedImage near, Palette pal, long seed, int maxPlants) {
+        Random r = new Random(seed);
         Canvas c = new Canvas();
         c.over(near);
         int[] top = new int[WIDTH];
@@ -620,7 +641,7 @@ public final class TropicalScenery {
         }
         int x = r.nextInt(30);
         int placed = 0;
-        while (x < WIDTH && placed < 40) {
+        while (x < WIDTH && placed < maxPlants) {
             int rim = top[x];
             // only on the low bush line, never under a tall tree or across a trunk
             boolean flat = rim >= 392;
@@ -629,13 +650,13 @@ public final class TropicalScenery {
             if (flat) {
                 int kind = r.nextInt(5);
                 if (kind <= 1)
-                    fern(c, r, x, rim + 7, 14 + r.nextInt(12));
+                    fern(c, r, x, rim + 7, 14 + r.nextInt(12), pal);
                 else if (kind == 2)
-                    tuft(c, r, x, rim + 4, 9 + r.nextInt(6));
+                    tuft(c, r, x, rim + 4, 9 + r.nextInt(6), pal);
                 else if (kind == 3)
-                    blob(c, r, x, rim + 1, 6 + r.nextInt(3), NEAR, 1.0);
+                    blob(c, r, x, rim + 1, 6 + r.nextInt(3), pal, 1.0);
                 else
-                    fern(c, r, x, rim + 8, 20 + r.nextInt(10));
+                    fern(c, r, x, rim + 8, 20 + r.nextInt(10), pal);
                 placed++;
                 x += 34 + r.nextInt(46);
             } else {
@@ -645,7 +666,7 @@ public final class TropicalScenery {
         return c.toImage();
     }
 
-    private static void fern(Canvas c, Random r, int x, int y, int size) {
+    static void fern(Canvas c, Random r, int x, int y, int size, Palette pal) {
         int fronds = 7 + r.nextInt(3);
         for (int i = 0; i < fronds; i++) {
             double t = (i + 0.5) / fronds;
@@ -660,26 +681,26 @@ public final class TropicalScenery {
                 double u = s / (double) steps;
                 double px = x + dx * len * u;
                 double py = y + dy * len * u + gravity * len * u * u;
-                c.set((int) Math.round(px), (int) Math.round(py), NEAR.dark);
+                c.set((int) Math.round(px), (int) Math.round(py), pal.dark);
                 if (s % 2 == 0 && u > 0.12) {
                     double ll = Math.max(1.5, len * 0.2 * Math.sin(Math.PI * Math.min(1, u * 1.05)));
                     for (int sd = -1; sd <= 1; sd += 2)
                         for (int k = 1; k <= ll; k++)
                             c.set((int) Math.round(px + sd * k * 0.9), (int) Math.round(py + k * 0.45 - 0.2),
-                                    k == (int) ll ? NEAR.dark : (sd < 0 ? NEAR.light : NEAR.body));
+                                    k == (int) ll ? pal.dark : (sd < 0 ? pal.light : pal.body));
                 }
             }
         }
     }
 
-    private static void tuft(Canvas c, Random r, int x, int y, int size) {
+    static void tuft(Canvas c, Random r, int x, int y, int size, Palette pal) {
         for (int i = 0; i < 6; i++) {
             double angle = -Math.PI * (0.8 - 0.6 * i / 5.0) + (r.nextDouble() - 0.5) * 0.2;
             double len = size * (0.6 + r.nextDouble() * 0.6);
             for (int s = 0; s <= len; s++) {
                 double u = s / len;
                 c.set((int) Math.round(x + Math.cos(angle) * s + u * u * (angle < -Math.PI / 2 ? -2 : 2)),
-                        (int) Math.round(y + Math.sin(angle) * s), u > 0.7 ? NEAR.light : NEAR.body);
+                        (int) Math.round(y + Math.sin(angle) * s), u > 0.7 ? pal.light : pal.body);
             }
         }
     }
