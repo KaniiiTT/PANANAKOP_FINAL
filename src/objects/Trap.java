@@ -147,6 +147,13 @@ public abstract class Trap extends GameObject {
 		return Type.values();
 	}
 
+	/** Types offered by the map editor; old map files may still use every runtime type. */
+	public static Type[] getEditorTypes() {
+		return Arrays.stream(Type.values())
+				.filter(type -> type != Type.BOUNCE_PAD)
+				.toArray(Type[]::new);
+	}
+
 	public static Optional<Type> getType(int objectId) {
 		return Type.forObjectId(objectId);
 	}

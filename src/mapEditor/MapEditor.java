@@ -998,7 +998,7 @@ public class MapEditor {
 		addToolButton(buttons, "Spike trap", Tool.object(4), "Spike trap");
 		addToolButton(buttons, "Cannon facing left", Tool.object(5), "Cannon facing left");
 		addToolButton(buttons, "Cannon facing right", Tool.object(6), "Cannon facing right");
-		for (Trap.Type type : Trap.getTypes())
+		for (Trap.Type type : Trap.getEditorTypes())
 			addTrapButton(buttons, type);
 		addToolButton(buttons, "Erase cell", Tool.erase(), "Erase cell");
 
