@@ -8,12 +8,14 @@ import java.util.ArrayList;
 import gamestates.Gamestate;
 import main.Game;
 import utilz.LoadSave;
+import background.StageLook;
 
 public class LevelManager {
 
 	private Game game;
 	private BufferedImage[] levelSprite;
 	private ArrayList<Level> levels;
+	private final LevelList levelList = new LevelList();
 	private int lvlIndex = 0;
 
 	public LevelManager(Game game) {
@@ -28,6 +30,7 @@ public class LevelManager {
 			buildAllLevels();
 		else
 			levels.add(testLevel);
+			levelList.addLast(0, StageLook.forStage(0).getName(), testLevel);
 	}
 
 	public void loadNextLevel() {
@@ -60,7 +63,11 @@ public class LevelManager {
 	private void buildAllLevels() {
 		BufferedImage[] allLevels = LoadSave.GetAllLevels();
 		for (int i = 0; i < allLevels.length; i++)
-			levels.add(new Level(allLevels[i], i + 1));
+			{
+				Level level = new Level(allLevels[i], i + 1);
+				levels.add(level);
+				levelList.addLast(i, StageLook.forStage(i).getName(), level);
+			}
 
 	}
 
@@ -112,6 +119,10 @@ public class LevelManager {
 
 	public int getAmountOfLevels() {
 		return levels.size();
+	}
+
+	public LevelList getLevelList() {
+		return levelList;
 	}
 
 }

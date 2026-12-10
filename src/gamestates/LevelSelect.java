@@ -5,6 +5,8 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 
 import main.Game;
+import levels.LevelList;
+import levels.LevelNode;
 import ui.LevelSelectUI;
 
 /** Lets the player choose a stage that has been unlocked. */
@@ -67,9 +69,15 @@ public class LevelSelect extends State implements Statemethods {
 		if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
 			Gamestate.state = Gamestate.MENU;
 		} else if (e.getKeyCode() == KeyEvent.VK_UP || e.getKeyCode() == KeyEvent.VK_LEFT) {
-			selectedLevel = Math.max(0, selectedLevel - 1);
+			LevelList levels = game.getPlaying().getLevelManager().getLevelList();
+			LevelNode node = levels.get(selectedLevel);
+			if (levels.hasPrev(node))
+				selectedLevel = node.getPrev().getLevelIndex();
 		} else if (e.getKeyCode() == KeyEvent.VK_DOWN || e.getKeyCode() == KeyEvent.VK_RIGHT) {
-			selectedLevel = Math.min(game.getUnlockedLevelCount() - 1, selectedLevel + 1);
+			LevelList levels = game.getPlaying().getLevelManager().getLevelList();
+			LevelNode node = levels.get(selectedLevel);
+			if (levels.hasNext(node) && node.getNext().getLevelIndex() < game.getUnlockedLevelCount())
+				selectedLevel = node.getNext().getLevelIndex();
 		} else if (e.getKeyCode() == KeyEvent.VK_ENTER) {
 			game.startUnlockedLevel(selectedLevel + 1);
 		}
