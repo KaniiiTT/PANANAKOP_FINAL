@@ -23,7 +23,7 @@ import audio.EnemySound;
  * Espinosa miniboss. Self-contained: owns its animation, AI and drawing, like Magellan.
  * Sheet: res/espinosa_spritesheet.png, 96x96 cells, one action per row.
  */
-public class Espinosa extends Enemy {
+public class Espinosa extends Boss {
 
 	// ===================== CONFIG =====================
 	// Distances and speeds are in unscaled sprite pixels; they are multiplied by Game.SCALE at use.
@@ -191,6 +191,11 @@ public class Espinosa extends Enemy {
 		maxHealth = MAX_HEALTH;
 		currentHealth = maxHealth;
 		loadFrames();
+	}
+
+	@Override
+	public String getBossName() {
+		return "Gonzalo Gomez de Espinosa";
 	}
 
 	// ---------------------------------------------------------------- update

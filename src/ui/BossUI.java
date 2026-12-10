@@ -12,6 +12,7 @@ import java.awt.RadialGradientPaint;
 
 
 import entities.Enemy;
+import entities.Boss;
 import entities.Player;
 import main.Game;
 import audio.EnemySound;
@@ -231,16 +232,15 @@ public class BossUI {
 	private void switchBoss(Enemy boss) {
 		trackedBoss = boss;
 		String type = boss.getClass().getSimpleName().toLowerCase();
+		if (boss instanceof Boss bossEntity)
+			bossName = bossEntity.getBossName();
 		if (type.contains("espinosa")) {
-			bossName = "Gonzalo Gomez de Espinosa";
 			speaker = "Espinosa";
 			introLines = ESPINOSA_LINES;
 		} else if (type.contains("gorilla")) {
-			bossName = "Gorilla";
 			speaker = "Gorilla";
 			introLines = GORILLA_LINES;
 		} else {
-			bossName = "Ferdinand Magellan";
 			speaker = "Magellan";
 			introLines = MAGELLAN_LINES;
 		}

@@ -16,7 +16,7 @@ import audio.EnemySound;
 import utilz.SoundManager;
 
 /** A miniboss that chases the player and uses a slam or leap attack. */
-public class Gorilla extends Enemy {
+public class Gorilla extends Boss {
 	private static final int CELL = 64;
 	private static final float SPRITE_SCALE = 2f;
 	private static final int SIGHT_RANGE = 450;
@@ -70,6 +70,11 @@ public class Gorilla extends Enemy {
 		initHitbox(44, 30);
 		attackBox = new Rectangle2D.Float(x, y, 62 * Game.SCALE, 34 * Game.SCALE);
 		loadFrames();
+	}
+
+	@Override
+	public String getBossName() {
+		return "Gorilla";
 	}
 
 	public void update(int[][] lvlData, Player player) {

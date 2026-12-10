@@ -360,8 +360,7 @@ public class EnemyManager {
 			return false;
 		hitTargets.add(enemy);
 		int healthBeforeHit = enemy.currentHealth;
-		if (enemy instanceof MagellanImproved improved) improved.receiveHit(damage, direction);
-		else enemy.hurt(damage);
+		enemy.receiveHit(damage, direction);
 		enemy.applyKnockback(knockback, direction);
 		int damageDealt = Math.max(0, healthBeforeHit - enemy.currentHealth);
 		Rectangle2D.Float hitbox = enemy.getHitbox();

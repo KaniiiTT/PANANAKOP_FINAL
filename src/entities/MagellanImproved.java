@@ -35,7 +35,7 @@ import utilz.SoundManager;
  * File map: TUNING > FIELDS > UPDATE > ATTACK CHOICE > ATTACKS > CANNON STORM > PROJECTILES
  *           > INTERRUPT / TRANSITION / DEATH / DAMAGE > ANIMATION > DRAWING > PROJECTILE DATA > ASSET LOADING
  */
-public class MagellanImproved extends Enemy {
+public class MagellanImproved extends Boss {
 
 	// ===================== TUNING (everything lives here) =====================
 	/** Global animation speed knob: 1.0 = values below, 1.5 = everything 50% slower. Transition timings are not affected. */
@@ -169,6 +169,11 @@ public class MagellanImproved extends Enemy {
 		MagellanSprites.loadOnce();
 		walkDir = LEFT;
 		loop("idle", IDLE_TICKS);
+	}
+
+	@Override
+	public String getBossName() {
+		return "Ferdinand Magellan";
 	}
 
 	// ============================== UPDATE ==============================
@@ -608,6 +613,7 @@ public class MagellanImproved extends Enemy {
 	private boolean blocksHitFrom(boolean attackerOnRight) { return blocking && attackerOnRight == facingRight(); }
 
 	/** Called by EnemyManager for player hits; direction = direction of the hit (+1 right, -1 left). */
+	@Override
 	public void receiveHit(int amount, int direction) {
 		if (direction == 0 || !blocksHitFrom(direction < 0)) applyDamage(amount); // blocked: 0 damage (DamageUI shows it as blocked)
 	}

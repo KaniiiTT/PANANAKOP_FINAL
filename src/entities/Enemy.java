@@ -122,6 +122,10 @@ public abstract class Enemy extends Entity {
 			newState(HIT);
 	}
 
+	public void receiveHit(int amount, int direction) {
+		hurt(amount);
+	}
+
 	public void applyKnockback(int amount, int direction) {
 		if (amount != 0)
 			hitbox.x += amount * Game.SCALE * direction;
