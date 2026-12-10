@@ -35,7 +35,6 @@ public class Constants {
 		public static final int SPIKE = 4;
 		public static final int CANNON_LEFT = 5;
 		public static final int CANNON_RIGHT = 6;
-		public static final int TRAP_BOUNCE_PAD = 7;
 		public static final int TRAP_CRUMBLING_PLATFORM = 14;
 		public static final int TRAP_VOLCANIC_FIRE_JET = 21;
 

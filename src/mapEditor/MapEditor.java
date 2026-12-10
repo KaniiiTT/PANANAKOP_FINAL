@@ -998,7 +998,7 @@ public class MapEditor {
 		addToolButton(buttons, "Spike trap", Tool.object(4), "Spike trap");
 		addToolButton(buttons, "Cannon facing left", Tool.object(5), "Cannon facing left");
 		addToolButton(buttons, "Cannon facing right", Tool.object(6), "Cannon facing right");
-		for (Trap.Type type : Trap.getEditorTypes())
+		for (Trap.Type type : Trap.getTypes())
 			addTrapButton(buttons, type);
 		addToolButton(buttons, "Erase cell", Tool.erase(), "Erase cell");
 
@@ -1013,9 +1013,7 @@ public class MapEditor {
 		JButton button = new JButton(type.label,
 				new javax.swing.ImageIcon(frame.getScaledInstance(28, 28, java.awt.Image.SCALE_FAST)));
 		button.setAlignmentX(JButton.LEFT_ALIGNMENT);
-		button.setToolTipText(type.bouncePad
-				? "Animated trap — launches the player upward when touched."
-				: "Animated trap — damages the player on contact.");
+		button.setToolTipText("Animated trap — damages the player on contact.");
 		button.addActionListener(event -> {
 			selectedTool = Tool.object(type.objectId);
 			status.setText("Selected " + type.label + " — click or drag on the map.");

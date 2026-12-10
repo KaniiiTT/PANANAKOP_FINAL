@@ -35,7 +35,6 @@ public abstract class Trap extends GameObject {
 	protected boolean isOneShot() { return false; }
 	protected boolean isAlwaysActive() { return false; }
 	protected boolean isDangerousFrame(int frame) { return false; }
-	protected boolean isBouncePad() { return false; }
 	protected boolean retriggerWhileNearby() { return false; }
 	protected int triggerCooldownTicks() { return 0; }
 	protected void onDangerousFrameStarted() { }
@@ -44,8 +43,6 @@ public abstract class Trap extends GameObject {
 		Type type = Type.forObjectId(objType)
 				.orElseThrow(() -> new IllegalArgumentException("Unknown trap type: " + objType));
 		switch (type) {
-		case BOUNCE_PAD:
-			return new BambooBouncePad(x, y);
 		case CRUMBLING_PLATFORM:
 			return new CrumblingPlatformTrap(x, y);
 		case VOLCANIC_FIRE_JET:
@@ -109,12 +106,7 @@ public abstract class Trap extends GameObject {
 			onDangerousFrameStarted();
 		wasDangerousFrame = dangerousFrame;
 		if (touching && dangerousFrame && damageCooldown == 0) {
-			if (isBouncePad() && (!touchingPlayer || aniIndex >= 3 && aniIndex <= 5)) {
-				int playerFeet = (int) (playerHitbox.y + playerHitbox.height);
-				if (playerFeet <= y + (int) (8 * Game.SCALE))
-					player.bounceFromTrap();
-			} else if (!isBouncePad())
-				player.changeHealth(-12);
+			player.changeHealth(-12);
 			damageCooldown = isAlwaysActive() ? 20 : 30;
 		}
 		touchingPlayer = touching;
@@ -147,13 +139,6 @@ public abstract class Trap extends GameObject {
 		return Type.values();
 	}
 
-	/** Types offered by the map editor; old map files may still use every runtime type. */
-	public static Type[] getEditorTypes() {
-		return Arrays.stream(Type.values())
-				.filter(type -> type != Type.BOUNCE_PAD)
-				.toArray(Type[]::new);
-	}
-
 	public static Optional<Type> getType(int objectId) {
 		return Type.forObjectId(objectId);
 	}
@@ -171,33 +156,30 @@ public abstract class Trap extends GameObject {
 	}
 
 	public enum Type {
-		BOUNCE_PAD(TRAP_BOUNCE_PAD, "Bamboo bounce pad", "bamboo_bounce_pad_strip.png", 32, 32, true, false, false, frames(3, 4, 5)),
-		CRUMBLING_PLATFORM(TRAP_CRUMBLING_PLATFORM, "Crumbling platform", "crumbling_platform_strip.png", 40, 28, false, true, false, frames()),
-		VOLCANIC_FIRE_JET(TRAP_VOLCANIC_FIRE_JET, "Volcanic fire jet", "volcanic_fire_jet_strip.png", 32, 112, false, false, false, frames(4, 5, 6, 7, 8));
+		CRUMBLING_PLATFORM(TRAP_CRUMBLING_PLATFORM, "Crumbling platform", "crumbling_platform_strip.png", 40, 28, true, false, frames()),
+		VOLCANIC_FIRE_JET(TRAP_VOLCANIC_FIRE_JET, "Volcanic fire jet", "volcanic_fire_jet_strip.png", 32, 112, false, false, frames(4, 5, 6, 7, 8));
 
 		public final int objectId;
 		public final String label;
 		public final String stripFile;
 		public final int frameWidth;
 		public final int frameHeight;
-		public final boolean bouncePad;
 		public final boolean oneShot;
 		public final boolean alwaysActive;
 		public final boolean[] damageFrames;
 		private static final Type[] TYPES = values();
 
 		Type(int objectId, String label, String stripFile, int frameWidth, int frameHeight) {
-			this(objectId, label, stripFile, frameWidth, frameHeight, false, false, false, frames());
+			this(objectId, label, stripFile, frameWidth, frameHeight, false, false, frames());
 		}
 
-		Type(int objectId, String label, String stripFile, int frameWidth, int frameHeight, boolean bouncePad,
+		Type(int objectId, String label, String stripFile, int frameWidth, int frameHeight,
 				boolean oneShot, boolean alwaysActive, boolean[] damageFrames) {
 			this.objectId = objectId;
 			this.label = label;
 			this.stripFile = stripFile;
 			this.frameWidth = frameWidth;
 			this.frameHeight = frameHeight;
-			this.bouncePad = bouncePad;
 			this.oneShot = oneShot;
 			this.alwaysActive = alwaysActive;
 			this.damageFrames = damageFrames;
