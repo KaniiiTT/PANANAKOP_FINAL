@@ -313,6 +313,8 @@ public class Constants {
 		}
 
 		public static final int ATTACK_CHAIN_GRACE_TICKS = 80;
+		public static final int MAX_BUFFERED_ATTACKS = 2;
+		public static final int BUFFERED_ATTACK_LIFETIME_TICKS = 50;
 
 		public static final AttackDefinition ATTACK_HORIZONTAL = new AttackDefinition(
 				0, 7, 2, 4, continuationFrameTicks(ATTACK_HORIZONTAL_FRAME_SECONDS), 10, 64, 32, 0, 8, 3);

@@ -13,6 +13,8 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.ArrayDeque;
+import java.util.Queue;
 import java.util.Set;
 
 import gamestates.Playing;
@@ -84,6 +86,9 @@ public class Player extends Entity {
 	private float horizontalMomentum;
 	private boolean attackStartedInAir;
 	private int attackChain; // how many swings in a row; picks attack sound 1, 2 or 3
+	// A small FIFO remembers clicks that arrive during an active swing.
+	private final Queue<Integer> bufferedAttackPresses = new ArrayDeque<>();
+	private int updateTick;
 	private float landingImpactSpeed; // downward speed at the moment of the last landing
 	private boolean suppressNextLanding; // the settle-onto-the-ground after a spawn is not a landing
 	/**
@@ -132,10 +137,13 @@ public class Player extends Entity {
 	}
 
 	public void update() {
+		updateTick++;
+		discardExpiredBufferedAttacks();
 		updateHealthBar();
 		updatePowerBar();
 
 		if (currentHealth <= 0) {
+			bufferedAttackPresses.clear();
 			ultAnimation.reset();
 			usingUltimate = false;
 			if (state != DEAD) {
@@ -504,6 +512,21 @@ public class Player extends Entity {
 		attackLungeRemaining = 0;
 		attackStartedInAir = false;
 		aniIndex = 0;
+		startBufferedAttackIfAvailable();
+	}
+
+	private void discardExpiredBufferedAttacks() {
+		while (!bufferedAttackPresses.isEmpty()
+				&& updateTick - bufferedAttackPresses.peek() > BUFFERED_ATTACK_LIFETIME_TICKS)
+			bufferedAttackPresses.poll();
+	}
+
+	private void startBufferedAttackIfAvailable() {
+		discardExpiredBufferedAttacks();
+		if (!bufferedAttackPresses.isEmpty() && !usingUltimate && currentHealth > 0) {
+			bufferedAttackPresses.poll();
+			beginAttackPhase(AttackPhase.HORIZONTAL);
+		}
 	}
 
 	private void cancelAttackPhase() {
@@ -515,6 +538,7 @@ public class Player extends Entity {
 		attackCheckedFrame = -1;
 		attackLungeRemaining = 0;
 		attackStartedInAir = false;
+		bufferedAttackPresses.clear();
 	}
 
 	private AttackDefinition getCurrentAttackDefinition() {
@@ -845,14 +869,27 @@ public class Player extends Entity {
 		if (attackPhase == AttackPhase.HORIZONTAL) {
 			if (aniIndex >= getCurrentAttackDefinition().hitActiveEnd)
 				attackQueued = true;
+			else
+				bufferAttackPress();
 			return;
 		}
 		if (attackPhase == AttackPhase.VERTICAL) {
 			if (aniIndex >= getCurrentAttackDefinition().endFrame - 1)
 				attackQueued = true;
+			else
+				bufferAttackPress();
 			return;
 		}
 		beginAttackPhase(attackGraceTicks > 0 ? AttackPhase.VERTICAL : AttackPhase.HORIZONTAL);
+	}
+
+	private void bufferAttackPress() {
+		if (bufferedAttackPresses.size() < MAX_BUFFERED_ATTACKS)
+			bufferedAttackPresses.offer(updateTick);
+	}
+
+	public int getBufferedAttackCount() {
+		return bufferedAttackPresses.size();
 	}
 
 	public void setBlocking(boolean blocking) {
@@ -906,6 +943,7 @@ public class Player extends Entity {
 			SoundManager.playerSound(PlayerSound.SPECIAL_CHARGE);
 			ultimateHitApplied = false;
 			attackHitTargets.clear();
+			bufferedAttackPresses.clear();
 			ultAnimation.start(flipW > 0);
 			aniTick = 0;
 			aniIndex = 0;
@@ -970,6 +1008,7 @@ public class Player extends Entity {
 		attackQueued = false;
 		attackGraceTicks = 0;
 		attackHitTargets.clear();
+		bufferedAttackPresses.clear();
 		attackCheckedFrame = -1;
 		blocking = false;
 		dashing = false;
