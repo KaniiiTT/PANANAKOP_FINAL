@@ -14,25 +14,17 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.stream.Stream;
-
-import javax.imageio.ImageIO;
 
 import effects.HitEffects;
 import main.Game;
 import ui.BossUI;
 import audio.EnemySound;
 import utilz.SoundManager;
-import utilz.LoadSave;
 
 /**
  * Magellan(improved): separate two-phase boss. The original Magellan is untouched.
@@ -159,7 +151,7 @@ public class MagellanImproved extends Enemy {
 	private boolean transitionTriggered, transitioning, shakeFired, deathEnding, deathFallSoundPlayed;
 	private int magellanWalkSoundIndex, lastMagellanWalkFrame = -1;
 	private int deathFrameDirection = 1;
-	private boolean hitLanded, gunFired, shockwaveFired, blocking, blockReleased;
+	private boolean hitLanded, gunFired, blocking, blockReleased;
 	private float lastBallX = Float.NaN, playerCenterX;
 	private int[][] data;
 	private Rectangle2D.Float debugAttackBox;
@@ -169,7 +161,7 @@ public class MagellanImproved extends Enemy {
 		initHitbox(BODY_WIDTH, BODY_HEIGHT);
 		// HP (600) comes from Constants.GetMaxHealth(MAGELLAN_IMPROVED) via Enemy's constructor
 		attackBox = new Rectangle2D.Float(x, y, 1, 1);
-		loadSheetsOnce();
+		MagellanSprites.loadOnce();
 		walkDir = LEFT;
 		loop("idle", IDLE_TICKS);
 	}
@@ -321,7 +313,7 @@ public class MagellanImproved extends Enemy {
 	/** Clears every per-attack flag so the next attack (or the stun) starts clean. */
 	private void clearAttackState() {
 		stateTicks = attackStep = lastWindow = 0;
-		hitLanded = gunFired = shockwaveFired = blocking = blockReleased = false;
+		hitLanded = gunFired = blocking = blockReleased = false;
 		debugAttackBox = null;
 	}
 
@@ -375,7 +367,6 @@ public class MagellanImproved extends Enemy {
 			} else if (between(idx, DASH_SLASH_FROM, DASH_SLASH_TO)) {
 				window = 2; dmg = DASH_DAMAGE; reach = DASH_SLASH_REACH;
 				moveForward(DASH_SPEED * 0.4f * Game.SCALE);
-				if (!shockwaveFired) { shockwaveFired = true; spawnCrossShockwave(); }
 			} else if (idx > DASH_SLASH_TO) {
 				moveForward(DASH_SPEED * 0.15f * Game.SCALE); // slide
 			}
@@ -419,9 +410,6 @@ public class MagellanImproved extends Enemy {
 		float reach = reachNative * Game.SCALE;
 		return new Rectangle2D.Float(facingRight() ? hitbox.x : hitbox.x - reach, hitbox.y, hitbox.width + reach, hitbox.height);
 	}
-
-	/** TODO: cross shockwave projectile for the end of the dash slash. No art yet, so intentionally empty. */
-	private void spawnCrossShockwave() { }
 
 	private void finishAttack() {
 		if (attack == Attack.GUN) { startAttack(Attack.BLOCK); return; } // gun is always followed by a block
@@ -547,7 +535,6 @@ public class MagellanImproved extends Enemy {
 		if (!shakeFired && anim.index >= TRANSITION_ROAR_FRAME) {
 			shakeFired = true;
 			screenShake();
-			onPhase2Music(); // TODO: switch to phase-2 boss music if the project has a hook
 		}
 		if (anim.finished) {
 			transitioning = false;
@@ -562,8 +549,6 @@ public class MagellanImproved extends Enemy {
 
 	/** Single place to change if your shake call differs. */
 	private void screenShake() { HitEffects.triggerAttackShake(); }
-	/** TODO: boss-music hook (none found in the files provided). */
-	private void onPhase2Music() { } // Playing.updateMusic uses SoundManager.musicBossEngaged(boolean); no phase-switch call exists yet
 
 	private void updateDeath() {
 		if (BossUI.isDeathDialogueActive(this)) {
@@ -668,7 +653,7 @@ public class MagellanImproved extends Enemy {
 
 	private void play(String key, boolean loop, int[] dur, int pauseAt, boolean keepIfSame) {
 		if (keepIfSame && key.equals(anim.key)) return;
-		anim.set(key, SHEETS.get(key), loop, dur, pauseAt);
+		anim.set(key, MagellanSprites.frames(key), loop, dur, pauseAt);
 	}
 
 	private static final class Anim {
@@ -728,8 +713,8 @@ public class MagellanImproved extends Enemy {
 		BufferedImage f = anim.frame();
 		if (f == null) return;
 		if (hitFlashTicks > 0) f = whiteSilhouette(f);
-		float footFrac = (f.getWidth() / 2f + FOOT_SHIFT.getOrDefault(anim.key, 0f)) / f.getWidth();
-		int padPx = Math.round((FOOT_PAD.getOrDefault(anim.key, 0) + FOOT_NUDGE_Y) * Game.SCALE); // lower the sprite so boots meet the floor
+		float footFrac = (f.getWidth() / 2f + MagellanSprites.footShift(anim.key)) / f.getWidth();
+		int padPx = Math.round((MagellanSprites.footPad(anim.key) + MagellanSprites.FOOT_NUDGE_Y) * Game.SCALE); // lower the sprite so boots meet the floor
 		drawAt(g2, f, 1f, footX, footY + padPx, footFrac, 1f, !facingRight());
 	}
 
@@ -741,28 +726,28 @@ public class MagellanImproved extends Enemy {
 	}
 
 	private void drawSwordFlame(Graphics2D g2, int[] tip) {
-		BufferedImage[] fl = SHEETS.get("sword");
+		BufferedImage[] fl = MagellanSprites.frames("sword");
 		drawAt(g2, fl[(flameTick / FLAME_FRAME_TICKS) % fl.length], 1f, tip[0], tip[1], 0.5f, 1f, false); // bottom-center on the tip
 	}
 
 	private void drawWarning(Graphics2D g2, Shot sh, int xOffset) {
-		BufferedImage[] fs = SHEETS.get("warning");
+		BufferedImage[] fs = MagellanSprites.frames("warning");
 		drawAt(g2, fs[(sh.age / WARNING_FRAME_TICKS) % fs.length], WARNING_SCALE, sh.x - xOffset, sh.floorY, 0.5f, 0.5f, false); // center on floor
 	}
 
 	private void drawShot(Graphics2D g2, Shot sh, int xOffset) {
 		if (sh.isFalling()) {
-			BufferedImage[] fs = SHEETS.get("falling");
+			BufferedImage[] fs = MagellanSprites.frames("falling");
 			float bottomY = sh.floorY * sh.fallProgress(); // ball bottom goes from just off the top edge down to the floor
 			drawAt(g2, fs[(sh.age / FALLING_FRAME_TICKS) % fs.length], FALLING_SCALE, sh.x - xOffset, bottomY, 0.5f, 1f, false);
 		} else if (sh.isImpacting()) {
-			BufferedImage[] fs = SHEETS.get("impact");
+			BufferedImage[] fs = MagellanSprites.frames("impact");
 			drawAt(g2, fs[Math.min(fs.length - 1, sh.impactFrame())], IMPACT_SCALE, sh.x - xOffset, sh.floorY, 0.5f, 1f, false); // bottom-center on floor
 		}
 	}
 
 	private void drawBullet(Graphics2D g2, Bullet b, int xOffset) {
-		BufferedImage[] fs = SHEETS.get("bullet");
+		BufferedImage[] fs = MagellanSprites.frames("bullet");
 		drawAt(g2, fs[(b.age / BULLET_FRAME_TICKS) % fs.length], BULLET_SCALE, b.x - xOffset, b.y, 0.5f, 0.5f, b.vx < 0);
 	}
 
@@ -829,118 +814,4 @@ public class MagellanImproved extends Enemy {
 		}
 	}
 
-	// ============================== ASSET LOADING ==============================
-	private static final Map<String, BufferedImage[]> SHEETS = new HashMap<>();
-	/** Native-px offset of the feet from the frame center, per sheet key (right-facing). Default 0. */
-	private static final Map<String, Float> FOOT_SHIFT = new HashMap<>();
-	/** Transparent native-px rows below the boots in each body sheet (so feet land on the floor line). */
-	private static final Map<String, Integer> FOOT_PAD = new HashMap<>();
-	private static final String[] BODY_SHEETS = { "idle", "walk", "block", "thrust", "slash", "gun", "interrupt", "transition", "p2idle",
-			"p2walk", "death", "p2interrupt", "dash", "raise", "hold", "down" };
-	/** Manual vertical nudge in native px (+ = lower the sprite) if feet still look off after auto-measuring. */
-	private static final float FOOT_NUDGE_Y = 0f;
-	private static boolean loaded;
-
-	private static synchronized void loadSheetsOnce() {
-		if (loaded) return;
-		Path root = LoadSave.GetProjectRoot().resolve("res").resolve("MAGELLAN(improved)");
-		// tokens are matched case-insensitively against file names; the shortest match wins (so "gun" beats "gun_bullet")
-		sheet(root, "idle", 96, 96, false, "phase1", "idle");
-		sheet(root, "walk", 96, 96, false, "phase1", "walk");
-		sheet(root, "block", 128, 96, true, "phase1", "block");
-		sheet(root, "thrust", 128, 96, true, "rapier");
-		sheet(root, "slash", 128, 96, true, "phase1", "slash");
-		sheet(root, "gun", 96, 96, false, "phase1", "gun");
-		sheet(root, "interrupt", 96, 96, false, "phase1", "interrupt");
-		sheet(root, "bullet", 16, 12, false, "bullet");
-		sheet(root, "transition", 96, 96, false, "transition");
-		sheet(root, "p2idle", 96, 96, false, "phase2", "idle");
-		sheet(root, "p2walk", 96, 96, false, "phase2", "walk");
-		sheet(root, "death", 96, 96, false, "phase2", "death");
-		sheet(root, "p2interrupt", 96, 96, false, "phase2", "interrupt");
-		sheet(root, "dash", 128, 128, false, "dashslash");
-		sheet(root, "raise", 128, 128, false, "raise");
-		sheet(root, "hold", 128, 128, false, "hold");
-		sheet(root, "down", 128, 128, false, "down");
-		sheet(root, "sword", 16, 32, false, "sword");
-		sheet(root, "falling", 32, 64, false, "falling");
-		sheet(root, "warning", 32, 16, false, "warning");
-		sheet(root, "impact", 48, 48, false, "impact");
-		// Wider sheets can have the feet off-center. Align them to the idle pose's feet. Add other keys here if they drift.
-		for (String k : new String[] { "block", "slash", "thrust" }) FOOT_SHIFT.put(k, footShift(k));
-		// Transparent rows under the boots make a sprite float. Measure them per sheet (frame 0 = standing/crouch pose).
-		for (String k : BODY_SHEETS) FOOT_PAD.put(k, footPad(k));
-		loaded = true;
-	}
-
-	private static int footPad(String key) {
-		BufferedImage f = SHEETS.get(key)[0];
-		int low = -1;
-		for (int y = f.getHeight() - 1; y >= 0 && low < 0; y--)
-			for (int x = 0; x < f.getWidth(); x++)
-				if ((f.getRGB(x, y) >>> 24) != 0) { low = y; break; }
-		int pad = low < 0 ? 0 : f.getHeight() - 1 - low;
-		return pad;
-	}
-
-	/** Mean x of the lowest opaque rows = where the feet are in this frame. */
-	private static float detectFootX(BufferedImage im) {
-		int rows = 0;
-		long sum = 0, n = 0;
-		for (int y = im.getHeight() - 1; y >= 0 && rows < 4; y--) {
-			boolean any = false;
-			for (int x = 0; x < im.getWidth(); x++)
-				if ((im.getRGB(x, y) >>> 24) != 0) { sum += x; n++; any = true; }
-			if (any) rows++; else if (rows > 0) break;
-		}
-		return n == 0 ? im.getWidth() / 2f : sum / (float) n + 0.5f;
-	}
-
-	/** Feet offset of frame 0 of 'key' relative to the idle pose's feet offset (both measured from their frame centers). */
-	private static float footShift(String key) {
-		BufferedImage idle = SHEETS.get("idle")[0], f = SHEETS.get(key)[0];
-		float shift = (detectFootX(f) - f.getWidth() / 2f) - (detectFootX(idle) - idle.getWidth() / 2f);
-		return shift;
-	}
-
-	private static Path find(Path root, String... tokens) {
-		try (Stream<Path> s = Files.list(root)) {
-			return s.filter(Files::isRegularFile).filter(p -> {
-				String n = p.getFileName().toString().toLowerCase();
-				if (!n.endsWith(".png")) return false;
-				for (String t : tokens) if (!n.contains(t)) return false;
-				return true;
-			}).min(Comparator.comparingInt(p -> p.getFileName().toString().length())).orElse(null);
-		} catch (IOException e) {
-			throw new IllegalStateException("Cannot list " + root, e);
-		}
-	}
-
-	/** trimTrailing: drop empty cells after the last non-empty one (block / thrust / slash). */
-	private static void sheet(Path root, String key, int cw, int ch, boolean trimTrailing, String... tokens) {
-		Path p = find(root, tokens);
-		if (p == null) throw new IllegalStateException("Magellan(improved): no png in " + root + " matching " + String.join("+", tokens));
-		try {
-			BufferedImage img = ImageIO.read(p.toFile());
-			int cols = Math.max(1, img.getWidth() / cw), rows = Math.max(1, img.getHeight() / ch);
-			boolean[] filled = new boolean[cols * rows];
-			int last = filled.length - 1;
-			for (int i = 0; i < filled.length; i++) {
-				filled[i] = cellHasPixels(img, (i % cols) * cw, (i / cols) * ch, cw, ch);
-			}
-			if (trimTrailing) while (last > 0 && !filled[last]) last--;
-			BufferedImage[] f = new BufferedImage[last + 1];
-			for (int i = 0; i <= last; i++) f[i] = img.getSubimage((i % cols) * cw, (i / cols) * ch, cw, ch);
-			SHEETS.put(key, f);
-		} catch (IOException e) {
-			throw new IllegalStateException("Unable to load " + p, e);
-		}
-	}
-
-	private static boolean cellHasPixels(BufferedImage img, int x0, int y0, int w, int h) {
-		for (int y = y0; y < y0 + h && y < img.getHeight(); y++)
-			for (int x = x0; x < x0 + w && x < img.getWidth(); x++)
-				if ((img.getRGB(x, y) >>> 24) != 0) return true;
-		return false;
-	}
 }
