@@ -27,7 +27,7 @@ public class Player extends Entity {
 
 	private BufferedImage[][] animations;
 	private BufferedImage[][] whiteAnimations;
-	private AnimationDefinition[] animationDefinitions;
+	private PlayerAnimationSet.AnimationDefinition[] animationDefinitions;
 	private boolean femaleSheet;
 	private boolean moving = false, attacking = false, blocking = false;
 	private boolean left, right, jump, running;
@@ -270,7 +270,7 @@ public class Player extends Entity {
 		}
 		if (usingUltimate) {
 			UltimateHitDefinition hit = getUltimateHitDefinition(aniIndex);
-			AnimationDefinition animation = animationDefinitions[ULTIMATE];
+			PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[ULTIMATE];
 			attackBox.width = (hit == null ? animation.frameWidth : hit.hitboxWidth) * Game.SCALE;
 			attackBox.height = (hit == null ? animation.frameHeight : hit.hitboxHeight) * Game.SCALE;
 			float offsetX = (hit == null ? 0 : hit.hitboxOffsetX) * Game.SCALE;
@@ -301,7 +301,7 @@ public class Player extends Entity {
 
 	public void render(Graphics g, int lvlOffset) {
 		ultAnimation.setAnchor(hitbox.x + hitbox.width / 2f, hitbox.y + hitbox.height / 2f, lvlOffset);
-		AnimationDefinition animation = animationDefinitions[state];
+		PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[state];
 		int frameWidth = (int) (animation.frameWidth * Game.SCALE);
 		int frameHeight = (int) (animation.frameHeight * Game.SCALE);
 		int groundY = (int) (hitbox.y + hitbox.height + PLAYER_SPRITE_OFFSET_Y * Game.SCALE);
@@ -331,8 +331,6 @@ public class Player extends Entity {
 			graphics.drawImage(whiteAnimations[state][frameIndex], drawX, drawY, frameWidth * flipW, frameHeight, null);
 		ultAnimation.renderAbovePlayer(graphics, Game.GAME_WIDTH, Game.GAME_HEIGHT);
 		graphics.dispose();
-//		drawHitbox(g, lvlOffset);
-//		drawAttackBox(g, lvlOffset);
 	}
 
 	public int getPoseFrameCount(int pose) {
@@ -351,7 +349,7 @@ public class Player extends Entity {
 
 	public void renderPose(Graphics g, int pose, int frame, float centerX, float floorY, boolean faceRight) {
 		BufferedImage image = getPoseFrame(pose, frame);
-		AnimationDefinition animation = animationDefinitions[pose];
+		PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[pose];
 		int width = Math.round(animation.frameWidth * Game.SCALE);
 		int height = Math.round(animation.frameHeight * Game.SCALE);
 		int x = Math.round(centerX) - width / 2;
@@ -393,7 +391,7 @@ public class Player extends Entity {
 					finishAttackPhase();
 				return;
 			}
-			AnimationDefinition animation = animationDefinitions[state];
+			PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[state];
 			if (animation.holdFinalFrame) {
 				aniIndex = Math.min(aniIndex + 1, animation.frameCount - 1);
 				return;
@@ -781,109 +779,12 @@ public class Player extends Entity {
 	}
 
 	private void loadAnimations() {
-		boolean splitMaleSheet = LoadSave.MALE_PLAYER_ATLAS.equals(spriteSheet);
-		femaleSheet = LoadSave.FEMALE_PLAYER_ATLAS.equals(spriteSheet);
-		animationDefinitions = splitMaleSheet ? createMaleAnimationDefinitions()
-				: femaleSheet ? createFemaleAnimationDefinitions() : createLegacyAnimationDefinitions();
-		animations = new BufferedImage[animationDefinitions.length][];
-		whiteAnimations = new BufferedImage[animationDefinitions.length][];
-		for (int state = 0; state < animationDefinitions.length; state++) {
-			AnimationDefinition animation = animationDefinitions[state];
-			BufferedImage sheet = LoadSave.GetSpriteAtlas(animation.sheet);
-			validateSheet(animation, sheet);
-			animations[state] = new BufferedImage[animation.frameCount];
-			whiteAnimations[state] = new BufferedImage[animation.frameCount];
-			for (int frame = 0; frame < animation.frameCount; frame++) {
-				int sourceCell = animation.sourceStartCell + frame;
-				int sourceX = animation.sourceColumns > 0 ? (sourceCell % animation.sourceColumns) * animation.frameWidth
-						: frame * animation.frameWidth;
-				int sourceY = animation.sourceColumns > 0 ? (sourceCell / animation.sourceColumns) * animation.frameHeight
-						: animation.row * animation.frameHeight;
-				animations[state][frame] = sheet.getSubimage(sourceX, sourceY, animation.frameWidth, animation.frameHeight);
-			}
-			for (int frame = 0; frame < animation.frameCount; frame++)
-				whiteAnimations[state][frame] = HitEffects.whiteSilhouette(animations[state][frame]);
-		}
-
-		statusBarImg = LoadSave.GetSpriteAtlas(LoadSave.STATUS_BAR);
-	}
-
-	private AnimationDefinition[] createMaleAnimationDefinitions() {
-		String main = LoadSave.MALE_PLAYER_ATLAS;
-		String continuation = LoadSave.MALE_PLAYER_CONTINUATION_ATLAS;
-		String ultimate = LoadSave.MALE_LAPULAPU_ULTIMATE_ATLAS;
-		return new AnimationDefinition[] {
-			new AnimationDefinition(main, 64, 64, 0, 9, 17, true, false),
-			new AnimationDefinition(main, 64, 64, 1, 9, 17, true, false),
-			new AnimationDefinition(continuation, 96, 64, 1, 9, continuationFrameTicks(RUNNING_FRAME_SECONDS),
-					continuationFrameTicks(RUNNING_FRAME_SECONDS), 0, 1, 2, 8, true, false),
-			new AnimationDefinition(continuation, 96, 64, 0, 13,
-					continuationFrameTicks(ATTACK_HORIZONTAL_FRAME_SECONDS), false, false),
-			new AnimationDefinition(main, 64, 64, 2, 5, 20, false, true),
-			new AnimationDefinition(main, 64, 64, 3, 5, 20, false, false),
-			new AnimationDefinition(main, 64, 64, 4, 9, 12, false, false),
-			new AnimationDefinition(main, 64, 64, 5, 5, 20, false, false),
-			new AnimationDefinition(main, 64, 64, 6, 9, 14, false, false),
-			new AnimationDefinition(main, 64, 64, 7, 5, 20, true, false),
-			new AnimationDefinition(main, 64, 64, 8, 5, 20, false, false),
-			new AnimationDefinition(main, 64, 64, 9, 9, 18, false, true),
-			new AnimationDefinition(main, 64, 64, 10, 9, 18, false, true),
-			new AnimationDefinition(continuation, 96, 64, 2, 5, continuationFrameTicks(DASH_FRAME_SECONDS), false, true),
-			new AnimationDefinition(ultimate, 96, 96, 1, 5, 16,
-					continuationFrameTicks(ULTIMATE_FRAME_SECONDS), false, false, false, 23)
-		};
-	}
-
-	private AnimationDefinition[] createLegacyAnimationDefinitions() {
-		int[] frameCounts = { 6, 8, 7, 6, 4, 4, 6, 4, 6, 3, 4, 8, 6, 5, 8 };
-		AnimationDefinition[] definitions = new AnimationDefinition[15];
-		for (int state = 0; state < definitions.length; state++)
-			definitions[state] = new AnimationDefinition(spriteSheet, 64, 64, state,
-					frameCounts[state], ANI_SPEED, false, state == BLOCK || state == DASH);
-		return definitions;
-	}
-
-	private AnimationDefinition[] createFemaleAnimationDefinitions() {
-		String main = LoadSave.FEMALE_LAPULAPU_ATLAS;
-		String attack = LoadSave.FEMALE_LAPULAPU_ATTACK_ATLAS;
-		String ultimate = LoadSave.FEMALE_LAPULAPU_ULTIMATE_ATLAS;
-		return new AnimationDefinition[] {
-			new AnimationDefinition(main, 64, 64, 0, 8, 8, 30, true, false, false, 7),
-			new AnimationDefinition(main, 64, 64, 8, 8, 8, 20, true, false, false, 7),
-			new AnimationDefinition(main, 64, 64, 16, 8, 8, 14, true, false, false, 7),
-			new AnimationDefinition(attack, 96, 64, 1, 5, 16, 11, false, false, false, 21.5f),
-			new AnimationDefinition(main, 64, 64, 40, 8, 8, 20, false, true, false, 7),
-			new AnimationDefinition(main, 64, 64, 48, 8, 8, 12, false, false, false, 7),
-			new AnimationDefinition(main, 64, 64, 32, 8, 8, 18, false, false, false, 7),
-			new AnimationDefinition(main, 64, 64, 0, 8, 20, 20, 3, -1, 3, 7, false, true,
-					24, 8, false, 7),
-			new AnimationDefinition(main, 64, 64, 24, 8, 8, 20, false, true, false, 7),
-			new AnimationDefinition(main, 64, 64, 32, 8, 8, 18, true, false, false, 7),
-			new AnimationDefinition(main, 64, 64, 24, 8, 8, 20, false, false, false, 7),
-			new AnimationDefinition(main, 64, 64, 56, 8, 8, 24, false, true, false, 7),
-			new AnimationDefinition(main, 64, 64, 56, 8, 8, 24, false, true, false, 7),
-			// Female dash: row 8 of the new 9-row sheet. Eight ticks per frame
-			// keeps the 8-frame animation aligned with the existing dash duration;
-			// the final frame is held if the dash has a fractional remainder.
-			new AnimationDefinition(main, 64, 64, 64, 8, 8, 8, false, true, false, 7),
-			new AnimationDefinition(ultimate, 96, 96, 1, 5, 16, 14, false, false, false, 22)
-		};
-	}
-
-	private void validateSheet(AnimationDefinition animation, BufferedImage sheet) {
-		int requiredWidth;
-		int requiredHeight;
-		if (animation.sourceColumns > 0) {
-			int lastCell = animation.sourceStartCell + animation.frameCount - 1;
-			requiredWidth = animation.sourceColumns * animation.frameWidth;
-			requiredHeight = (lastCell / animation.sourceColumns + 1) * animation.frameHeight;
-		} else {
-			requiredWidth = animation.frameWidth * animation.frameCount;
-			requiredHeight = animation.frameHeight * (animation.row + 1);
-		}
-		if (sheet.getWidth() < requiredWidth || sheet.getHeight() < requiredHeight)
-			throw new IllegalStateException("Sprite sheet '" + animation.sheet + "' is too small for player animation row "
-					+ animation.row + ". Expected at least " + requiredWidth + "x" + requiredHeight + ".");
+	PlayerAnimationSet animationSet = new PlayerAnimationSet(spriteSheet);
+	animationDefinitions = animationSet.getDefinitions();
+	animations = animationSet.getFrames();
+	whiteAnimations = animationSet.getWhiteFrames();
+	femaleSheet = animationSet.isFemale();
+	statusBarImg = LoadSave.GetSpriteAtlas(LoadSave.STATUS_BAR);
 	}
 
 	private int getAnimationFrameCount(int state) {
@@ -891,7 +792,7 @@ public class Player extends Entity {
 	}
 
 	private int getAnimationSpeed(int state) {
-		AnimationDefinition animation = animationDefinitions[state];
+		PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[state];
 		return animation.hasIntro() && aniIndex <= animation.introEndFrame
 				? animation.introFrameDelay : animation.frameDelay;
 	}
@@ -905,73 +806,6 @@ public class Player extends Entity {
 			if (hit.frame == frame)
 				return hit;
 		return null;
-	}
-
-	private static class AnimationDefinition {
-		private final String sheet;
-		private final int frameWidth, frameHeight, row, frameCount;
-		private final int sourceStartCell, sourceColumns;
-		private final int introFrameDelay, frameDelay, initialFrame, introEndFrame;
-		private final int loopStartFrame, loopEndFrame;
-		private final boolean looping, holdFinalFrame;
-		private final boolean leftAnchored;
-		private final float drawOffsetX;
-
-		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int row, int frameCount,
-				int frameDelay, boolean looping, boolean holdFinalFrame) {
-			this(sheet, frameWidth, frameHeight, row, frameCount, frameDelay, frameDelay, looping ? RUN_START_FRAME : 0,
-					-1, looping ? RUN_START_FRAME : 0, looping ? frameCount - 1 : -1, looping, holdFinalFrame,
-					0, 0, false, 0);
-		}
-
-		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int sourceStartCell,
-				int sourceColumns, int frameCount, int frameDelay, boolean looping, boolean holdFinalFrame,
-				boolean leftAnchored) {
-			this(sheet, frameWidth, frameHeight, sourceStartCell, sourceColumns, frameCount, frameDelay, looping,
-					holdFinalFrame, leftAnchored, 0);
-		}
-
-		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int sourceStartCell,
-				int sourceColumns, int frameCount, int frameDelay, boolean looping, boolean holdFinalFrame,
-				boolean leftAnchored, float drawOffsetX) {
-			this(sheet, frameWidth, frameHeight, 0, frameCount, frameDelay, frameDelay, 0, -1,
-					looping ? RUN_START_FRAME : 0, looping ? frameCount - 1 : -1, looping, holdFinalFrame,
-					sourceStartCell, sourceColumns, leftAnchored, drawOffsetX);
-		}
-
-		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int row, int frameCount,
-				int introFrameDelay, int frameDelay, int initialFrame, int introEndFrame, int loopStartFrame,
-				int loopEndFrame, boolean looping, boolean holdFinalFrame) {
-			this(sheet, frameWidth, frameHeight, row, frameCount, introFrameDelay, frameDelay, initialFrame,
-					introEndFrame, loopStartFrame, loopEndFrame, looping, holdFinalFrame, 0, 0, false, 0);
-		}
-
-		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int row, int frameCount,
-				int introFrameDelay, int frameDelay, int initialFrame, int introEndFrame, int loopStartFrame,
-				int loopEndFrame, boolean looping, boolean holdFinalFrame, int sourceStartCell, int sourceColumns,
-				boolean leftAnchored, float drawOffsetX) {
-			this.sheet = sheet;
-			this.frameWidth = frameWidth;
-			this.frameHeight = frameHeight;
-			this.row = row;
-			this.frameCount = frameCount;
-			this.sourceStartCell = sourceStartCell;
-			this.sourceColumns = sourceColumns;
-			this.introFrameDelay = introFrameDelay;
-			this.frameDelay = frameDelay;
-			this.initialFrame = initialFrame;
-			this.introEndFrame = introEndFrame;
-			this.loopStartFrame = loopStartFrame;
-			this.loopEndFrame = loopEndFrame;
-			this.looping = looping;
-			this.holdFinalFrame = holdFinalFrame;
-			this.leftAnchored = leftAnchored;
-			this.drawOffsetX = drawOffsetX;
-		}
-
-		private boolean hasIntro() {
-			return introEndFrame >= initialFrame;
-		}
 	}
 
 	private enum AttackPhase {
