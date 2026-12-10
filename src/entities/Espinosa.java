@@ -8,6 +8,8 @@ import java.awt.Graphics;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.ArrayDeque;
+import java.util.Queue;
 import java.util.Random;
 
 import effects.HitEffects;
@@ -86,6 +88,8 @@ public class Espinosa extends Enemy {
 	// Shared attack box shape
 	private static final float ATTACK_BOX_HEIGHT = 90f;
 	private static final float ATTACK_BOX_Y_OFFSET = 14.4f; // from the top of the hitbox
+	private static final Attack[] ATTACK_PATTERN = { Attack.ATTACK_1, Attack.ATTACK_2, Attack.ATTACK_3,
+			Attack.ATTACK_1, Attack.ATTACK_3, Attack.ATTACK_2 };
 	// ==================================================
 
 	/** Rows in the sheet, in order: row index == ordinal. */
@@ -149,6 +153,7 @@ public class Espinosa extends Enemy {
 	private final Random random = new Random();
 	private final Attack[] candidates = new Attack[ATTACKS.length];
 	private final float[] attackCooldowns = new float[ATTACKS.length];
+	private final Queue<Attack> upcomingAttacks = new ArrayDeque<>();
 
 	// Animation
 	private Anim anim = Anim.IDLE;
@@ -263,6 +268,15 @@ public class Espinosa extends Enemy {
 	}
 
 	private Attack pickAttack(Player player) {
+		if (upcomingAttacks.isEmpty())
+			refillAttackQueue();
+		Attack queued = upcomingAttacks.poll();
+		if (isValidAttack(queued, player)
+				&& (queued != lastAttack || !hasValidAlternative(player, queued)))
+			return queued;
+		// Invalid queued attacks are put back; this decision falls back to the old random rules.
+		if (queued != null)
+			upcomingAttacks.offer(queued);
 		int n = 0;
 		for (Attack a : ATTACKS)
 			if (attackCooldowns[a.ordinal()] <= 0f && inRange(a, player))
@@ -277,6 +291,22 @@ public class Espinosa extends Enemy {
 					break;
 				}
 		return candidates[random.nextInt(n)];
+	}
+
+	private void refillAttackQueue() {
+		for (Attack attack : ATTACK_PATTERN)
+			upcomingAttacks.offer(attack);
+	}
+
+	private boolean isValidAttack(Attack attack, Player player) {
+		return attack != null && attackCooldowns[attack.ordinal()] <= 0f && inRange(attack, player);
+	}
+
+	private boolean hasValidAlternative(Player player, Attack excluded) {
+		for (Attack attack : ATTACKS)
+			if (attack != excluded && isValidAttack(attack, player))
+				return true;
+		return false;
 	}
 
 	private boolean inRange(Attack a, Player player) {
@@ -424,6 +454,7 @@ public class Espinosa extends Enemy {
 
 	private void die() {
 		clearAttackState();
+		upcomingAttacks.clear();
 		SoundManager.enemySound(EnemySound.DEATH);
 		changePhase(Phase.DEAD);
 		state = DEAD; // lets EnemyManager's existing "already dead" checks skip him
@@ -616,6 +647,8 @@ public class Espinosa extends Enemy {
 		super.resetEnemy();
 		Arrays.fill(attackCooldowns, 0f);
 		clearAttackState();
+		upcomingAttacks.clear();
+		refillAttackQueue();
 		lastAttack = null;
 		lastAttackShakeFrame = -1;
 		phase = Phase.CHASE;

@@ -15,10 +15,12 @@ import java.awt.RenderingHints;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Queue;
 
 import effects.HitEffects;
 import main.Game;
@@ -138,11 +140,14 @@ public class MagellanImproved extends Enemy {
 
 	private static final Attack[] POOL_P1 = { Attack.RAPIER, Attack.SLASH, Attack.GUN };
 	private static final Attack[] POOL_P2 = { Attack.DASH, Attack.CANNON };
+	private static final Attack[] PHASE1_PATTERN = { Attack.RAPIER, Attack.SLASH, Attack.GUN, Attack.SLASH };
+	private static final Attack[] PHASE2_PATTERN = { Attack.DASH, Attack.CANNON, Attack.DASH, Attack.CANNON, Attack.DASH };
 
 	private final Random random = new Random();
 	private final Anim anim = new Anim();
 	private final List<Shot> shots = new ArrayList<>();
 	private final List<Bullet> bullets = new ArrayList<>();
+	private final Queue<Attack> upcomingAttacks = new ArrayDeque<>();
 	private BossState bossState = BossState.IDLE;
 	private Attack attack, previousAttack;
 	private int phase = 1, sameCount, cooldown, pendingCooldown;
@@ -276,10 +281,28 @@ public class MagellanImproved extends Enemy {
 	// ============================== ATTACK CHOICE ==============================
 	private void chooseAttack() {
 		faceTarget(); // the ONLY place he turns for an attack
-		Attack pick = pickAttack(Math.abs(playerCenterX - centerX()));
+		float distance = Math.abs(playerCenterX - centerX());
+		if (upcomingAttacks.isEmpty())
+			refillAttackQueue();
+		Attack queued = upcomingAttacks.poll();
+		Attack pick;
+		if (weightOf(queued, distance) > 0)
+			pick = queued;
+		else {
+			// Invalid queued attacks are re-queued; this decision uses the old validity fallback.
+			if (queued != null)
+				upcomingAttacks.offer(queued);
+			pick = pickAttack(distance);
+		}
 		sameCount = pick == previousAttack ? sameCount + 1 : 1;
 		previousAttack = pick;
 		startAttack(pick);
+	}
+
+	private void refillAttackQueue() {
+		Attack[] pattern = phase == 1 ? PHASE1_PATTERN : PHASE2_PATTERN;
+		for (Attack attack : pattern)
+			upcomingAttacks.offer(attack);
 	}
 
 	/** Weighted random pick from this phase's pool. */
@@ -539,6 +562,8 @@ public class MagellanImproved extends Enemy {
 		if (anim.finished) {
 			transitioning = false;
 			phase = 2;
+			upcomingAttacks.clear();
+			refillAttackQueue();
 			bossState = BossState.IDLE;
 			stateTicks = sameCount = 0;
 			previousAttack = null;
@@ -602,6 +627,7 @@ public class MagellanImproved extends Enemy {
 			SoundManager.enemySound(EnemySound.MAG_HURT);
 		hitFlashTicks = FLASH_TICKS; // no hurt animation, only a flash
 		if (phase == 2 && currentHealth <= 0) {
+			upcomingAttacks.clear();
 			state = DEAD;
 			deathTicks = 0;
 			blocking = false;
@@ -625,6 +651,8 @@ public class MagellanImproved extends Enemy {
 	public void resetEnemy() {
 		super.resetEnemy();
 		phase = 1;
+		upcomingAttacks.clear();
+		refillAttackQueue();
 		transitionTriggered = transitioning = false;
 		deathFallSoundPlayed = false;
 		lastMagellanWalkFrame = -1;
