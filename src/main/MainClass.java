@@ -2,13 +2,13 @@ package main;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import GameEditor.GameEditor;
+import mapEditor.MapEditor;
 
 public class MainClass {
 
 	public static void main(String[] args) {
 		if (args.length > 0 && "--editor".equalsIgnoreCase(args[0])) {
-			GameEditor.main(args);
+			MapEditor.main(args);
 			return;
 		}
 		SwingUtilities.invokeLater(() -> {

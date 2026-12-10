@@ -1,4 +1,4 @@
-package GameEditor;
+package mapEditor;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -57,7 +57,7 @@ import levels.LevelDecoration;
 import objects.Trap;
 import utilz.LoadSave;
 
-public class GameEditor {
+public class MapEditor {
 	private static final int TILE_SIZE = 32;
 	private static final int EMPTY_TILE = 11;
 	private static final int NO_MARKER = 255;
@@ -127,7 +127,7 @@ public class GameEditor {
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> {
 			try {
-				new GameEditor().show();
+				new MapEditor().show();
 			} catch (RuntimeException e) {
 				JOptionPane.showMessageDialog(null, e.getMessage(), "Unable to open map editor",
 						JOptionPane.ERROR_MESSAGE);
@@ -135,7 +135,7 @@ public class GameEditor {
 		});
 	}
 
-	private GameEditor() {
+	private MapEditor() {
 		sceneRefreshTimer.setRepeats(false);
 		if (!loadLevel(levelsDirectory.resolve("1.png")))
 			throw new IllegalStateException("Unable to load the first level map.");
