@@ -4,19 +4,15 @@ import static utilz.Constants.Directions.*;
 import static utilz.Constants.EnemyConstants.*;
 import static utilz.HelpMethods.*;
 
-import java.awt.Graphics;
 import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
 
-import effects.HitEffects;
 import main.Game;
 import audio.EnemySound;
-import utilz.LoadSave;
 import utilz.SoundManager;
 
 /** A stationary monkey that leaps at the player when he enters its sight range. */
 public class Monkey extends Enemy {
-	private static final int CELL = 64;
+	static final int CELL = 64;
 	private static final int SIGHT_RANGE = 300;
 	private static final int VERTICAL_TOLERANCE = 64;
 	private static final int MAX_HEALTH = 10;
@@ -31,12 +27,6 @@ public class Monkey extends Enemy {
 	private static final float GRAVITY = 0.04f * Game.SCALE;
 	private static final float MAX_FALL_SPEED = 4f * Game.SCALE;
 
-	private static BufferedImage[] idleFrames;
-	private static BufferedImage[] attackFrames;
-	private static BufferedImage[] deathFrames;
-	private static BufferedImage[] idleWhiteFrames;
-	private static BufferedImage[] attackWhiteFrames;
-	private static BufferedImage[] deathWhiteFrames;
 	private int attackDirection;
 	private boolean leaping;
 	private boolean attackSoundPlayed;
@@ -49,7 +39,6 @@ public class Monkey extends Enemy {
 		// Must be shorter than one tile, or GetEntityYPosUnderRoofOrAboveFloor snaps a tile too high.
 		initHitbox(40, 30);
 		attackBox = new Rectangle2D.Float(x, y, 42 * Game.SCALE, 28 * Game.SCALE);
-		loadFrames();
 	}
 
 	public void update(int[][] lvlData, Player player) {
@@ -212,24 +201,6 @@ public class Monkey extends Enemy {
 			leaping = false; // inAir is left alone, so it keeps falling if it is still in the air
 	}
 
-	public void draw(Graphics g, int xLvlOffset) {
-		if (!active)
-			return;
-		BufferedImage frame = state == DEAD ? deathFrames[aniIndex]
-				: state == ATTACK ? attackFrames[aniIndex] : idleFrames[aniIndex];
-		if (getFlashTimer() > 0)
-			frame = state == DEAD ? deathWhiteFrames[aniIndex]
-					: state == ATTACK ? attackWhiteFrames[aniIndex] : idleWhiteFrames[aniIndex];
-		int size = (int) (CELL * Game.SCALE);
-		int drawX = (int) (hitbox.x + hitbox.width / 2f) - xLvlOffset - size / 2;
-		// Sprite bottom sits on the hitbox bottom, whatever the hitbox height is.
-		int drawY = (int) (hitbox.y + hitbox.height - size);
-		if (walkDir == LEFT)
-			g.drawImage(frame, drawX, drawY, size, size, null);
-		else
-			g.drawImage(frame, drawX + size, drawY, -size, size, null);
-	}
-
 	@Override
 	public void resetEnemy() {
 		super.resetEnemy();
@@ -244,28 +215,4 @@ public class Monkey extends Enemy {
 		return box.x + box.width / 2f;
 	}
 
-	private static synchronized void loadFrames() {
-		if (idleFrames != null)
-			return;
-		BufferedImage sheet = LoadSave.GetSpriteAtlas(LoadSave.MONKEY_SPRITE);
-		idleFrames = new BufferedImage[8];
-		attackFrames = new BufferedImage[8];
-		deathFrames = new BufferedImage[9];
-		for (int i = 0; i < 8; i++) {
-			idleFrames[i] = sheet.getSubimage(i * CELL, 0, CELL, CELL);
-			attackFrames[i] = sheet.getSubimage(i * CELL, CELL, CELL, CELL);
-		}
-		for (int i = 0; i < 9; i++)
-			deathFrames[i] = sheet.getSubimage(i * CELL, 2 * CELL, CELL, CELL);
-		idleWhiteFrames = whiteFrames(idleFrames);
-		attackWhiteFrames = whiteFrames(attackFrames);
-		deathWhiteFrames = whiteFrames(deathFrames);
-	}
-
-	private static BufferedImage[] whiteFrames(BufferedImage[] source) {
-		BufferedImage[] result = new BufferedImage[source.length];
-		for (int i = 0; i < source.length; i++)
-			result[i] = HitEffects.whiteSilhouette(source[i]);
-		return result;
-	}
 }

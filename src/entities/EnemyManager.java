@@ -13,6 +13,7 @@ import levels.Level;
 import main.Game;
 import ui.DamageUI;
 import utilz.LoadSave;
+import static utilz.Constants.Directions.LEFT;
 import static utilz.Constants.EnemyConstants.*;
 
 public class EnemyManager {
@@ -21,9 +22,11 @@ public class EnemyManager {
 	private BufferedImage[][] alimangoArr;
 	private BufferedImage[][] boarArr;
 	private BufferedImage[][] conquistadorArr;
+	private BufferedImage[][] monkeyArr;
 	private BufferedImage[][] alimangoWhiteArr;
 	private BufferedImage[][] boarWhiteArr;
 	private BufferedImage[][] conquistadorWhiteArr;
+	private BufferedImage[][] monkeyWhiteArr;
 	private ArrayList<Alimango> alimangos = new ArrayList<>();
 	private ArrayList<Boar> boars = new ArrayList<>();
 	private ArrayList<Conquistador> conquistadors = new ArrayList<>();
@@ -125,9 +128,7 @@ public class EnemyManager {
 		for (Espinosa e : espinosas)
 			if (e.isActive())
 				e.draw(g, xLvlOffset);
-		for (Monkey monkey : monkeys)
-			if (monkey.isActive() || monkey.getState() == DEAD)
-				monkey.draw(g, xLvlOffset);
+		drawMonkeys(g, xLvlOffset);
 		for (Gorilla gorilla : gorillas)
 			if (gorilla.isActive() || gorilla.getState() == DEAD)
 				gorilla.draw(g, xLvlOffset);
@@ -190,6 +191,26 @@ public class EnemyManager {
 						(int) conquistador.getHitbox().x - xLvlOffset - CONQUISTADOR_DRAWOFFSET_X + conquistador.flipX(),
 						(int) conquistador.getHitbox().y - CONQUISTADOR_DRAWOFFSET_Y - 2,
 						CONQUISTADOR_WIDTH * conquistador.flipW(), CONQUISTADOR_HEIGHT, null);
+	}
+
+	private void drawMonkeys(Graphics g, int xLvlOffset) {
+		for (Monkey monkey : monkeys) {
+			if (!monkey.isActive())
+				continue;
+
+			int state = monkey.getState();
+			int spriteState = state == DEAD ? DEAD : state == ATTACK ? ATTACK : IDLE;
+			BufferedImage frame = monkey.getFlashTimer() > 0
+					? monkeyWhiteArr[spriteState][monkey.getAniIndex()]
+					: monkeyArr[spriteState][monkey.getAniIndex()];
+			int size = Math.round(Monkey.CELL * Game.SCALE);
+			int drawX = (int) (monkey.getHitbox().x + monkey.getHitbox().width / 2f) - xLvlOffset - size / 2;
+			int drawY = (int) (monkey.getHitbox().y + monkey.getHitbox().height - size);
+			if (monkey.walkDir == LEFT)
+				g.drawImage(frame, drawX, drawY, size, size, null);
+			else
+				g.drawImage(frame, drawX + size, drawY, -size, size, null);
+		}
 	}
 
 	/**
@@ -370,6 +391,20 @@ public class EnemyManager {
 				boarArr[DEAD][i] = boarSheet.getSubimage(i * BOAR_WIDTH_DEFAULT,
 						BOAR_HEIGHT_DEFAULT * 3, BOAR_WIDTH_DEFAULT, BOAR_HEIGHT_DEFAULT);
 		}
+		BufferedImage monkeySheet = LoadSave.GetSpriteAtlas(LoadSave.MONKEY_SPRITE);
+		monkeyArr = new BufferedImage[5][];
+		monkeyArr[IDLE] = new BufferedImage[8];
+		monkeyArr[RUNNING] = monkeyArr[IDLE];
+		monkeyArr[ATTACK] = new BufferedImage[8];
+		monkeyArr[HIT] = monkeyArr[IDLE];
+		monkeyArr[DEAD] = new BufferedImage[9];
+		for (int i = 0; i < 8; i++) {
+			monkeyArr[IDLE][i] = monkeySheet.getSubimage(i * Monkey.CELL, 0, Monkey.CELL, Monkey.CELL);
+			monkeyArr[ATTACK][i] = monkeySheet.getSubimage(i * Monkey.CELL, Monkey.CELL, Monkey.CELL, Monkey.CELL);
+		}
+		for (int i = 0; i < 9; i++)
+			monkeyArr[DEAD][i] = monkeySheet.getSubimage(i * Monkey.CELL, 2 * Monkey.CELL, Monkey.CELL, Monkey.CELL);
+
 		conquistadorArr = new BufferedImage[5][9];
 		BufferedImage conquistadorSheet = LoadSave.GetSpriteAtlas(LoadSave.CONQUISTADOR_SPRITE);
 		for (int i = 0; i < 8; i++) {
@@ -393,6 +428,7 @@ public class EnemyManager {
 		alimangoWhiteArr = whiteFrames(alimangoArr);
 		boarWhiteArr = whiteFrames(boarArr);
 		conquistadorWhiteArr = whiteFrames(conquistadorArr);
+		monkeyWhiteArr = whiteFrames(monkeyArr);
 	}
 
 	private BufferedImage[][] whiteFrames(BufferedImage[][] frames) {
