@@ -892,6 +892,10 @@ public class Player extends Entity {
 		return bufferedAttackPresses.size();
 	}
 
+	public void clearBufferedAttacks() {
+		bufferedAttackPresses.clear();
+	}
+
 	public void setBlocking(boolean blocking) {
 		if (usingUltimate && blocking)
 			return;

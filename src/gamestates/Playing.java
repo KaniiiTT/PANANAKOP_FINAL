@@ -460,6 +460,8 @@ public class Playing extends State implements Statemethods {
 
             case KeyEvent.VK_ESCAPE:
                 paused = !paused;
+                if (paused)
+                    player.clearBufferedAttacks();
                 break;
             }
         }
