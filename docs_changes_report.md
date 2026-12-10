@@ -3,11 +3,11 @@
 ## Task 1 — Queue: player attack input buffering — DONE
 
 - **Files created:** None.
-- **Files modified:** `src/entities/Player.java`, `src/utilz/Constants.java`.
-- **New names:** `Player.bufferAttackPress()`, `Player.getBufferedAttackCount()`, `Player.discardExpiredBufferedAttacks()`, `Player.startBufferedAttackIfAvailable()`; constants `MAX_BUFFERED_ATTACKS` and `BUFFERED_ATTACK_LIFETIME_TICKS`.
+- **Files modified:** `src/entities/Player.java`, `src/gamestates/Playing.java`, `src/utilz/Constants.java`.
+- **New names:** `Player.bufferAttackPress()`, `Player.getBufferedAttackCount()`, `Player.clearBufferedAttacks()`, `Player.discardExpiredBufferedAttacks()`, `Player.startBufferedAttackIfAvailable()`; constants `MAX_BUFFERED_ATTACKS` and `BUFFERED_ATTACK_LIFETIME_TICKS`.
 - **Data structure:** `Queue<Integer> bufferedAttackPresses` using `ArrayDeque`, in `Player`.
 - The queue stores the update tick for clicks that arrive during the active part of a swing and would previously be ignored.
-- It keeps at most two clicks and discards entries older than 50 update ticks.
+- It keeps at most two clicks and discards entries older than 50 update ticks; pausing also clears the queue.
 - When the swing finishes, a valid entry is polled and starts through `beginAttackPhase`, preserving combo sounds, hit-target reset, hit frames, and chain progression.
 - The existing same-swing `attackQueued` behavior remains unchanged; block, dash, ultimate, death, and reset clear the new queue.
 - **See it in game:** Start a level and click the left mouse button during an attack swing; the next swing starts automatically. `getBufferedAttackCount()` is available for debugging and adds no HUD.
@@ -47,6 +47,7 @@
 ## Commits
 
 - Task 1: `f0fd7dd` — Add buffered player attack queue
+- Task 1 follow-up: `e8d4ccb` — Clear buffered attacks when pausing
 - Task 2: `7369228` — Add predictable boss attack queues
 - Task 3: `84006a2` — Add linked list level navigation
 - Task 4: `7c2751b` — Introduce shared Boss abstraction
@@ -54,7 +55,7 @@
 ## Verification and limitations
 
 - After each task, all `.java` files under `src` were compiled with plain `javac -d out -sourcepath src ...`.
-- All four compile checks passed, and each temporary output directory was deleted.
+- All four task compile checks plus the final compile passed, and each temporary output directory was deleted.
 - The game was not launched interactively in this environment, so live gameplay, sound, animation timing, and Preferences persistence were not manually exercised.
 - No intentional gameplay-value changes were made. The only behavior additions are buffered player clicks, patterned boss choices when valid, linked-list-backed level-select navigation, and polymorphic boss hit dispatch.
 - New classes are used by `LevelManager`/`LevelSelect` (`LevelList`, `LevelNode`) and by the boss classes/`EnemyManager`/`BossUI` (`Boss`).
