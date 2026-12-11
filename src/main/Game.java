@@ -14,6 +14,7 @@ import gamestates.LevelSelect;
 import levels.Level;
 import utilz.SoundManager;
 
+/** Owns the main game loop, active state, window, and global game services. */
 public class Game implements Runnable {
 	private static final Preferences PROGRESS = Preferences.userNodeForPackage(Game.class);
 	private static final String UNLOCKED_LEVELS_KEY = "unlockedLevelCount";
@@ -42,6 +43,7 @@ public class Game implements Runnable {
 	public final static int GAME_WIDTH = TILES_SIZE * TILES_IN_WIDTH;
 	public final static int GAME_HEIGHT = TILES_SIZE * TILES_IN_HEIGHT;
 
+	// Handles the calculateScale operation.
 	private static float calculateScale() {
 		// Reserve room for the operating-system window frame and taskbar so the
 		// complete game area fits on smaller laptop displays.
@@ -51,11 +53,15 @@ public class Game implements Runnable {
 		return Math.max(0.5f, Math.min(2f, Math.min(widthScale, heightScale)));
 	}
 
+	// Initializes this object.
 	public Game() {
+		// Use the standard startup path with no test level or test-window callback.
 		this(null, null);
 	}
 
+	// Initializes this object.
 	public Game(Level testLevel, Runnable onTestClosed) {
+		// Initialize every game state before creating the visible window.
 		testMode = testLevel != null;
 		initClasses(testLevel);
 		// Set the state before creating the visible window. Otherwise the first
@@ -71,7 +77,9 @@ public class Game implements Runnable {
 		startGameLoop();
 	}
 
+	// Handles the initClasses operation.
 	private void initClasses(Level testLevel) {
+		// Construct the screens and load the persisted number of unlocked levels.
 		menu = new Menu(this);
 		playing = new Playing(this, testLevel);
 		unlockedLevelCount = Math.min(playing.getLevelManager().getAmountOfLevels(),
@@ -81,16 +89,22 @@ public class Game implements Runnable {
 		levelSelect = new LevelSelect(this);
 	}
 
+	// Handles the startGameLoop operation.
 	private void startGameLoop() {
+		// Run updates and rendering on a dedicated thread.
 		gameThread = new Thread(this);
 		gameThread.start();
 	}
 
+	// Handles the update operation.
 	public void update() {
+		// Use the fixed update timestep used by the normal game loop.
 		update(1f / UPS_SET);
 	}
 
+	// Handles the update operation.
 	public void update(float dt) {
+		// Update only the state currently visible to the player.
 		switch (Gamestate.state) {
 		case MENU:
 			SoundManager.musicMenu();
@@ -123,7 +137,9 @@ public class Game implements Runnable {
 		}
 	}
 
+	// Handles the render operation.
 	public void render(Graphics g) {
+		// Delegate drawing to the currently active game state.
 		switch (Gamestate.state) {
 		case MENU:
 			menu.draw(g);
@@ -146,7 +162,9 @@ public class Game implements Runnable {
 	}
 
 	@Override
+	// Handles the run operation.
 	public void run() {
+		// Accumulate elapsed time so update and render rates remain stable.
 
 		double timePerFrame = 1000000000.0 / FPS_SET;
 		double timePerUpdate = 1000000000.0 / UPS_SET;
@@ -193,20 +211,26 @@ public class Game implements Runnable {
 
 	}
 
+	// Handles the stopGameLoop operation.
 	public void stopGameLoop() {
+		// Stop the loop and close resources when the game window is closed.
 		running = false;
 	}
 
+	// Performs the windowFocusGained operation.
 	public void windowFocusGained() {
 		SoundManager.windowFocusChanged(true);
 	}
 
+	// Performs the windowFocusLost operation.
 	public void windowFocusLost() {
+		// Pause the active gameplay state while the window is not focused.
 		SoundManager.windowFocusChanged(false);
 		if (Gamestate.state == Gamestate.PLAYING)
 			playing.getPlayer().resetDirBooleans();
 	}
 
+	// Handles the chooseCharacter operation.
 	public void chooseCharacter(String spriteSheet) {
 		playing.startLevel(selectedLevelIndex);
 		playing.getPlayer().setSpriteSheet(spriteSheet);
@@ -214,11 +238,13 @@ public class Game implements Runnable {
 		Gamestate.state = Gamestate.PLAYING;
 	}
 
+	// Performs the beginNewGameSelection operation.
 	public void beginNewGameSelection() {
 		selectedLevelIndex = 0;
 		Gamestate.state = Gamestate.CHARACTER_SELECT;
 	}
 
+	// Handles the startUnlockedLevel operation.
 	public boolean startUnlockedLevel(int levelNumber) {
 		if (levelNumber < 1 || levelNumber > unlockedLevelCount
 				|| levelNumber > playing.getLevelManager().getAmountOfLevels())
@@ -229,10 +255,12 @@ public class Game implements Runnable {
 		return true;
 	}
 
+	// Returns or checks getUnlockedLevelCount.
 	public int getUnlockedLevelCount() {
 		return unlockedLevelCount;
 	}
 
+	// Handles the recordLevelCompletion operation.
 	public void recordLevelCompletion(int levelNumber) {
 		if (levelNumber == unlockedLevelCount
 				&& unlockedLevelCount < playing.getLevelManager().getAmountOfLevels()) {
@@ -241,27 +269,33 @@ public class Game implements Runnable {
 		}
 	}
 
+	// Handles the openLevelSelect operation.
 	public void openLevelSelect() {
 		levelSelect.setSelectedLevel(unlockedLevelCount - 1);
 		Gamestate.state = Gamestate.LEVEL_SELECT;
 	}
 
+	// Returns or checks getMenu.
 	public Menu getMenu() {
 		return menu;
 	}
 
+	// Returns or checks getPlaying.
 	public Playing getPlaying() {
 		return playing;
 	}
 
+	// Returns or checks getGameOptions.
 	public GameOptions getGameOptions() {
 		return gameOptions;
 	}
 
+	// Returns or checks getCharacterSelect.
 	public CharacterSelect getCharacterSelect() {
 		return characterSelect;
 	}
 
+	// Returns or checks getLevelSelect.
 	public LevelSelect getLevelSelect() {
 		return levelSelect;
 	}

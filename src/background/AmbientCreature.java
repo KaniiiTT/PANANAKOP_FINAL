@@ -28,6 +28,7 @@ public abstract class AmbientCreature {
     private boolean active;
     private int cameraX; // camera seen by the last draw, used to reason about what is on screen
 
+    // Initializes this object.
     protected AmbientCreature(double parallaxFactor, boolean wrapsHorizontally, double secondsPerUpdate) {
         this.parallaxFactor = parallaxFactor;
         this.wrapsHorizontally = wrapsHorizontally;
@@ -40,6 +41,7 @@ public abstract class AmbientCreature {
     /** Paints the creature at the given screen position. */
     protected abstract void render(Graphics2D g, int screenX, int screenY);
 
+    // Handles the draw operation.
     public final void draw(Graphics2D g, int cameraX) {
         this.cameraX = cameraX;
         if (!active)
@@ -67,18 +69,22 @@ public abstract class AmbientCreature {
         this.y = screenY;
     }
 
+    // Returns or checks getX.
     protected final double getX() {
         return x;
     }
 
+    // Returns or checks getY.
     protected final double getY() {
         return y;
     }
 
+    // Handles the setY operation.
     protected final void setY(double y) {
         this.y = y;
     }
 
+    // Handles the moveBy operation.
     protected final void moveBy(double dx, double dy) {
         x += dx;
         y += dy;
@@ -89,10 +95,12 @@ public abstract class AmbientCreature {
         return secondsPerUpdate;
     }
 
+    // Returns or checks isActive.
     public final boolean isActive() {
         return active;
     }
 
+    // Handles the setActive operation.
     protected final void setActive(boolean active) {
         this.active = active;
     }

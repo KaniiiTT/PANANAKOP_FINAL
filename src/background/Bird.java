@@ -13,21 +13,25 @@ public class Bird extends FlyingCreature {
 
     private final double bobAmplitude = Game.GAME_HEIGHT * 0.006;
 
+    // Initializes this object.
     public Bird(BufferedImage[] frames, double parallaxFactor, double secondsPerUpdate) {
         super(frames, parallaxFactor, secondsPerUpdate);
     }
 
     @Override
+    // Performs the flapCycle operation.
     protected int[] flapCycle() {
         return FLAP_CYCLE;
     }
 
     @Override
+    // Performs the flapsPerSecond operation.
     protected double flapsPerSecond() {
         return FLAPS_PER_SECOND;
     }
 
     @Override
+    // Performs the verticalOffset operation.
     protected double verticalOffset(double flightClock) {
         return Math.sin(flightClock * BOB_RATE) * bobAmplitude;
     }

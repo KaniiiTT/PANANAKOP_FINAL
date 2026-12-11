@@ -11,10 +11,12 @@ public final class EnemySounds {
 	private final Map<EnemySound, Long> lastPlayedNanos = new EnumMap<>(EnemySound.class);
 	private final Map<EnemySound.Group, SfxHandle> groupVoice = new EnumMap<>(EnemySound.Group.class);
 
+	// Initializes this object.
 	public EnemySounds(AudioEngine engine) {
 		this(engine, System::nanoTime);
 	}
 
+	// Initializes this object.
 	public EnemySounds(AudioEngine engine, java.util.function.LongSupplier nanoClock) {
 		this.engine = engine;
 		this.nanoClock = nanoClock;
@@ -24,6 +26,7 @@ public final class EnemySounds {
 		engine.preloadAndWait(ids);
 	}
 
+	// Handles the play operation.
 	public synchronized boolean play(EnemySound sound) {
 		long now = nanoClock.getAsLong();
 		Long last = lastPlayedNanos.get(sound);

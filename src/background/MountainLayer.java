@@ -34,6 +34,7 @@ public class MountainLayer extends ForestLayer {
         this.nightImage = darkened(getImage(), nightColor, nightStrength);
     }
 
+    // Performs the darkened operation.
     private static BufferedImage darkened(BufferedImage day, Color tint, float strength) {
         int w = day.getWidth();
         int h = day.getHeight();
@@ -53,6 +54,7 @@ public class MountainLayer extends ForestLayer {
     }
 
     @Override
+    // Performs the paint operation.
     protected void paint(Graphics2D g, int x, int y) {
         super.paint(g, x, y);
         double night = cycle.getNightness();

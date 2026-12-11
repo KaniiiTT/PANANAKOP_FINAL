@@ -7,16 +7,20 @@ import java.awt.event.MouseMotionListener;
 import gamestates.Gamestate;
 import main.GamePanel;
 
+/** Routes mouse clicks, movement, and dragging to the active game state. */
 public class MouseInputs implements MouseListener, MouseMotionListener {
 
 	private GamePanel gamePanel;
 
+	// Initializes this object.
 	public MouseInputs(GamePanel gamePanel) {
 		this.gamePanel = gamePanel;
 	}
 
 	@Override
+	// Performs the mouseDragged operation.
 	public void mouseDragged(MouseEvent e) {
+		// Dragging is meaningful during gameplay and is otherwise ignored.
 		switch (Gamestate.state) {
 		case PLAYING:
 			gamePanel.getGame().getPlaying().mouseDragged(e);
@@ -35,7 +39,9 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 	}
 
 	@Override
+	// Performs the mouseMoved operation.
 	public void mouseMoved(MouseEvent e) {
+		// Forward cursor movement so buttons and gameplay can update hover/aim state.
 		switch (Gamestate.state) {
 		case MENU:
 			gamePanel.getGame().getMenu().mouseMoved(e);
@@ -60,7 +66,9 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 	}
 
 	@Override
+	// Performs the mouseClicked operation.
 	public void mouseClicked(MouseEvent e) {
+		// Dispatch a completed click to the state that owns the current screen.
 		switch (Gamestate.state) {
 		case PLAYING:
 			gamePanel.getGame().getPlaying().mouseClicked(e);
@@ -73,7 +81,9 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 	}
 
 	@Override
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
+		// Notify the active state that a mouse button has been pressed.
 		switch (Gamestate.state) {
 		case MENU:
 			gamePanel.getGame().getMenu().mousePressed(e);
@@ -98,7 +108,9 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 	}
 
 	@Override
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
+		// Notify the active state that a mouse button has been released.
 		switch (Gamestate.state) {
 		case MENU:
 			gamePanel.getGame().getMenu().mouseReleased(e);
@@ -123,12 +135,14 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 	}
 
 	@Override
+	// Performs the mouseEntered operation.
 	public void mouseEntered(MouseEvent e) {
 		// TODO Auto-generated method stub
 
 	}
 
 	@Override
+	// Performs the mouseExited operation.
 	public void mouseExited(MouseEvent e) {
 
 	}

@@ -16,6 +16,7 @@ public final class JavaSoundOutput implements AudioOutput {
 	private String deviceName = "none";
 
 	@Override
+	// Handles the start operation.
 	public synchronized boolean start(AudioMixer mixer) {
 		if (running)
 			return true;
@@ -83,6 +84,7 @@ public final class JavaSoundOutput implements AudioOutput {
 	}
 
 	@Override
+	// Handles the close operation.
 	public synchronized void close() {
 		running = false;
 		if (thread != null) {
@@ -96,6 +98,7 @@ public final class JavaSoundOutput implements AudioOutput {
 		closeLine();
 	}
 
+	// Handles the closeLine operation.
 	private void closeLine() {
 		if (line != null) {
 			try {
@@ -110,6 +113,7 @@ public final class JavaSoundOutput implements AudioOutput {
 	}
 
 	@Override
+	// Returns or checks isRunning.
 	public boolean isRunning() {
 		return running;
 	}

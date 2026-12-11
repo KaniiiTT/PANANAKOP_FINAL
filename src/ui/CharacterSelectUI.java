@@ -29,6 +29,7 @@ public class CharacterSelectUI {
 	private final MenuButton backButton;
 	private final MenuButton playButton;
 
+	// Initializes this object.
 	public CharacterSelectUI() {
 		scaleX = Game.GAME_WIDTH / DESIGN_WIDTH;
 		scaleY = Game.GAME_HEIGHT / DESIGN_HEIGHT;
@@ -57,18 +58,22 @@ public class CharacterSelectUI {
 		playButton = new MenuButton(sx(930), buttonY, "play", Gamestate.PLAYING, buttonScale);
 	}
 
+	// Performs the rectangle operation.
 	private Rectangle rectangle(int x, int y, int width, int height) {
 		return new Rectangle(sx(x), sy(y), sx(width), sy(height));
 	}
 
+	// Performs the sx operation.
 	private int sx(int value) {
 		return Math.round(value * scaleX);
 	}
 
+	// Performs the sy operation.
 	private int sy(int value) {
 		return Math.round(value * scaleY);
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g, int selected) {
 		Graphics2D g2 = (Graphics2D) g.create();
 		g2.drawImage(background, 0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT, null);
@@ -86,6 +91,7 @@ public class CharacterSelectUI {
 		g2.dispose();
 	}
 
+	// Handles the drawCard operation.
 	private void drawCard(Graphics2D g, Rectangle box, int heroIndex, boolean chosen) {
 		g.drawImage(cards[chosen ? 1 : 0], box.x, box.y, box.width, box.height, null);
 
@@ -123,11 +129,13 @@ public class CharacterSelectUI {
 		return -1;
 	}
 
+	// Handles the setActionMouseOver operation.
 	public void setActionMouseOver(int action) {
 		playButton.setMouseOver(action == 0);
 		backButton.setMouseOver(action == 1);
 	}
 
+	// Handles the setActionMousePressed operation.
 	public void setActionMousePressed(int action, boolean pressed) {
 		if (action == 0)
 			playButton.setMousePressed(pressed);
@@ -135,10 +143,12 @@ public class CharacterSelectUI {
 			backButton.setMousePressed(pressed);
 	}
 
+	// Returns or checks isActionMousePressed.
 	public boolean isActionMousePressed(int action) {
 		return action == 0 ? playButton.isMousePressed() : action == 1 && backButton.isMousePressed();
 	}
 
+	// Handles the resetActionButtons operation.
 	public void resetActionButtons() {
 		playButton.resetBools();
 		backButton.resetBools();

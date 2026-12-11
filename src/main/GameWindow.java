@@ -15,13 +15,16 @@ import javax.swing.JFrame;
 
 import utilz.LoadSave;
 
+/** Creates and configures the game's top-level Swing window. */
 public class GameWindow {
 	private JFrame jframe;
 
+	// Initializes this object.
 	public GameWindow(GamePanel gamePanel) {
 		this(gamePanel, false, null);
 	}
 
+	// Initializes this object.
 	public GameWindow(GamePanel gamePanel, boolean testMode, Runnable onTestClosed) {
 
 		jframe = new JFrame(testMode ? "Pananakop - Map Test" : "Pananakop");
@@ -59,11 +62,13 @@ public class GameWindow {
 		jframe.addWindowFocusListener(new WindowFocusListener() {
 
 			@Override
+			// Performs the windowLostFocus operation.
 			public void windowLostFocus(WindowEvent e) {
 				gamePanel.getGame().windowFocusLost();
 			}
 
 			@Override
+			// Performs the windowGainedFocus operation.
 			public void windowGainedFocus(WindowEvent e) {
 				gamePanel.getGame().windowFocusGained();
 
@@ -72,6 +77,7 @@ public class GameWindow {
 		if (testMode)
 			jframe.addWindowListener(new WindowAdapter() {
 				@Override
+				// Performs the windowClosed operation.
 				public void windowClosed(WindowEvent event) {
 					gamePanel.getGame().stopGameLoop();
 					utilz.SoundManager.shutdown();
@@ -82,6 +88,7 @@ public class GameWindow {
 
 	}
 
+	// Handles the close operation.
 	public void close() {
 		jframe.dispose();
 	}

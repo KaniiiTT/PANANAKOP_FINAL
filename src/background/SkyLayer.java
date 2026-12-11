@@ -38,11 +38,13 @@ public class SkyLayer extends TiledBackgroundLayer {
         return clean;
     }
 
+    // Initializes this object.
     public SkyLayer(BufferedImage image) {
         super(image, 0.0, 0);
     }
 
     @Override
+    // Performs the horizontalPosition operation.
     protected double horizontalPosition(int cameraX) {
         return 0.0;
     }

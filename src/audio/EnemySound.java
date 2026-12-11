@@ -46,13 +46,17 @@ public enum EnemySound {
 	private final Group group;
 	private final int cooldownMs;
 
+	// Initializes this object.
 	EnemySound(String id, Group group, int cooldownMs) {
 		this.id = id;
 		this.group = group;
 		this.cooldownMs = cooldownMs;
 	}
 
+	// Performs the id operation.
 	public String id() { return id; }
+	// Performs the group operation.
 	public Group group() { return group; }
+	// Performs the cooldownMs operation.
 	public int cooldownMs() { return cooldownMs; }
 }

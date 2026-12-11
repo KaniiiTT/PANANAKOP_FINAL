@@ -105,6 +105,7 @@ public class Espinosa extends Boss {
 		final boolean loops;
 		final float frameSeconds, firstFrameSeconds;
 
+		// Initializes this object.
 		Anim(int frames, boolean loops, float frameSeconds, float firstFrameSeconds) {
 			this.frames = frames;
 			this.loops = loops;
@@ -112,6 +113,7 @@ public class Espinosa extends Boss {
 			this.firstFrameSeconds = firstFrameSeconds;
 		}
 
+		// Performs the durationForFrame operation.
 		float durationForFrame(int frame) {
 			return frame == 0 ? firstFrameSeconds : frameSeconds;
 		}
@@ -184,6 +186,7 @@ public class Espinosa extends Boss {
 	private int dashSoundIndex;
 	private int walkSoundIndex;
 
+	// Initializes this object.
 	public Espinosa(float x, float y) {
 		super(x, y, size(), size(), ESPINOSA);
 		initHitbox(HITBOX_WIDTH, HITBOX_HEIGHT);
@@ -194,12 +197,14 @@ public class Espinosa extends Boss {
 	}
 
 	@Override
+	// Returns or checks getBossName.
 	public String getBossName() {
 		return "Gonzalo Gomez de Espinosa";
 	}
 
 	// ---------------------------------------------------------------- update
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		if (firstUpdate) {
 			resolveSpawn(lvlData);
@@ -253,6 +258,7 @@ public class Espinosa extends Boss {
 		setAnim(Anim.IDLE);
 	}
 
+	// Handles the updateChase operation.
 	private void updateChase(int[][] lvlData, Player player) {
 		faceTowards(player);
 		if (!inAir) {
@@ -272,6 +278,7 @@ public class Espinosa extends Boss {
 			setAnim(Anim.IDLE);
 	}
 
+	// Performs the pickAttack operation.
 	private Attack pickAttack(Player player) {
 		if (upcomingAttacks.isEmpty())
 			refillAttackQueue();
@@ -298,15 +305,18 @@ public class Espinosa extends Boss {
 		return candidates[random.nextInt(n)];
 	}
 
+	// Performs the refillAttackQueue operation.
 	private void refillAttackQueue() {
 		for (Attack attack : ATTACK_PATTERN)
 			upcomingAttacks.offer(attack);
 	}
 
+	// Returns or checks isValidAttack.
 	private boolean isValidAttack(Attack attack, Player player) {
 		return attack != null && attackCooldowns[attack.ordinal()] <= 0f && inRange(attack, player);
 	}
 
+	// Returns or checks hasValidAlternative.
 	private boolean hasValidAlternative(Player player, Attack excluded) {
 		for (Attack attack : ATTACKS)
 			if (attack != excluded && isValidAttack(attack, player))
@@ -314,6 +324,7 @@ public class Espinosa extends Boss {
 		return false;
 	}
 
+	// Performs the inRange operation.
 	private boolean inRange(Attack a, Player player) {
 		Rectangle2D.Float p = player.getHitbox();
 		float dx = Math.abs(centerX(p) - centerX(hitbox));
@@ -321,6 +332,7 @@ public class Espinosa extends Boss {
 		return dx >= px(a.minRange) && dx <= px(a.maxRange) && dy <= px(VERTICAL_TOLERANCE);
 	}
 
+	// Handles the startAttack operation.
 	private void startAttack(Attack a, Player player) {
 		faceTowards(player); // facing is locked from here until the attack ends
 		currentAttack = a;
@@ -336,6 +348,7 @@ public class Espinosa extends Boss {
 		setAnim(a.anim);
 	}
 
+	// Handles the updateAttack operation.
 	private void updateAttack(int[][] lvlData, Player player) {
 		if (inBashGap) {
 			gapTimer -= UPDATE_DT;
@@ -384,6 +397,7 @@ public class Espinosa extends Boss {
 		}
 	}
 
+	// Performs the bashStep operation.
 	private void bashStep(int[][] lvlData) {
 		if (!dashStarted) {
 			dashStarted = true;
@@ -403,6 +417,7 @@ public class Espinosa extends Boss {
 			dashRemaining = 0f; // hit a wall: stop early
 	}
 
+	// Performs the tryHitPlayer operation.
 	private void tryHitPlayer(Attack a, Player player) {
 		attackBox.width = px(a.reach);
 		attackBox.height = px(ATTACK_BOX_HEIGHT);
@@ -415,6 +430,7 @@ public class Espinosa extends Boss {
 		}
 	}
 
+	// Performs the endAttack operation.
 	private void endAttack() {
 		attackCooldowns[currentAttack.ordinal()] = currentAttack.cooldownSeconds;
 		clearAttackState();
@@ -423,6 +439,7 @@ public class Espinosa extends Boss {
 		setAnim(Anim.IDLE);
 	}
 
+	// Handles the clearAttackState operation.
 	private void clearAttackState() {
 		currentAttack = null;
 		hitLanded = false;
@@ -438,6 +455,7 @@ public class Espinosa extends Boss {
 	// ---------------------------------------------------------------- damage
 
 	@Override
+	// Performs the hurt operation.
 	public void hurt(int amount) {
 		if (!active || phase == Phase.DEAD)
 			return;
@@ -457,6 +475,7 @@ public class Espinosa extends Boss {
 		}
 	}
 
+	// Performs the die operation.
 	private void die() {
 		clearAttackState();
 		upcomingAttacks.clear();
@@ -468,16 +487,19 @@ public class Espinosa extends Boss {
 
 	/** A miniboss is not pushed around by the player's attacks. */
 	@Override
+	// Handles the applyKnockback operation.
 	public void applyKnockback(int amount, int direction) {
 	}
 
 	/** Blocking doesn't stagger him; the player's block already cancels the damage. */
 	@Override
+	// Performs the parry operation.
 	public void parry() {
 	}
 
 	// ---------------------------------------------------------------- helpers
 
+	// Performs the changePhase operation.
 	private void changePhase(Phase next) {
 		if (next == phase)
 			return;
@@ -486,6 +508,7 @@ public class Espinosa extends Boss {
 		phase = next;
 	}
 
+	// Handles the setAnim operation.
 	private void setAnim(Anim next) {
 		if (next == anim)
 			return;
@@ -498,6 +521,7 @@ public class Espinosa extends Boss {
 		animFinished = false;
 	}
 
+	// Performs the advanceAnimation operation.
 	private void advanceAnimation(float dt) {
 		if (animFinished)
 			return;
@@ -520,6 +544,7 @@ public class Espinosa extends Boss {
 		}
 	}
 
+	// Handles the playAttackSound operation.
 	private void playAttackSound(Attack attack) {
 		SoundManager.enemySound(switch (attack) {
 		case ATTACK_1 -> EnemySound.ATTACK_1;
@@ -528,18 +553,22 @@ public class Espinosa extends Boss {
 		});
 	}
 
+	// Performs the faceTowards operation.
 	private void faceTowards(Player player) {
 		facingRight = centerX(player.getHitbox()) > centerX(hitbox);
 	}
 
+	// Performs the centerX operation.
 	private static float centerX(Rectangle2D.Float r) {
 		return r.x + r.width / 2f;
 	}
 
+	// Performs the px operation.
 	private static float px(float unscaled) {
 		return unscaled * Game.SCALE;
 	}
 
+	// Performs the size operation.
 	private static int size() {
 		return (int) (CELL * SPRITE_SCALE * Game.SCALE);
 	}
@@ -570,6 +599,7 @@ public class Espinosa extends Boss {
 			hitbox.y -= Game.TILES_SIZE;
 	}
 
+	// Handles the applyGravity operation.
 	private void applyGravity(int[][] lvlData) {
 		if (!inAir && !IsEntityOnFloor(hitbox, lvlData))
 			inAir = true;
@@ -596,6 +626,7 @@ public class Espinosa extends Boss {
 
 	// ---------------------------------------------------------------- drawing
 
+	// Handles the draw operation.
 	public void draw(Graphics g, int xLvlOffset) {
 		BufferedImage img = (flashTimer > 0 ? whiteFrames : frames)[anim.ordinal()][frame];
 		int size = size();
@@ -607,6 +638,7 @@ public class Espinosa extends Boss {
 			g.drawImage(img, drawX + size, drawY, -size, size, null);
 	}
 
+	// Handles the loadFrames operation.
 	private static synchronized void loadFrames() {
 		if (frames != null)
 			return;
@@ -639,15 +671,18 @@ public class Espinosa extends Boss {
 		return defeated;
 	}
 
+	// Returns or checks getHealth.
 	public int getHealth() {
 		return currentHealth;
 	}
 
+	// Returns or checks getMaxHealth.
 	public int getMaxHealth() {
 		return maxHealth;
 	}
 
 	@Override
+	// Handles the resetEnemy operation.
 	public void resetEnemy() {
 		super.resetEnemy();
 		Arrays.fill(attackCooldowns, 0f);

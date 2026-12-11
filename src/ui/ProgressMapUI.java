@@ -31,6 +31,7 @@ public final class ProgressMapUI {
 	private float fogRevealElapsed;
 	private float routeTravelElapsed;
 
+    // Handles the loadRouteFlows operation.
     private static BufferedImage[][] loadRouteFlows() {
 		BufferedImage[][] routes = new BufferedImage[ROUTE_COUNT][4];
 		for (int route = 0; route < ROUTE_COUNT; route++)
@@ -40,6 +41,7 @@ public final class ProgressMapUI {
 		return routes;
 	}
 
+	// Handles the loadMaps operation.
 	private static BufferedImage[] loadMaps() {
 		BufferedImage[] maps = new BufferedImage[STATE_COUNT];
 		for (int i = 0; i < maps.length; i++)
@@ -47,6 +49,7 @@ public final class ProgressMapUI {
 		return maps;
 	}
 
+	// Handles the loadFogFrames operation.
 	private static BufferedImage[] loadFogFrames() {
 		BufferedImage[] frames = new BufferedImage[FOG_FRAME_COUNT];
 		for (int i = 0; i < frames.length; i++)
@@ -54,16 +57,19 @@ public final class ProgressMapUI {
 		return frames;
 	}
 
+	// Performs the stateFor operation.
 	private int stateFor(int completedStages) {
 		return Math.max(0, Math.min(STATE_COUNT - 1, completedStages));
 	}
 
+	// Performs the beginRouteTransition operation.
 	public void beginRouteTransition(int completedStage) {
 		transitioningStage = completedStage >= 1 && completedStage < STATE_COUNT ? completedStage : 0;
 		fogRevealElapsed = 0f;
 		routeTravelElapsed = 0f;
 	}
 
+	// Handles the update operation.
 	public void update(float dt) {
 		if (transitioningStage <= 0)
 			return;
@@ -78,11 +84,13 @@ public final class ProgressMapUI {
 			routeTravelElapsed = Math.min(ROUTE_TRAVEL_SECONDS, routeTravelElapsed + remainingDt);
 	}
 
+	// Returns or checks isRouteTransitionComplete.
 	public boolean isRouteTransitionComplete() {
 		return transitioningStage == 0 || (fogRevealElapsed >= FOG_REVEAL_SECONDS
 				&& (transitioningStage > ROUTE_COUNT || routeTravelElapsed >= ROUTE_TRAVEL_SECONDS));
 	}
 
+	// Handles the drawMiniMap operation.
 	public void drawMiniMap(Graphics graphics, int completedStages) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		BufferedImage map = PROGRESS_MAPS[stateFor(completedStages)];
@@ -98,6 +106,7 @@ public final class ProgressMapUI {
 		g.dispose();
 	}
 
+	// Handles the drawFullMap operation.
 	public void drawFullMap(Graphics graphics, int completedStages) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		boolean transitionInProgress = transitioningStage > 0 && !isRouteTransitionComplete();
@@ -146,6 +155,7 @@ public final class ProgressMapUI {
 		g.dispose();
 	}
 
+	// Handles the drawWeightedFrame operation.
 	private void drawWeightedFrame(Graphics2D g, BufferedImage image, int x, int y, int width, int height,
 			float alpha) {
 		if (alpha <= 0f)
@@ -154,6 +164,7 @@ public final class ProgressMapUI {
 		g.drawImage(image, x, y, width, height, null);
 	}
 
+	// Handles the drawMapBorder operation.
 	private void drawMapBorder(Graphics2D g, int x, int y, int width, int height) {
 		Graphics2D border = (Graphics2D) g.create();
 		float unit = Math.max(1f, Game.SCALE);

@@ -5,6 +5,7 @@ final class SfxHandle {
 	final Voice voice;
 	final int generation;
 
+	// Initializes this object.
 	SfxHandle(Voice voice) {
 		this.voice = voice;
 		this.generation = voice.generation;

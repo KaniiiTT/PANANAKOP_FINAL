@@ -122,6 +122,7 @@ public class ParallaxBackground {
 
     private TerrainProfile terrain;
 
+    // Initializes this object.
     public ParallaxBackground() {
         Path assetsRoot = LoadSave.GetProjectRoot().resolve("pananakop_modern_assets");
         Path assets = assetsRoot.resolve(ROOT);
@@ -276,6 +277,7 @@ public class ParallaxBackground {
         return out;
     }
 
+    // Performs the clamp operation.
     private static int clamp(double v) {
         return (int) Math.max(0, Math.min(255, Math.round(v)));
     }
@@ -285,6 +287,7 @@ public class ParallaxBackground {
         return cycle;
     }
 
+    // Handles the load operation.
     private BufferedImage load(Path path) {
         try {
             BufferedImage image = ImageIO.read(path.toFile());
@@ -330,6 +333,7 @@ public class ParallaxBackground {
         return (int) Math.round(Math.max(-limit, Math.min(limit, shift)));
     }
 
+    // Handles the draw operation.
     public void draw(Graphics g, int cameraX, int[][] levelData) {
         Graphics2D g2 = (Graphics2D) g;
         if (!layers.isEmpty()) {
@@ -369,6 +373,7 @@ public class ParallaxBackground {
         return terrain;
     }
 
+    // Handles the drawClipped operation.
     private void drawClipped(Graphics2D g, Shape clip, List<BackgroundLayer> layers, int cameraX) {
         Shape originalClip = g.getClip();
         try {

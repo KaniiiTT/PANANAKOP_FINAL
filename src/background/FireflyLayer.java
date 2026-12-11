@@ -15,6 +15,7 @@ public class FireflyLayer extends AmbientLayer {
     private static final double FACTOR = 0.34;
     private static final int COUNT = 16;
 
+    // Initializes this object.
     public FireflyLayer(DayNightCycle cycle, double verticalFactor, double updatesPerSecond) {
         super(updatesPerSecond, verticalFactor);
         BufferedImage glow = createGlow(PixelSprites.pixelUnit());
@@ -48,6 +49,7 @@ public class FireflyLayer extends AmbientLayer {
     }
 
     @Override
+    // Handles the spawn operation.
     protected void spawn() {
         // The fireflies are permanent; they just stay invisible during the day.
     }

@@ -12,6 +12,7 @@ public final class SoundData {
 	private final int loopEndFrame;
 	private final float baseGain;
 
+	// Initializes this object.
 	public SoundData(String id, Kind kind, short[] pcm, int channels, int sampleRate, boolean loop,
 			double loopEndSeconds, float volumeDb) {
 		this.id = id;
@@ -26,14 +27,23 @@ public final class SoundData {
 		this.baseGain = (float) Math.pow(10.0, volumeDb / 20.0);
 	}
 
+	// Performs the id operation.
 	public String id() { return id; }
+	// Performs the kind operation.
 	public Kind kind() { return kind; }
+	// Performs the channels operation.
 	public int channels() { return channels; }
+	// Performs the sampleRate operation.
 	public int sampleRate() { return sampleRate; }
+	// Performs the frames operation.
 	public int frames() { return frames; }
+	// Returns or checks isLoop.
 	public boolean isLoop() { return loop; }
+	// Performs the loopEndFrame operation.
 	public int loopEndFrame() { return loopEndFrame; }
+	// Performs the baseGain operation.
 	public float baseGain() { return baseGain; }
+	// Performs the durationSeconds operation.
 	public double durationSeconds() { return frames / (double) sampleRate; }
 
 	/** Package-private on purpose: only the mixer reads raw samples (encapsulation). */

@@ -28,6 +28,7 @@ public class ShootingStar extends AmbientCreature {
     private double age;
     private double life;
 
+    // Initializes this object.
     public ShootingStar(Color[] tail, int pixel, double secondsPerUpdate) {
         super(0.0, false, secondsPerUpdate); // the sky does not follow the camera
         this.tail = tail;
@@ -61,6 +62,7 @@ public class ShootingStar extends AmbientCreature {
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         age += dt();
         moveBy(directionX * speed * dt(), directionY * speed * dt());
@@ -69,6 +71,7 @@ public class ShootingStar extends AmbientCreature {
     }
 
     @Override
+    // Handles the render operation.
     protected void render(Graphics2D g, int screenX, int screenY) {
         double t = age / life;
         double fade = Math.min(1.0, Math.min(t / FADE_IN, (1.0 - t) / FADE_OUT));

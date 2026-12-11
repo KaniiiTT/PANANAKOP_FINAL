@@ -7,6 +7,7 @@ package audio;
  * <p>These are mix ratios between the buses. The player's volume slider stays the master volume on top of them.
  */
 public final class MixLevels {
+	// Initializes this object.
 	private MixLevels() {}
 
 	// ---- bus levels

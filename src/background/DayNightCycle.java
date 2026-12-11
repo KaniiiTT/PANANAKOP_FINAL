@@ -101,6 +101,7 @@ public class DayNightCycle {
         }
     }
 
+    // Performs the movingAverage operation.
     private static double[] movingAverage(double[] values, int radius) {
         int n = values.length;
         double[] result = new double[n];
@@ -114,6 +115,7 @@ public class DayNightCycle {
         return result;
     }
 
+    // Handles the update operation.
     public void update() {
         timeOfDay += fractionPerUpdate;
         if (timeOfDay >= 1.0)
@@ -153,10 +155,12 @@ public class DayNightCycle {
         }
     }
 
+    // Performs the lerp operation.
     private static double lerp(double a, double b, double t) {
         return a + (b - a) * t;
     }
 
+    // Performs the clamp255 operation.
     private static int clamp255(double value) {
         return (int) Math.max(0, Math.min(255, Math.round(value)));
     }
@@ -181,6 +185,7 @@ public class DayNightCycle {
         return Math.max(0.0, Math.min(1.0, (timeOfDay - MOON_RISE) / (1.0 - MOON_RISE)));
     }
 
+    // Returns or checks getTimeOfDay.
     public double getTimeOfDay() {
         return timeOfDay;
     }

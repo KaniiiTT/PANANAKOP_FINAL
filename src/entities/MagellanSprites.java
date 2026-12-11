@@ -23,9 +23,11 @@ final class MagellanSprites {
 	static final float FOOT_NUDGE_Y = 0f;
 	private static boolean loaded;
 
+	// Initializes this object.
 	private MagellanSprites() {
 	}
 
+	// Handles the loadOnce operation.
 	static synchronized void loadOnce() {
 		if (loaded)
 			return;
@@ -60,18 +62,22 @@ final class MagellanSprites {
 		loaded = true;
 	}
 
+	// Performs the frames operation.
 	static BufferedImage[] frames(String key) {
 		return SHEETS.get(key);
 	}
 
+	// Performs the footShift operation.
 	static float footShift(String key) {
 		return FOOT_SHIFTS.getOrDefault(key, 0f);
 	}
 
+	// Performs the footPad operation.
 	static int footPad(String key) {
 		return FOOT_PADS.getOrDefault(key, 0);
 	}
 
+	// Handles the calculateFootPad operation.
 	private static int calculateFootPad(String key) {
 		BufferedImage frame = frames(key)[0];
 		int lowestOpaqueRow = -1;
@@ -108,6 +114,7 @@ final class MagellanSprites {
 		return count == 0 ? image.getWidth() / 2f : sum / (float) count + 0.5f;
 	}
 
+	// Handles the calculateFootShift operation.
 	private static float calculateFootShift(String key) {
 		BufferedImage idle = frames("idle")[0];
 		BufferedImage frame = frames(key)[0];
@@ -115,6 +122,7 @@ final class MagellanSprites {
 				- (detectFootX(idle) - idle.getWidth() / 2f);
 	}
 
+	// Handles the find operation.
 	private static Path find(Path root, String... tokens) {
 		try (Stream<Path> paths = Files.list(root)) {
 			return paths.filter(Files::isRegularFile)
@@ -135,6 +143,7 @@ final class MagellanSprites {
 		}
 	}
 
+	// Performs the sheet operation.
 	private static void sheet(Path root, String key, int cellWidth, int cellHeight, boolean trimTrailing,
 			String... tokens) {
 		Path path = find(root, tokens);
@@ -165,6 +174,7 @@ final class MagellanSprites {
 		}
 	}
 
+	// Performs the cellHasPixels operation.
 	private static boolean cellHasPixels(BufferedImage image, int x0, int y0, int width, int height) {
 		for (int y = y0; y < y0 + height && y < image.getHeight(); y++) {
 			for (int x = x0; x < x0 + width && x < image.getWidth(); x++) {

@@ -16,6 +16,7 @@ public class Firefly extends WanderingCreature {
     private final double blinkRate;
     private double blinkPhase;
 
+    // Initializes this object.
     public Firefly(DayNightCycle cycle, BufferedImage glow, double parallaxFactor, double secondsPerUpdate,
             Random random, double speed, double minY, double maxY) {
         super(parallaxFactor, secondsPerUpdate, random, speed, minY, maxY);
@@ -26,11 +27,13 @@ public class Firefly extends WanderingCreature {
     }
 
     @Override
+    // Performs the animate operation.
     protected void animate() {
         blinkPhase += blinkRate * dt();
     }
 
     @Override
+    // Handles the render operation.
     protected void render(Graphics2D g, int screenX, int screenY) {
         double blink = 0.5 + 0.5 * Math.sin(blinkPhase);
         double brightness = (0.25 + 0.75 * blink * blink) * cycle.getNightness();

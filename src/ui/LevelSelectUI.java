@@ -38,6 +38,7 @@ public class LevelSelectUI {
 	private final Rectangle backBounds;
 	private int hoveredLevel = -1;
 
+	// Initializes this object.
 	public LevelSelectUI() {
 		for (int i = 0; i < LEVEL_COUNT; i++) {
 			areaTitles[i] = LoadSave.GetSpriteAtlas("menu/area_title_" + (i + 1) + ".png");
@@ -46,22 +47,27 @@ public class LevelSelectUI {
 		backBounds = rect(300, 648, 300, 72);
 	}
 
+	// Performs the rect operation.
 	private Rectangle rect(int x, int y, int width, int height) {
 		return new Rectangle(sx(x), sy(y), sx(width), sy(height));
 	}
 
+	// Performs the sx operation.
 	private int sx(int value) {
 		return Math.round(value * scaleX);
 	}
 
+	// Performs the sy operation.
 	private int sy(int value) {
 		return Math.round(value * scaleY);
 	}
 
+	// Performs the sx operation.
 	private float sx(float value) {
 		return value * scaleX;
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics graphics, int selectedLevel, int unlockedCount) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		if (!animatedBackground.draw(g))
@@ -78,10 +84,12 @@ public class LevelSelectUI {
 		g.dispose();
 	}
 
+	// Handles the update operation.
 	public void update() {
 		animatedBackground.update();
 	}
 
+	// Handles the drawRow operation.
 	private void drawRow(Graphics2D g, int index, int selectedLevel, boolean unlocked, int unlockedCount) {
 		Rectangle row = rows[index];
 		Graphics2D card = (Graphics2D) g.create();
@@ -118,6 +126,7 @@ public class LevelSelectUI {
 		}
 	}
 
+	// Handles the drawAreaTitle operation.
 	private void drawAreaTitle(Graphics2D g, int index, int designY) {
 		BufferedImage image = areaTitles[index];
 		int width = sx(610);
@@ -126,6 +135,7 @@ public class LevelSelectUI {
 		g.drawImage(image, x, sy(designY), width, height, null);
 	}
 
+	// Handles the drawDiamond operation.
 	private void drawDiamond(Graphics2D g, int centerX, int centerY, boolean completed) {
 		int r = Math.max(4, sx(10));
 		g.setColor(completed ? new Color(68, 126, 188) : new Color(226, 177, 72));
@@ -134,6 +144,7 @@ public class LevelSelectUI {
 				new int[] { centerY - r, centerY, centerY + r, centerY }, 4);
 	}
 
+	// Handles the drawLock operation.
 	private void drawLock(Graphics2D g, int x, int y) {
 		g.setColor(new Color(119, 131, 146));
 		g.setStroke(new BasicStroke(Math.max(1.2f, sx(2f))));
@@ -143,6 +154,7 @@ public class LevelSelectUI {
 		g.drawArc(x + sx(3), y, w - sx(6), h, 0, 180);
 	}
 
+	// Handles the drawBackButton operation.
 	private void drawBackButton(Graphics2D g) {
 		int centerX = backBounds.x + backBounds.width / 2;
 		int y = backBounds.y;
@@ -151,6 +163,7 @@ public class LevelSelectUI {
 		g.drawImage(backButton, centerX - width / 2, y, width, height, null);
 	}
 
+	// Returns or checks getLevelAt.
 	public int getLevelAt(int x, int y) {
 		for (int i = 0; i < rows.length; i++)
 			if (rows[i].contains(x, y))
@@ -158,10 +171,12 @@ public class LevelSelectUI {
 		return -1;
 	}
 
+	// Returns or checks isBackAt.
 	public boolean isBackAt(int x, int y) {
 		return backBounds.contains(x, y);
 	}
 
+	// Handles the setHoveredLevel operation.
 	public void setHoveredLevel(int level) {
 		hoveredLevel = level;
 	}

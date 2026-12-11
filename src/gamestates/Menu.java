@@ -13,6 +13,7 @@ import utilz.HelpMethods;
 import utilz.LoadSave;
 import utilz.SoundManager;
 
+/** Main menu state, including animated background and navigation buttons. */
 public class Menu extends State implements Statemethods {
 	private static final float DESIGN_WIDTH = 1280f;
 
@@ -25,6 +26,7 @@ public class Menu extends State implements Statemethods {
 	private final int titleHeight;
 	private long lastUpdateNanos;
 
+	// Initializes this object.
 	public Menu(Game game) {
 		super(game);
 		background = new ParallaxBackground();
@@ -49,6 +51,7 @@ public class Menu extends State implements Statemethods {
 	}
 
 	@Override
+	// Handles the update operation.
 	public void update() {
 		long now = System.nanoTime();
 		if (lastUpdateNanos == 0 || now - lastUpdateNanos > 500_000_000L)
@@ -61,6 +64,7 @@ public class Menu extends State implements Statemethods {
 	}
 
 	@Override
+	// Handles the draw operation.
 	public void draw(Graphics g) {
 		if (!animatedBackground.draw(g))
 			background.draw(g, 0, backgroundLevelData);
@@ -73,10 +77,12 @@ public class Menu extends State implements Statemethods {
 	}
 
 	@Override
+	// Performs the mouseClicked operation.
 	public void mouseClicked(MouseEvent e) {
 	}
 
 	@Override
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		for (MenuButton button : buttons)
 			if (isIn(e, button))
@@ -84,6 +90,7 @@ public class Menu extends State implements Statemethods {
 	}
 
 	@Override
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
 		for (int i = 0; i < buttons.length; i++) {
 			MenuButton button = buttons[i];
@@ -103,24 +110,28 @@ public class Menu extends State implements Statemethods {
 		resetButtons();
 	}
 
+	// Handles the resetButtons operation.
 	private void resetButtons() {
 		for (MenuButton button : buttons)
 			button.resetBools();
 	}
 
 	@Override
+	// Performs the mouseMoved operation.
 	public void mouseMoved(MouseEvent e) {
 		for (MenuButton button : buttons)
 			button.setMouseOver(isIn(e, button));
 	}
 
 	@Override
+	// Performs the keyPressed operation.
 	public void keyPressed(KeyEvent e) {
 		if (e.getKeyCode() == KeyEvent.VK_ENTER)
 			game.beginNewGameSelection();
 	}
 
 	@Override
+	// Performs the keyReleased operation.
 	public void keyReleased(KeyEvent e) {
 	}
 }

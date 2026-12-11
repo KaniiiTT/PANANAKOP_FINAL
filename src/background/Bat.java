@@ -16,26 +16,31 @@ public class Bat extends FlyingCreature {
     private final double bigSwoop = Game.GAME_HEIGHT * 0.030;
     private final double smallSwoop = Game.GAME_HEIGHT * 0.010;
 
+    // Initializes this object.
     public Bat(BufferedImage[] frames, double parallaxFactor, double secondsPerUpdate) {
         super(frames, parallaxFactor, secondsPerUpdate);
     }
 
     @Override
+    // Performs the flapCycle operation.
     protected int[] flapCycle() {
         return FLAP_CYCLE;
     }
 
     @Override
+    // Performs the flapsPerSecond operation.
     protected double flapsPerSecond() {
         return FLAPS_PER_SECOND;
     }
 
     @Override
+    // Performs the verticalOffset operation.
     protected double verticalOffset(double flightClock) {
         return Math.sin(flightClock * 1.1) * bigSwoop + Math.sin(flightClock * 3.4 + 1.3) * smallSwoop;
     }
 
     @Override
+    // Performs the speedFactor operation.
     protected double speedFactor(double flightClock) {
         return 1.0 + 0.35 * Math.sin(flightClock * 0.9);
     }

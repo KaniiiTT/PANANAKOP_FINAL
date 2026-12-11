@@ -16,11 +16,13 @@ import main.Game;
 public class UndergroundLayer implements BackgroundLayer {
     private final BufferedImage soil;
 
+    // Initializes this object.
     public UndergroundLayer(BufferedImage soil) {
         this.soil = soil;
     }
 
     @Override
+    // Handles the draw operation.
     public void draw(Graphics2D g, int cameraX) {
         int textureWidth = soil.getWidth();
         int textureHeight = soil.getHeight();

@@ -13,6 +13,7 @@ public class ShootingStarLayer extends AmbientLayer {
     private final DayNightCycle cycle;
     private double secondsUntilNext;
 
+    // Initializes this object.
     public ShootingStarLayer(DayNightCycle cycle, double updatesPerSecond) {
         super(updatesPerSecond);
         this.cycle = cycle;
@@ -24,11 +25,13 @@ public class ShootingStarLayer extends AmbientLayer {
     }
 
     @Override
+    // Performs the opacity operation.
     protected double opacity() {
         return cycle.getNightness();
     }
 
     @Override
+    // Handles the spawn operation.
     protected void spawn() {
         if (cycle.getNightness() < 0.85)
             return;

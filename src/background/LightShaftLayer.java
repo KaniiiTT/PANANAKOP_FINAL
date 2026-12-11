@@ -28,6 +28,7 @@ public class LightShaftLayer implements BackgroundLayer {
         private final double phaseStep; // radians per game update
         private double phase;
 
+        // Initializes this object.
         private Shaft(BufferedImage image, int baseX, double periodSeconds, double startPhase, double ups) {
             this.image = image;
             this.baseX = baseX;
@@ -64,6 +65,7 @@ public class LightShaftLayer implements BackgroundLayer {
         addShaft((int) (w * 0.79), (int) (w * 0.060), h, 11.0, 4.2, updatesPerSecond);
     }
 
+    // Handles the addShaft operation.
     private void addShaft(int baseX, int beamWidth, int viewHeight, double period, double phase, double ups) {
         shafts.add(new Shaft(createBeam(beamWidth, viewHeight), baseX, period, phase, ups));
     }
@@ -86,11 +88,13 @@ public class LightShaftLayer implements BackgroundLayer {
     }
 
     @Override
+    // Returns or checks getVerticalFactor.
     public double getVerticalFactor() {
         return verticalFactor;
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         for (Shaft shaft : shafts) {
             shaft.phase += shaft.phaseStep;
@@ -100,6 +104,7 @@ public class LightShaftLayer implements BackgroundLayer {
     }
 
     @Override
+    // Handles the draw operation.
     public void draw(Graphics2D g, int cameraX) {
         double daylight = cycle.getDaylight();
         if (daylight < 0.02)

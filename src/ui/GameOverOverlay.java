@@ -17,12 +17,14 @@ import gamestates.Playing;
 import main.Game;
 import utilz.LoadSave;
 
+/** Draws the game-over screen and handles retry/menu input. */
 public class GameOverOverlay {
 	private static final Color PALE_BLUE = new Color(190, 211, 226);
 	private final Playing playing;
 	private final ImageButton restart;
 	private final ImageButton menu;
 
+	// Initializes this object.
 	public GameOverOverlay(Playing playing) {
 		this.playing = playing;
 		float scale = Math.min(Game.GAME_WIDTH / 1280f, Game.GAME_HEIGHT / 640f);
@@ -35,6 +37,7 @@ public class GameOverOverlay {
 				Math.round(Game.GAME_HEIGHT * 0.69f), buttonWidth, buttonHeight);
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g) {
 		Graphics2D g2 = (Graphics2D) g.create();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -61,6 +64,7 @@ public class GameOverOverlay {
 		g2.dispose();
 	}
 
+	// Handles the drawDivider operation.
 	private void drawDivider(Graphics2D g, int centerX, int y, int halfWidth) {
 		g.setStroke(new BasicStroke(Math.max(1f, Game.SCALE)));
 		g.setColor(new Color(153, 168, 187, 190));
@@ -74,16 +78,19 @@ public class GameOverOverlay {
 		g.fillOval(centerX + halfWidth - 1, y - 2, 4, 4);
 	}
 
+	// Handles the drawCentered operation.
 	private void drawCentered(Graphics2D g, String text, int centerX, int baselineY) {
 		FontMetrics metrics = g.getFontMetrics();
 		g.drawString(text, centerX - metrics.stringWidth(text) / 2, baselineY);
 	}
 
+	// Handles the update operation.
 	public void update() {
 		restart.update();
 		menu.update();
 	}
 
+	// Performs the keyPressed operation.
 	public void keyPressed(KeyEvent e) {
 		if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
 			playing.resetAll();
@@ -91,15 +98,18 @@ public class GameOverOverlay {
 		}
 	}
 
+	// Returns or checks isIn.
 	private boolean isIn(ImageButton button, MouseEvent e) {
 		return button.bounds.contains(e.getX(), e.getY());
 	}
 
+	// Performs the mouseMoved operation.
 	public void mouseMoved(MouseEvent e) {
 		restart.mouseOver = isIn(restart, e);
 		menu.mouseOver = isIn(menu, e);
 	}
 
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
 		if (restart.bounds.contains(e.getPoint()) && restart.mousePressed)
 			playing.resetAll();
@@ -111,6 +121,7 @@ public class GameOverOverlay {
 		menu.reset();
 	}
 
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		restart.mousePressed = isIn(restart, e);
 		menu.mousePressed = isIn(menu, e);
@@ -122,6 +133,7 @@ public class GameOverOverlay {
 		private boolean mouseOver;
 		private boolean mousePressed;
 
+		// Initializes this object.
 		private ImageButton(String name, int x, int y, int width, int height) {
 			String[] states = { "normal", "hover", "pressed" };
 			for (int i = 0; i < states.length; i++)
@@ -129,13 +141,16 @@ public class GameOverOverlay {
 			bounds = new Rectangle(x, y, width, height);
 		}
 
+		// Handles the draw operation.
 		private void draw(Graphics g) {
 			int state = mousePressed ? 2 : mouseOver ? 1 : 0;
 			g.drawImage(images[state], bounds.x, bounds.y, bounds.width, bounds.height, null);
 		}
 
+		// Handles the update operation.
 		private void update() { }
 
+		// Handles the reset operation.
 		private void reset() {
 			mousePressed = false;
 			mouseOver = false;

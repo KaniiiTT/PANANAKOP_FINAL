@@ -37,10 +37,12 @@ public enum PlayerSound {
 	private final Group group;
 	private final int cooldownMs;
 
+	// Initializes this object.
 	PlayerSound(String id, Group group, int cooldownMs) {
 		this(id, null, group, cooldownMs);
 	}
 
+	// Initializes this object.
 	PlayerSound(String id, String femaleId, Group group, int cooldownMs) {
 		this.id = id;
 		this.femaleId = femaleId;
@@ -53,14 +55,17 @@ public enum PlayerSound {
 		return id;
 	}
 
+	// Performs the id operation.
 	public String id(boolean female) {
 		return female && femaleId != null ? femaleId : id;
 	}
 
+	// Performs the group operation.
 	public Group group() {
 		return group;
 	}
 
+	// Performs the cooldownMs operation.
 	public int cooldownMs() {
 		return cooldownMs;
 	}

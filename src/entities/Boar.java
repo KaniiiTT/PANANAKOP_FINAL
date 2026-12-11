@@ -15,6 +15,7 @@ public class Boar extends Enemy {
 	private final float patrolLeft;
 	private final float patrolRight;
 
+	// Initializes this object.
 	public Boar(float x, float y) {
 		super(x, y, BOAR_WIDTH, BOAR_HEIGHT, BOAR);
 		patrolLeft = x - PATROL_TILES * Game.TILES_SIZE;
@@ -27,6 +28,7 @@ public class Boar extends Enemy {
 	}
 
 	@Override
+	// Performs the hurt operation.
 	public void hurt(int amount) {
 		if (!active || state == DEAD)
 			return;
@@ -34,6 +36,7 @@ public class Boar extends Enemy {
 		newState(currentHealth <= 0 ? DEAD : IDLE);
 	}
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		updateAttackCooldown();
 		if (firstUpdate)
@@ -77,6 +80,7 @@ public class Boar extends Enemy {
 		attackBox.y = hitbox.y;
 	}
 
+	// Performs the patrol operation.
 	private void patrol(int[][] lvlData) {
 		if ((walkDir == LEFT && hitbox.x <= patrolLeft)
 				|| (walkDir == RIGHT && hitbox.x >= patrolRight))
@@ -85,15 +89,18 @@ public class Boar extends Enemy {
 		move(lvlData);
 	}
 
+	// Performs the flipX operation.
 	public int flipX() {
 		return walkDir == RIGHT ? width : 0;
 	}
 
+	// Performs the flipW operation.
 	public int flipW() {
 		return walkDir == RIGHT ? -1 : 1;
 	}
 
 	@Override
+	// Returns or checks getAnimationSpeed.
 	protected int getAnimationSpeed() {
 		return state == RUNNING || state == ATTACK || state == HIT ? BOAR_ANI_SPEED : ANI_SPEED;
 	}

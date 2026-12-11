@@ -35,6 +35,7 @@ public final class TropicalScenery {
         final int trunk;
         final int trunkDark;
 
+        // Initializes this object.
         Palette(int light, int body, int dark, int deep, int trunk, int trunkDark) {
             this.light = 0xFF000000 | light;
             this.body = 0xFF000000 | body;
@@ -53,6 +54,7 @@ public final class TropicalScenery {
     static final Palette MID = new Palette(0x8EA891, 0x7C9689, 0x6E8882, 0x5F777A, 0x6C6A74, 0x5D5A68);
     static final Palette NEAR = new Palette(0x94AD8E, 0x8AA08D, 0x738488, 0x5F6A71, 0x635964, 0x5D525D);
 
+    // Initializes this object.
     private TropicalScenery() {
     }
 
@@ -62,6 +64,7 @@ public final class TropicalScenery {
     static final class Canvas {
         final int[] px = new int[WIDTH * HEIGHT];
 
+        // Handles the set operation.
         void set(int x, int y, int argb) {
             if (y < 0 || y >= HEIGHT)
                 return;
@@ -71,6 +74,7 @@ public final class TropicalScenery {
             px[y * WIDTH + x] = argb;
         }
 
+        // Performs the line operation.
         void line(double x0, double y0, double x1, double y1, int argb) {
             int steps = (int) Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 1.5) + 1;
             for (int i = 0; i <= steps; i++) {
@@ -89,6 +93,7 @@ public final class TropicalScenery {
                 }
         }
 
+        // Performs the toImage operation.
         BufferedImage toImage() {
             BufferedImage img = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB);
             img.setRGB(0, 0, WIDTH, HEIGHT, px, 0, WIDTH);
@@ -102,6 +107,7 @@ public final class TropicalScenery {
         private final double[] amp;
         private final double[] phase;
 
+        // Initializes this object.
         Wobble(Random r, int[] freq, double[] amp) {
             this.freq = freq;
             this.amp = amp;
@@ -110,6 +116,7 @@ public final class TropicalScenery {
                 phase[i] = r.nextDouble() * Math.PI * 2;
         }
 
+        // Performs the at operation.
         double at(int x) {
             double u = 2 * Math.PI * x / WIDTH;
             double v = 0;
@@ -119,6 +126,7 @@ public final class TropicalScenery {
         }
     }
 
+    // Performs the wrapDistance operation.
     static int wrapDistance(int a, int b) {
         int d = Math.abs(a - b) % WIDTH;
         return Math.min(d, WIDTH - d);
@@ -140,6 +148,7 @@ public final class TropicalScenery {
         return range(29L, NEAR_MOUNTAIN, 7, 120, 190, 456, 0.28);
     }
 
+    // Performs the range operation.
     static BufferedImage range(long seed, Palette p, int count, int minHigh, int maxHigh, int baseY,
             double fogShare) {
         Random r = new Random(seed);
@@ -501,6 +510,7 @@ public final class TropicalScenery {
         return c.toImage();
     }
 
+    // Performs the treeCluster operation.
     static void treeCluster(Canvas c, Random r, int centre, int ground) {
         treeCluster(c, r, centre, ground, MID, 2, 52, 48);
     }
@@ -542,10 +552,12 @@ public final class TropicalScenery {
         }
     }
 
+    // Performs the bananaGrove operation.
     static void bananaGrove(Canvas c, Random r, int centre, int ground) {
         bananaGrove(c, r, centre, ground, MID);
     }
 
+    // Performs the bananaGrove operation.
     static void bananaGrove(Canvas c, Random r, int centre, int ground, Palette pal) {
         int plants = 2 + r.nextInt(2);
         for (int i = 0; i < plants; i++) {
@@ -554,6 +566,7 @@ public final class TropicalScenery {
         }
     }
 
+    // Performs the bananaPlant operation.
     static void bananaPlant(Canvas c, Random r, int x, int ground, int height, Palette pal) {
         int topY = ground - height;
         for (int y = topY; y <= ground; y++) {
@@ -574,10 +587,12 @@ public final class TropicalScenery {
                 c.set(x + 2 + (k & 1), topY + 3 + k, 0xFF000000 | 0x8FA06E);
     }
 
+    // Performs the broadLeaves operation.
     static void broadLeaves(Canvas c, Random r, int centre, int ground) {
         broadLeaves(c, r, centre, ground, MID);
     }
 
+    // Performs the broadLeaves operation.
     static void broadLeaves(Canvas c, Random r, int centre, int ground, Palette pal) {
         int plants = 3 + r.nextInt(2);
         for (int i = 0; i < plants; i++) {
@@ -666,6 +681,7 @@ public final class TropicalScenery {
         return c.toImage();
     }
 
+    // Performs the fern operation.
     static void fern(Canvas c, Random r, int x, int y, int size, Palette pal) {
         int fronds = 7 + r.nextInt(3);
         for (int i = 0; i < fronds; i++) {
@@ -693,6 +709,7 @@ public final class TropicalScenery {
         }
     }
 
+    // Performs the tuft operation.
     static void tuft(Canvas c, Random r, int x, int y, int size, Palette pal) {
         for (int i = 0; i < 6; i++) {
             double angle = -Math.PI * (0.8 - 0.6 * i / 5.0) + (r.nextDouble() - 0.5) * 0.2;

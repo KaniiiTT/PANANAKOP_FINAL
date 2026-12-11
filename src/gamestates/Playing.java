@@ -67,10 +67,12 @@ public class Playing extends State implements Statemethods {
     private boolean lvlCompleted;
     private boolean playerDying;
 
+    // Initializes this object.
     public Playing(Game game) {
         this(game, null);
     }
 
+    // Initializes this object.
     public Playing(Game game, levels.Level testLevel) {
         super(game);
         initClasses(testLevel);
@@ -84,6 +86,7 @@ public class Playing extends State implements Statemethods {
         areaTitle.showLevel(levelManager.getLevelIndex() + 1);
     }
 
+    // Handles the loadNextLevel operation.
     public void loadNextLevel() {
         resetAll();
         game.recordLevelCompletion(levelManager.getLevelIndex() + 1);
@@ -97,6 +100,7 @@ public class Playing extends State implements Statemethods {
         focusCameraOnPlayer();
     }
 
+    // Handles the startLevel operation.
     public void startLevel(int levelIndex) {
         resetAll();
         levelManager.loadLevel(levelIndex);
@@ -108,6 +112,7 @@ public class Playing extends State implements Statemethods {
         areaTitle.showLevel(levelIndex + 1);
     }
 
+    // Handles the loadStartLevel operation.
     private void loadStartLevel() {
         player.setSpawn(levelManager.getCurrentLevel().getPlayerSpawn());
         enemyManager.loadEnemies(levelManager.getCurrentLevel());
@@ -115,10 +120,12 @@ public class Playing extends State implements Statemethods {
         focusCameraOnPlayer();
     }
 
+    // Performs the calcLvlOffset operation.
     private void calcLvlOffset() {
         maxLvlOffsetX = levelManager.getCurrentLevel().getLvlOffset();
     }
 
+    // Handles the initClasses operation.
     private void initClasses(levels.Level testLevel) {
         levelManager = new LevelManager(game, testLevel);
         enemyManager = new EnemyManager(this);
@@ -141,10 +148,12 @@ public class Playing extends State implements Statemethods {
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         update(1f / 200f);
     }
 
+    // Handles the update operation.
     public void update(float dt) {
         if (endingScene.isActive()) {
             endingScene.update(dt);
@@ -262,6 +271,7 @@ public class Playing extends State implements Statemethods {
     }
 
     @Override
+    // Handles the draw operation.
     public void draw(Graphics g) {
         if (endingScene.isActive()) {
             int cameraX = Math.round(xLvlOffset);
@@ -325,6 +335,7 @@ public class Playing extends State implements Statemethods {
             tutorialGuide.drawPrompt(g, player.getHitbox().x + player.getHitbox().width / 2f);
 	}
 
+	// Handles the renderUltimateScene operation.
 	private BufferedImage renderUltimateScene(int cameraX) {
 		if (ultimateScene == null || ultimateScene.getWidth() != Game.GAME_WIDTH
 				|| ultimateScene.getHeight() != Game.GAME_HEIGHT)
@@ -347,6 +358,7 @@ public class Playing extends State implements Statemethods {
 		return ultimateScene;
 	}
 
+    // Handles the resetAll operation.
     public void resetAll() {
         musicBoss = null;
         SoundManager.musicBossEnded();
@@ -363,59 +375,71 @@ public class Playing extends State implements Statemethods {
             tutorialGuide.reset();
     }
 
+    // Performs the refreshTutorialGuide operation.
     private void refreshTutorialGuide() {
         levels.Level level = levelManager.getCurrentLevel();
         tutorialGuide = levelManager.getLevelIndex() == 0 && TutorialGuide.supports(level)
                 ? new TutorialGuide(level, enemyManager) : null;
     }
 
+    // Handles the setGameOver operation.
     public void setGameOver(boolean gameOver) {
         if (gameOver && !this.gameOver)
             SoundManager.musicGameOver();
         this.gameOver = gameOver;
     }
 
+    // Handles the checkObjectHit operation.
     public void checkObjectHit(Rectangle2D.Float attackBox) {
         objectManager.checkObjectHit(attackBox);
     }
 
+    // Handles the checkEnemyHit operation.
     public boolean checkEnemyHit(Rectangle2D.Float attackBox) {
         return enemyManager.checkEnemyHit(attackBox);
     }
 
+    // Handles the checkEnemyHit operation.
     public boolean checkEnemyHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
             Set<Enemy> hitTargets) {
         return enemyManager.checkEnemyHit(attackBox, damage, knockback, direction, hitTargets, false);
     }
 
+    // Handles the checkEnemyHit operation.
     public boolean checkEnemyHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
             Set<Enemy> hitTargets, boolean heavy) {
         return enemyManager.checkEnemyHit(attackBox, damage, knockback, direction, hitTargets, heavy);
     }
 
+    // Handles the checkAllEnemiesHit operation.
     public boolean checkAllEnemiesHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
             Set<Enemy> hitTargets, boolean heavy) {
         return enemyManager.checkAllEnemiesHit(attackBox, damage, knockback, direction, hitTargets, heavy);
     }
 
+    // Returns or checks getHitEffects.
     public HitEffects getHitEffects() {
         return hitEffects;
     }
 
+    // Handles the checkPotionTouched operation.
     public void checkPotionTouched(Rectangle2D.Float hitbox) {
         objectManager.checkObjectTouched(hitbox);
     }
 
+    // Handles the checkSpikesTouched operation.
     public void checkSpikesTouched(Player p) {
         objectManager.checkSpikesTouched(p);
     }
 
     @Override
+    // Performs the mouseClicked operation.
     public void mouseClicked(MouseEvent e) {
         // Attack is started on mousePressed.
     }
 
     @Override
+    // Performs the keyPressed operation.
     public void keyPressed(KeyEvent e) {
         if (endingScene.isActive()) {
             endingScene.keyPressed(e);
@@ -468,6 +492,7 @@ public class Playing extends State implements Statemethods {
     }
 
     @Override
+    // Performs the keyReleased operation.
     public void keyReleased(KeyEvent e) {
         if (endingScene.isActive() || introCutscene.isActive())
             return;
@@ -493,6 +518,7 @@ public class Playing extends State implements Statemethods {
         }
     }
 
+    // Performs the mouseDragged operation.
     public void mouseDragged(MouseEvent e) {
         if (!gameOver && paused) {
             pauseOverlay.mouseDragged(e);
@@ -500,6 +526,7 @@ public class Playing extends State implements Statemethods {
     }
 
     @Override
+    // Performs the mousePressed operation.
     public void mousePressed(MouseEvent e) {
         if (endingScene.isActive()) {
             endingScene.mousePressed(e);
@@ -534,6 +561,7 @@ public class Playing extends State implements Statemethods {
     }
 
     @Override
+    // Performs the mouseReleased operation.
     public void mouseReleased(MouseEvent e) {
         if (!gameOver) {
 
@@ -553,6 +581,7 @@ public class Playing extends State implements Statemethods {
     }
 
     @Override
+    // Performs the mouseMoved operation.
     public void mouseMoved(MouseEvent e) {
         if (!gameOver) {
 
@@ -568,22 +597,27 @@ public class Playing extends State implements Statemethods {
         }
     }
 
+    // Handles the setLevelCompleted operation.
     public void setLevelCompleted(boolean levelCompleted) {
         this.lvlCompleted = levelCompleted;
     }
 
+    // Handles the setMaxLvlOffset operation.
     public void setMaxLvlOffset(int lvlOffset) {
         this.maxLvlOffsetX = lvlOffset;
     }
 
+    // Performs the unpauseGame operation.
     public void unpauseGame() {
         paused = false;
     }
 
+    // Performs the windowFocusLost operation.
     public void windowFocusLost() {
         player.resetDirBooleans();
     }
 
+    // Handles the startIntroCutscene operation.
     public void startIntroCutscene() {
         int[][] levelData = levelManager.getCurrentLevel().getLevelData();
         int worldX = Math.round(xLvlOffset + Game.GAME_WIDTH * 0.72f);
@@ -599,6 +633,7 @@ public class Playing extends State implements Statemethods {
         introCutscene.start(player, floorY, null);
     }
 
+    // Handles the startEndingScene operation.
     private void startEndingScene() {
         int cameraX = Math.round(xLvlOffset);
         float heroScreenX = (player.getHitbox().x + player.getHitbox().width / 2f - cameraX)
@@ -611,6 +646,7 @@ public class Playing extends State implements Statemethods {
         });
     }
 
+    // Performs the floorYAtWorldX operation.
     private int floorYAtWorldX(int worldX) {
         int[][] levelData = levelManager.getCurrentLevel().getLevelData();
         int tileX = Math.max(0, Math.min(levelData[0].length - 1, worldX / Game.TILES_SIZE));
@@ -620,22 +656,27 @@ public class Playing extends State implements Statemethods {
         return Math.round(player.getHitbox().y + player.getHitbox().height);
     }
 
+    // Returns or checks getPlayer.
     public Player getPlayer() {
         return player;
     }
 
+    // Returns or checks getEnemyManager.
     public EnemyManager getEnemyManager() {
         return enemyManager;
     }
 
+    // Returns or checks getObjectManager.
     public ObjectManager getObjectManager() {
         return objectManager;
     }
 
+    // Returns or checks getLevelManager.
     public LevelManager getLevelManager() {
         return levelManager;
     }
 
+    // Handles the setPlayerDying operation.
     public void setPlayerDying(boolean playerDying) {
         if (playerDying)
             SoundManager.musicGameOver(); // the music starts fading as the death animation begins

@@ -50,10 +50,12 @@ public final class SoundManager {
 	private static boolean pausedState;
 	private static boolean shutdownHookAdded;
 
+	// Initializes this object.
 	private SoundManager() {}
 
 	// ------------------------------------------------------------------ music (audio pack)
 
+	// Performs the music operation.
 	private static synchronized MusicDirector music() {
 		if (music == null) {
 			engine = AudioEngine.createDefault();
@@ -122,14 +124,17 @@ public final class SoundManager {
 		music().updateExploration(levelIndex, playerTileX, dt);
 	}
 
+	// Performs the musicBossEngaged operation.
 	public static void musicBossEngaged(boolean finalBoss) {
 		music().beginEncounter(finalBoss ? Encounter.FINAL_BOSS : Encounter.MINI_BOSS);
 	}
 
+	// Performs the musicBossEnded operation.
 	public static void musicBossEnded() {
 		music().endEncounter();
 	}
 
+	// Performs the musicGameOver operation.
 	public static void musicGameOver() {
 		music().gameOver();
 	}
@@ -150,12 +155,14 @@ public final class SoundManager {
 		engine.setSuspended(!focused);
 	}
 
+	// Handles the setMusicMuted operation.
 	public static synchronized void setMusicMuted(boolean value) {
 		musicMuted = value;
 		if (engine != null)
 			engine.setBusMuted(audio.Bus.MUSIC, value);
 	}
 
+	// Returns or checks isMusicMuted.
 	public static synchronized boolean isMusicMuted() {
 		return musicMuted;
 	}
@@ -190,6 +197,7 @@ public final class SoundManager {
 
 	public enum Effect { JUMP, ATTACK, HIT, PICKUP, BOUNCE, TRAP, MENU }
 
+	// Handles the play operation.
 	public static void play(Effect effect) {
 		if (effect == null || muted)
 			return;
@@ -203,6 +211,7 @@ public final class SoundManager {
 		}
 	}
 
+	// Handles the playNow operation.
 	private static synchronized void playNow(Effect effect) {
 		if (muted)
 			return;
@@ -225,6 +234,7 @@ public final class SoundManager {
 		}
 	}
 
+	// Handles the createSamples operation.
 	private static byte[] createSamples(Effect effect) {
 		int durationMs = effect == Effect.HIT || effect == Effect.TRAP ? 180 : 120;
 		int count = SAMPLE_RATE * durationMs / 1000;
@@ -268,10 +278,12 @@ public final class SoundManager {
 		return volume;
 	}
 
+	// Returns or checks isMuted.
 	public static synchronized boolean isMuted() {
 		return muted;
 	}
 
+	// Handles the setVolume operation.
 	public static synchronized void setVolume(float value) {
 		volume = Math.max(0f, Math.min(1f, value));
 		if (engine != null)
@@ -280,6 +292,7 @@ public final class SoundManager {
 			applyVolume(clip);
 	}
 
+	// Handles the applyVolume operation.
 	private static void applyVolume(Clip clip) {
 		if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
 			FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);

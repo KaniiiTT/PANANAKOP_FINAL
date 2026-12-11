@@ -18,6 +18,7 @@ public class Butterfly extends WanderingCreature {
     private final AlphaSteps alpha = AlphaSteps.shared();
     private double flapClock;
 
+    // Initializes this object.
     public Butterfly(BufferedImage[] frames, DayNightCycle cycle, double parallaxFactor, double secondsPerUpdate,
             Random random, double speed, double minY, double maxY) {
         super(parallaxFactor, secondsPerUpdate, random, speed, minY, maxY);
@@ -27,11 +28,13 @@ public class Butterfly extends WanderingCreature {
     }
 
     @Override
+    // Performs the animate operation.
     protected void animate() {
         flapClock += FLAPS_PER_SECOND * dt();
     }
 
     @Override
+    // Handles the render operation.
     protected void render(Graphics2D g, int screenX, int screenY) {
         double daylight = cycle.getDaylight();
         if (alpha.index(daylight) == 0)

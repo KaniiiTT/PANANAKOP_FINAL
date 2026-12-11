@@ -32,6 +32,7 @@ public class LevelCompletedOverlay {
 	private final MenuButton mapContinueButton;
 	private boolean showingMap;
 
+	// Initializes this object.
 	public LevelCompletedOverlay(Playing playing) {
 		this.playing = playing;
 		float buttonScale = Math.min(scaleX, scaleY) * 0.62f;
@@ -42,9 +43,12 @@ public class LevelCompletedOverlay {
 				buttonScale);
 	}
 
+	// Performs the sx operation.
 	private int sx(int value) { return Math.round(value * scaleX); }
+	// Performs the sy operation.
 	private int sy(int value) { return Math.round(value * scaleY); }
 
+	// Handles the draw operation.
 	public void draw(Graphics graphics) {
 		if (showingMap) {
 			progressMap.drawFullMap(graphics, playing.getLevelManager().getLevelIndex() + 1);
@@ -77,6 +81,7 @@ public class LevelCompletedOverlay {
 		g.dispose();
 	}
 
+	// Handles the drawMapContinueButton operation.
 	private void drawMapContinueButton(Graphics graphics) {
 		java.awt.Rectangle bounds = mapContinueButton.getBounds();
 		float hoverScale = mapContinueButton.isMouseOver() ? 1.05f : 1f;
@@ -94,11 +99,13 @@ public class LevelCompletedOverlay {
 		g.dispose();
 	}
 
+	// Handles the drawCentered operation.
 	private void drawCentered(Graphics2D g, String text, int centerX, int baselineY) {
 		FontMetrics metrics = g.getFontMetrics();
 		g.drawString(text, centerX - metrics.stringWidth(text) / 2, baselineY);
 	}
 
+	// Handles the update operation.
 	public void update(float dt) {
 		continueButton.update();
 		menuButton.update();
@@ -107,10 +114,12 @@ public class LevelCompletedOverlay {
 			progressMap.update(dt);
 	}
 
+	// Returns or checks isIn.
 	private boolean isIn(MenuButton button, MouseEvent e) {
 		return button.getBounds().contains(e.getPoint());
 	}
 
+	// Performs the mouseMoved operation.
 	public void mouseMoved(MouseEvent e) {
 		if (showingMap) {
 			mapContinueButton.setMouseOver(isIn(mapContinueButton, e));
@@ -120,6 +129,7 @@ public class LevelCompletedOverlay {
 		menuButton.setMouseOver(isIn(menuButton, e));
 	}
 
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		if (showingMap) {
 			mapContinueButton.setMousePressed(progressMap.isRouteTransitionComplete() && isIn(mapContinueButton, e));
@@ -129,6 +139,7 @@ public class LevelCompletedOverlay {
 		menuButton.setMousePressed(isIn(menuButton, e));
 	}
 
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
 		if (showingMap) {
 			if (progressMap.isRouteTransitionComplete() && isIn(mapContinueButton, e)

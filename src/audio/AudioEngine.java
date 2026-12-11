@@ -26,8 +26,8 @@ public final class AudioEngine {
 	private final SoundLibrary library;
 	private final AudioOutput output;
 	private final ExecutorService loader; // null = load on the calling thread (tests)
-	private final Channel music = new Channel(Kind.MUSIC, "Music");
-	private final Channel ambience = new Channel(Kind.AMBIENCE, "Ambience");
+	private final Channel music = new Channel(Kind.MUSIC);
+	private final Channel ambience = new Channel(Kind.AMBIENCE);
 
 	private boolean paused;
 	private float ambienceEncounterLevel = 1f;
@@ -37,7 +37,6 @@ public final class AudioEngine {
 	/** State of one looping background channel. All fields are guarded by {@link #lock}. */
 	private static final class Channel {
 		final Kind kind;
-		final String label;
 		String requestedId;   // what the game last asked for (may still be loading)
 		String currentId;     // what is audible as the main track (null while loading, stopped or silent)
 		Voice current;
@@ -47,12 +46,13 @@ public final class AudioEngine {
 		int previousGen;
 		long serial;          // bumped by every request/stop so a slow load can tell it is out of date
 
-		Channel(Kind kind, String label) {
+		// Initializes this object.
+		Channel(Kind kind) {
 			this.kind = kind;
-			this.label = label;
 		}
 	}
 
+	// Initializes this object.
 	public AudioEngine(AudioManifest manifest, AudioOutput output, boolean asyncLoading) {
 		this.library = new SoundLibrary(manifest);
 		this.output = output;
@@ -123,20 +123,24 @@ public final class AudioEngine {
 
 	// ------------------------------------------------------------------ ambience
 
+	// Handles the playAmbience operation.
 	public void playAmbience(String id, float fadeSeconds) {
 		request(ambience, id, fadeSeconds, 1f);
 	}
 
+	// Handles the stopAmbience operation.
 	public void stopAmbience(float fadeSeconds) {
 		stop(ambience, fadeSeconds);
 	}
 
+	// Handles the requestedAmbience operation.
 	public String requestedAmbience() {
 		synchronized (lock) {
 			return ambience.requestedId;
 		}
 	}
 
+	// Performs the currentAmbience operation.
 	public String currentAmbience() {
 		synchronized (lock) {
 			return ambience.currentId;
@@ -221,12 +225,14 @@ public final class AudioEngine {
 		}
 	}
 
+	// Returns or checks isSfxPlaying.
 	public boolean isSfxPlaying(SfxHandle handle) {
 		return handle != null && mixer.isAlive(handle.voice, handle.generation);
 	}
 
 	// ------------------------------------------------------------------ channel logic
 
+	// Handles the request operation.
 	private void request(Channel ch, String id, float fadeSeconds, float level) {
 		final long serial;
 		synchronized (lock) {
@@ -247,7 +253,6 @@ public final class AudioEngine {
 				ch.current = back;
 				ch.currentGen = backGen;
 				ch.currentId = id;
-				System.out.println("[Audio] " + ch.label + " -> " + id + " (resumed, fade " + fadeSeconds + "s)");
 				return;
 			}
 		}
@@ -257,6 +262,7 @@ public final class AudioEngine {
 			loader.execute(() -> startLoaded(ch, id, fadeSeconds, level, serial));
 	}
 
+	// Handles the startLoaded operation.
 	private void startLoaded(Channel ch, String id, float fadeSeconds, float level, long serial) {
 		SoundData data = library.get(id); // decoded outside the lock: may take a few milliseconds
 		synchronized (lock) {
@@ -266,15 +272,12 @@ public final class AudioEngine {
 			if (data == null)
 				return; // missing/unsupported: silence
 			Voice v = mixer.start(data, fadeSeconds, level);
-			if (v == null) {
-				System.out.println("[Audio] " + ch.label + " -> " + id + " (NOT started: no free voice)");
+			if (v == null)
 				return;
-			}
 			ch.current = v;
 			ch.currentGen = v.generation;
 			ch.currentId = id;
 			mixer.retireStrays(ch.kind, v, MixLevels.RETIRE_FADE);
-			System.out.println("[Audio] " + ch.label + " -> " + id + " (fade " + fadeSeconds + "s)");
 		}
 	}
 
@@ -300,6 +303,7 @@ public final class AudioEngine {
 		ch.currentId = null;
 	}
 
+	// Handles the stop operation.
 	private void stop(Channel ch, float fadeSeconds) {
 		synchronized (lock) {
 			if (shutDown)
@@ -312,13 +316,21 @@ public final class AudioEngine {
 
 	// ------------------------------------------------------------------ settings & state
 
+	// Handles the setMasterVolume operation.
 	public void setMasterVolume(float v) { mixer.setMasterVolume(v); }
+	// Returns or checks getMasterVolume.
 	public float getMasterVolume() { return mixer.getMasterVolume(); }
+	// Handles the setMasterMuted operation.
 	public void setMasterMuted(boolean m) { mixer.setMasterMuted(m); }
+	// Returns or checks isMasterMuted.
 	public boolean isMasterMuted() { return mixer.isMasterMuted(); }
+	// Handles the setBusVolume operation.
 	public void setBusVolume(Bus b, float v) { mixer.setBusVolume(b, v); }
+	// Returns or checks getBusVolume.
 	public float getBusVolume(Bus b) { return mixer.getBusVolume(b); }
+	// Handles the setBusMuted operation.
 	public void setBusMuted(Bus b, boolean m) { mixer.setBusMuted(b, m); }
+	// Returns or checks isBusMuted.
 	public boolean isBusMuted(Bus b) { return mixer.isBusMuted(b); }
 
 	/** Pause menu: music and ambience keep playing but quieter, so volume changes can still be heard. */
@@ -329,6 +341,7 @@ public final class AudioEngine {
 		}
 	}
 
+	// Handles the applyDucks operation.
 	private void applyDucks(float seconds) {
 		float pause = paused ? MixLevels.PAUSE_DUCK : 1f;
 		mixer.setBusDuck(Bus.MUSIC, pause, seconds);
@@ -340,14 +353,17 @@ public final class AudioEngine {
 		mixer.setSuspended(suspended);
 	}
 
+	// Returns or checks hasOutputDevice.
 	public boolean hasOutputDevice() {
 		return outputOk && output.isRunning();
 	}
 
+	// Performs the mixer operation.
 	public AudioMixer mixer() {
 		return mixer;
 	}
 
+	// Performs the library operation.
 	public SoundLibrary library() {
 		return library;
 	}
@@ -370,6 +386,7 @@ public final class AudioEngine {
 		library.close();
 	}
 
+	// Returns or checks isShutDown.
 	public boolean isShutDown() {
 		return shutDown;
 	}

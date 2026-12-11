@@ -31,6 +31,7 @@ public final class MusicDirector {
 	private int lastLevelIndex = Integer.MIN_VALUE;
 	private Encounter encounter;
 
+	// Initializes this object.
 	public MusicDirector(AudioEngine engine, MusicZones zones) {
 		this.engine = engine;
 		this.zones = zones;
@@ -60,6 +61,7 @@ public final class MusicDirector {
 		return null;
 	}
 
+	// Performs the resolve operation.
 	private void resolve(float fadeSeconds) {
 		MusicPriority top = activePriority();
 		if (top == null) {
@@ -70,6 +72,7 @@ public final class MusicDirector {
 		engine.playMusic(claims[top.ordinal()], fadeSeconds, boss ? MixLevels.BOSS_MUSIC_LEVEL : 1f);
 	}
 
+	// Handles the clearClaims operation.
 	private void clearClaims() {
 		java.util.Arrays.fill(claims, null);
 	}
@@ -158,6 +161,7 @@ public final class MusicDirector {
 		engine.setAmbienceEncounterLevel(1f, MixLevels.AMBIENCE_RESTORE_FADE);
 	}
 
+	// Returns or checks isInEncounter.
 	public boolean isInEncounter() {
 		return encounter != null;
 	}
@@ -181,6 +185,7 @@ public final class MusicDirector {
 		engine.setGamePaused(paused);
 	}
 
+	// Performs the currentArea operation.
 	public MusicArea currentArea() {
 		return currentArea;
 	}

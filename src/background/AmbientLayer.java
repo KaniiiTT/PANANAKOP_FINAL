@@ -21,6 +21,7 @@ public abstract class AmbientLayer implements BackgroundLayer {
     private int cameraX;
     protected final Random random = new Random();
 
+    // Initializes this object.
     protected AmbientLayer(double updatesPerSecond) {
         this(updatesPerSecond, 0.0);
     }
@@ -32,10 +33,12 @@ public abstract class AmbientLayer implements BackgroundLayer {
     }
 
     @Override
+    // Returns or checks getVerticalFactor.
     public double getVerticalFactor() {
         return verticalFactor;
     }
 
+    // Handles the add operation.
     protected final void add(AmbientCreature creature) {
         creatures.add(creature);
     }
@@ -44,6 +47,7 @@ public abstract class AmbientLayer implements BackgroundLayer {
     protected abstract void spawn();
 
     @Override
+    // Handles the update operation.
     public final void update() {
         for (AmbientCreature creature : creatures)
             if (creature.isActive())
@@ -52,6 +56,7 @@ public abstract class AmbientLayer implements BackgroundLayer {
     }
 
     @Override
+    // Handles the draw operation.
     public final void draw(Graphics2D g, int cameraX) {
         this.cameraX = cameraX;
         double opacity = opacity();
@@ -78,6 +83,7 @@ public abstract class AmbientLayer implements BackgroundLayer {
         return cameraX;
     }
 
+    // Performs the dt operation.
     protected final double dt() {
         return secondsPerUpdate;
     }

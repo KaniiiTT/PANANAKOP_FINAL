@@ -22,6 +22,7 @@ public class MenuBg {
 	private long startNanos = System.nanoTime();
 	private int frameIndex;
 
+	// Initializes this object.
 	public MenuBg() {
 		Thread loader = new Thread(this::loadFrames, "menu-background-loader");
 		loader.setDaemon(true);
@@ -69,6 +70,7 @@ public class MenuBg {
 		}
 	}
 
+	// Handles the loadFrames operation.
 	private void loadFrames() {
 		try {
 			Path frameDirectory = findFrameDirectory();
@@ -92,6 +94,7 @@ public class MenuBg {
 		}
 	}
 
+	// Handles the findFrameDirectory operation.
 	private static Path findFrameDirectory() throws IOException {
 		Path directory = LoadSave.GetProjectRoot().resolve("res").resolve("menuBg");
 		if (!Files.isDirectory(directory))
@@ -103,6 +106,7 @@ public class MenuBg {
 		return directory;
 	}
 
+	// Performs the scaleToMenu operation.
 	private static BufferedImage scaleToMenu(BufferedImage source) {
 		int targetWidth = Game.GAME_WIDTH;
 		int targetHeight = Game.GAME_HEIGHT;

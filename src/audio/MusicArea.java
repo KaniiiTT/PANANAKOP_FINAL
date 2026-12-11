@@ -16,16 +16,19 @@ public enum MusicArea {
 	private final String musicId;
 	private final String ambienceId;
 
+	// Initializes this object.
 	MusicArea(String displayName, String musicId, String ambienceId) {
 		this.displayName = displayName;
 		this.musicId = musicId;
 		this.ambienceId = ambienceId;
 	}
 
+	// Performs the displayName operation.
 	public String displayName() {
 		return displayName;
 	}
 
+	// Performs the musicId operation.
 	public String musicId() {
 		return musicId;
 	}

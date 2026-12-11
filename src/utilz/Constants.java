@@ -61,6 +61,7 @@ public class Constants {
 		public static final int CANNON_WIDTH = (int) (CANNON_WIDTH_DEFAULT * Game.SCALE);
 		public static final int CANNON_HEIGHT = (int) (CANNON_HEIGHT_DEFAULT * Game.SCALE);
 
+		// Initializes this object.
 		public static int GetSpriteAmount(int object_type) {
 			switch (object_type) {
 			case RED_POTION, BLUE_POTION:
@@ -127,6 +128,7 @@ public class Constants {
 		/** Pause after the Conquistador reaches a patrol boundary, in game updates. */
 		public static final int CONQUISTADOR_PATROL_IDLE_TICKS = 300;
 
+		// Initializes this object.
 		public static int GetSpriteAmount(int enemy_type, int enemy_state) {
 
 			switch (enemy_type) {
@@ -174,6 +176,7 @@ public class Constants {
 
 		}
 
+		// Initializes this object.
 		public static int GetMaxHealth(int enemy_type) {
 			switch (enemy_type) {
 			case CRABBY:
@@ -193,6 +196,7 @@ public class Constants {
 			}
 		}
 
+		// Initializes this object.
 		public static int GetEnemyDmg(int enemy_type) {
 			switch (enemy_type) {
 			case CRABBY:
@@ -300,10 +304,12 @@ public class Constants {
 		public static final float DASH_FRAME_SECONDS = 0.05f;
 		public static final float ULTIMATE_FRAME_SECONDS = 0.07f;
 
+		// Performs the continuationFrameTicks operation.
 		public static int continuationFrameTicks(float seconds) {
 			return Math.max(1, Math.round(seconds * PLAYER_UPDATES_PER_SECOND / CONTINUATION_SPEED_MULTIPLIER));
 		}
 
+		// Initializes this object.
 		public static int GetSpriteAmount(int player_action) {
 			int[] frameCounts = { 9, 9, 9, 13, 5, 5, 9, 5, 9, 5, 5, 9, 9, 5, 9 };
 			if (player_action < 0 || player_action >= frameCounts.length)
@@ -345,6 +351,7 @@ public class Constants {
 			public final int hitboxOffsetY;
 			public final int knockback;
 
+			// Initializes this object.
 			private AttackDefinition(int startFrame, int endFrame, int hitActiveStart, int hitActiveEnd,
 					int frameDuration, int damage, int hitboxWidth, int hitboxHeight, int hitboxOffsetX,
 					int hitboxOffsetY, int knockback) {
@@ -371,6 +378,7 @@ public class Constants {
 			public final int hitboxOffsetY;
 			public final boolean heavy;
 
+			// Initializes this object.
 			private UltimateHitDefinition(int frame, int damage, int hitboxWidth, int hitboxHeight,
 					int hitboxOffsetX, int hitboxOffsetY, boolean heavy) {
 				this.frame = frame;

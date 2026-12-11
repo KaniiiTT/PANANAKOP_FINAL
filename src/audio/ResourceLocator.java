@@ -19,6 +19,7 @@ final class ResourceLocator {
 	private static Path resFolder;       // cached once found
 	private static boolean searched;
 
+	// Initializes this object.
 	private ResourceLocator() {}
 
 	/** Opens e.g. "/audio/music/x.wav"; returns null if it exists neither on the classpath nor under res/. */
@@ -72,6 +73,7 @@ final class ResourceLocator {
 		return resFolder;
 	}
 
+	// Performs the searchUp operation.
 	private static Path searchUp(Path directory) {
 		for (int i = 0; i < 8 && directory != null; i++) {
 			Path candidate = directory.resolve("res");

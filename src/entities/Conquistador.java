@@ -33,6 +33,7 @@ public class Conquistador extends Enemy {
 	private boolean reverseAfterPatrolIdle;
 	private boolean attackSoundPlayed;
 
+	// Initializes this object.
 	public Conquistador(float x, float y) {
 		super(x, y, CONQUISTADOR_WIDTH, CONQUISTADOR_HEIGHT, CONQUISTADOR);
 		patrolLeft = x - PATROL_TILES * Game.TILES_SIZE;
@@ -42,6 +43,7 @@ public class Conquistador extends Enemy {
 		attackBox = new Rectangle2D.Float(x, y, 72 * Game.SCALE, 35 * Game.SCALE);
 	}
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		updateAttackCooldown();
 		if (firstUpdate)
@@ -111,6 +113,7 @@ public class Conquistador extends Enemy {
 		attackBox.y = hitbox.y;
 	}
 
+	// Performs the dash operation.
 	private void dash(int[][] lvlData) {
 		float dashStep = Math.min(DASH_SPEED, dashDistanceRemaining);
 		float xSpeed = walkDir == LEFT ? -dashStep : dashStep;
@@ -124,6 +127,7 @@ public class Conquistador extends Enemy {
 		dashDistanceRemaining -= dashStep;
 	}
 
+	// Performs the patrol operation.
 	private void patrol(int[][] lvlData) {
 		if ((walkDir == LEFT && hitbox.x <= patrolLeft)
 				|| (walkDir == RIGHT && hitbox.x >= patrolRight)) {
@@ -137,6 +141,7 @@ public class Conquistador extends Enemy {
 	}
 
 	@Override
+	// Returns or checks isPlayerCloseForAttack.
 	protected boolean isPlayerCloseForAttack(Player player) {
 		float conquistadorCenter = hitbox.x + hitbox.width / 2;
 		float playerCenter = player.getHitbox().x + player.getHitbox().width / 2;
@@ -144,15 +149,18 @@ public class Conquistador extends Enemy {
 				<= CONQUISTADOR_STOP_DISTANCE_DEFAULT * Game.SCALE;
 	}
 
+	// Performs the flipX operation.
 	public int flipX() {
 		return walkDir == LEFT ? width : 0;
 	}
 
+	// Performs the flipW operation.
 	public int flipW() {
 		return walkDir == LEFT ? -1 : 1;
 	}
 
 	@Override
+	// Returns or checks getAnimationSpeed.
 	protected int getAnimationSpeed() {
 		if (state == ATTACK && aniIndex == CONQUISTADOR_ATTACK_HOLD_FRAME)
 			return CONQUISTADOR_FIRST_FRAME_ANI_SPEED;
@@ -163,6 +171,7 @@ public class Conquistador extends Enemy {
 	}
 
 	@Override
+	// Handles the resetEnemy operation.
 	public void resetEnemy() {
 		super.resetEnemy();
 		dashDistanceRemaining = 0;

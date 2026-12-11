@@ -63,6 +63,7 @@ public class Gorilla extends Boss {
 	private int lastStepFrame = -1;
 	private float leapSpeed = LEAP_SPEED;
 
+	// Initializes this object.
 	public Gorilla(float x, float y) {
 		super(x, y, CELL, CELL, GORILLA);
 		maxHealth = MAX_HEALTH;
@@ -73,10 +74,12 @@ public class Gorilla extends Boss {
 	}
 
 	@Override
+	// Returns or checks getBossName.
 	public String getBossName() {
 		return "Gorilla";
 	}
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		updateAttackCooldown();
 		if (firstUpdate) {
@@ -122,6 +125,7 @@ public class Gorilla extends Boss {
 		airSpeed = 0;
 	}
 
+	// Handles the updateGround operation.
 	private void updateGround(int[][] lvlData, Player player) {
 		if (state == IDLE) {
 			if (canSeeGorilla(lvlData, player)) {
@@ -153,6 +157,7 @@ public class Gorilla extends Boss {
 			moveTowardPlayer(lvlData, player);
 	}
 
+	// Handles the moveTowardPlayer operation.
 	private void moveTowardPlayer(int[][] lvlData, Player player) {
 		float dx = centerX(player.getHitbox()) > centerX(hitbox) ? WALK_SPEED : -WALK_SPEED;
 		if (CanMoveHere(hitbox.x + dx, hitbox.y, hitbox.width, hitbox.height, lvlData)
@@ -160,6 +165,7 @@ public class Gorilla extends Boss {
 			hitbox.x += dx;
 	}
 
+	// Returns or checks canSeeGorilla.
 	private boolean canSeeGorilla(int[][] lvlData, Player player) {
 		float dx = Math.abs(centerX(player.getHitbox()) - centerX(hitbox));
 		float dy = Math.abs((player.getHitbox().y + player.getHitbox().height)
@@ -171,6 +177,7 @@ public class Gorilla extends Boss {
 								(int) (player.getHitbox().x / Game.TILES_SIZE)), tileY, lvlData);
 	}
 
+	// Handles the startAttack operation.
 	private void startAttack(AttackType type, Player player) {
 		attackType = type;
 		attackDirection = centerX(player.getHitbox()) >= centerX(hitbox) ? RIGHT : LEFT;
@@ -187,6 +194,7 @@ public class Gorilla extends Boss {
 		attackCooldown = ATTACK_COOLDOWN_TICKS;
 	}
 
+	// Handles the updateAttack operation.
 	private void updateAttack(int[][] lvlData, Player player) {
 		if (attackType == AttackType.LEAP) {
 			if (aniIndex >= LEAP_TAKEOFF_FIRST && aniIndex <= LEAP_TAKEOFF_LAST) {
@@ -210,12 +218,14 @@ public class Gorilla extends Boss {
 		}
 	}
 
+	// Handles the moveLeap operation.
 	private void moveLeap(int[][] lvlData) {
 		float dx = attackDirection == LEFT ? -leapSpeed : leapSpeed;
 		if (CanMoveHere(hitbox.x + dx, hitbox.y, hitbox.width, hitbox.height, lvlData))
 			hitbox.x += dx;
 	}
 
+	// Handles the updateAttackBox operation.
 	private void updateAttackBox() {
 		attackBox.width = 62 * Game.SCALE;
 		attackBox.height = 34 * Game.SCALE;
@@ -224,6 +234,7 @@ public class Gorilla extends Boss {
 		attackBox.y = hitbox.y;
 	}
 
+	// Performs the fall operation.
 	private void fall(int[][] lvlData) {
 		if (CanMoveHere(hitbox.x, hitbox.y + airSpeed, hitbox.width, hitbox.height, lvlData)) {
 			hitbox.y += airSpeed;
@@ -237,6 +248,7 @@ public class Gorilla extends Boss {
 	}
 
 	@Override
+	// Performs the hurt operation.
 	public void hurt(int amount) {
 		if (!active || state == DEAD)
 			return;
@@ -256,6 +268,7 @@ public class Gorilla extends Boss {
 	}
 
 	@Override
+	// Handles the checkPlayerHit operation.
 	protected void checkPlayerHit(Rectangle2D.Float attackBox, Player player) {
 		if (!attackBox.intersects(player.getHitbox()) && !hitbox.intersects(player.getHitbox())) {
 			return;
@@ -274,6 +287,7 @@ public class Gorilla extends Boss {
 	}
 
 	@Override
+	// Returns or checks getAnimationSpeed.
 	protected int getAnimationSpeed() {
 		if (state == DEAD)
 			return DEATH_FRAME_TICKS;
@@ -283,6 +297,7 @@ public class Gorilla extends Boss {
 	}
 
 	@Override
+	// Handles the updateAnimationTick operation.
 	protected void updateAnimationTick() {
 		if (state == DEAD) {
 			if (aniIndex < 8) {
@@ -303,6 +318,7 @@ public class Gorilla extends Boss {
 		}
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g, int xLvlOffset) {
 		if (!active)
 			return;
@@ -337,6 +353,7 @@ public class Gorilla extends Boss {
 	}
 
 	@Override
+	// Handles the resetEnemy operation.
 	public void resetEnemy() {
 		super.resetEnemy();
 		attackType = null;
@@ -349,10 +366,12 @@ public class Gorilla extends Boss {
 		deathHoldTicks = 0;
 	}
 
+	// Returns or checks getHealth.
 	public int getHealth() {
 		return currentHealth;
 	}
 
+	// Handles the playMovementSound operation.
 	private void playMovementSound() {
 		if (state == RUNNING) {
 			if (aniIndex != lastStepFrame && (aniIndex == 1 || aniIndex == 5))
@@ -363,14 +382,17 @@ public class Gorilla extends Boss {
 		}
 	}
 
+	// Returns or checks getMaxHealth.
 	public int getMaxHealth() {
 		return maxHealth;
 	}
 
+	// Performs the centerX operation.
 	private static float centerX(Rectangle2D.Float box) {
 		return box.x + box.width / 2f;
 	}
 
+	// Handles the loadFrames operation.
 	private static synchronized void loadFrames() {
 		if (idleFrames != null)
 			return;
@@ -396,6 +418,7 @@ public class Gorilla extends Boss {
 		deathWhiteFrames = whiteFrames(deathFrames);
 	}
 
+	// Performs the whiteFrames operation.
 	private static BufferedImage[] whiteFrames(BufferedImage[] source) {
 		BufferedImage[] result = new BufferedImage[source.length];
 		for (int i = 0; i < source.length; i++)

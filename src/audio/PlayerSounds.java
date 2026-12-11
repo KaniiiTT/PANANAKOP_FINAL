@@ -27,6 +27,7 @@ public final class PlayerSounds {
 	private int femaleHealVariant;
 	private int femaleJumpVariant;
 
+	// Initializes this object.
 	public PlayerSounds(AudioEngine engine) {
 		this(engine, System::nanoTime);
 	}
@@ -55,6 +56,7 @@ public final class PlayerSounds {
 		return play(sound, false);
 	}
 
+	// Handles the play operation.
 	public synchronized boolean play(PlayerSound sound, boolean female) {
 		long now = nanoClock.getAsLong();
 		Long last = lastPlayedNanos.get(sound);
@@ -105,6 +107,7 @@ public final class PlayerSounds {
 			engine.stopSfx(h, STOP_SECONDS);
 	}
 
+	// Returns or checks isPlaying.
 	public synchronized boolean isPlaying(PlayerSound sound) {
 		SfxHandle h = handles.get(sound);
 		return h != null && engine.isSfxPlaying(h);

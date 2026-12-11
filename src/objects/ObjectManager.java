@@ -18,6 +18,7 @@ import static utilz.HelpMethods.CanCannonSeePlayer;
 import static utilz.HelpMethods.IsProjectileHittingLevel;
 import static utilz.Constants.Projectiles.*;
 
+/** Creates, updates, renders, and resolves collisions for level objects. */
 public class ObjectManager {
 
 	private Playing playing;
@@ -32,17 +33,20 @@ public class ObjectManager {
 	private ArrayList<Cannon> cannons;
 	private ArrayList<Projectile> projectiles = new ArrayList<>();
 
+	// Initializes this object.
 	public ObjectManager(Playing playing) {
 		this.playing = playing;
 		loadImgs();
 	}
 
+	// Handles the checkSpikesTouched operation.
 	public void checkSpikesTouched(Player p) {
 		for (Spike s : spikes)
 			if (s.getHitbox().intersects(p.getHitbox()))
 				p.kill();
 	}
 
+	// Handles the checkObjectTouched operation.
 	public void checkObjectTouched(Rectangle2D.Float hitbox) {
 		for (Potion p : potions)
 			if (p.isActive()) {
@@ -54,6 +58,7 @@ public class ObjectManager {
 			}
 	}
 
+	// Handles the applyEffectToPlayer operation.
 	public void applyEffectToPlayer(Potion p) {
 		if (p.getObjType() == RED_POTION)
 			playing.getPlayer().changeHealth(RED_POTION_VALUE);
@@ -61,6 +66,7 @@ public class ObjectManager {
 			playing.getPlayer().changePower(BLUE_POTION_VALUE);
 	}
 
+	// Handles the checkObjectHit operation.
 	public void checkObjectHit(Rectangle2D.Float attackbox) {
 		for (GameContainer gc : containers)
 			if (gc.isActive() && !gc.doAnimation) {
@@ -75,6 +81,7 @@ public class ObjectManager {
 			}
 	}
 
+	// Handles the loadObjects operation.
 	public void loadObjects(Level newLevel) {
 		potions = new ArrayList<>(newLevel.getPotions());
 		containers = new ArrayList<>(newLevel.getContainers());
@@ -86,6 +93,7 @@ public class ObjectManager {
 		projectiles.clear();
 	}
 
+	// Handles the loadImgs operation.
 	private void loadImgs() {
 		BufferedImage potionSprite = LoadSave.GetSpriteAtlas(LoadSave.POTION_ATLAS);
 		potionImgs = new BufferedImage[2][7];
@@ -118,6 +126,7 @@ public class ObjectManager {
 		}
 	}
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		for (Potion p : potions)
 			if (p.isActive())
@@ -134,6 +143,7 @@ public class ObjectManager {
 		updateProjectiles(lvlData, player);
 	}
 
+	// Handles the updateProjectiles operation.
 	private void updateProjectiles(int[][] lvlData, Player player) {
 		for (Projectile p : projectiles)
 			if (p.isActive()) {
@@ -157,11 +167,13 @@ public class ObjectManager {
 			}
 	}
 
+	// Returns or checks isPlayerInRange.
 	private boolean isPlayerInRange(Cannon c, Player player) {
 		int absValue = (int) Math.abs(player.getHitbox().x - c.getHitbox().x);
 		return absValue <= Game.TILES_SIZE * 5;
 	}
 
+	// Returns or checks isPlayerInfrontOfCannon.
 	private boolean isPlayerInfrontOfCannon(Cannon c, Player player) {
 		if (c.getObjType() == CANNON_LEFT) {
 			if (c.getHitbox().x > player.getHitbox().x)
@@ -172,6 +184,7 @@ public class ObjectManager {
 		return false;
 	}
 
+	// Handles the updateCannons operation.
 	private void updateCannons(int[][] lvlData, Player player) {
 		for (Cannon c : cannons) {
 			if (!c.doAnimation)
@@ -187,6 +200,7 @@ public class ObjectManager {
 		}
 	}
 
+	// Handles the shootCannon operation.
 	private void shootCannon(Cannon c) {
 		int dir = 1;
 		if (c.getObjType() == CANNON_LEFT)
@@ -196,6 +210,7 @@ public class ObjectManager {
 
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g, int xLvlOffset) {
 		drawPotions(g, xLvlOffset);
 		drawContainers(g, xLvlOffset);
@@ -204,6 +219,7 @@ public class ObjectManager {
 		drawProjectiles(g, xLvlOffset);
 	}
 
+	// Handles the drawProjectiles operation.
 	private void drawProjectiles(Graphics g, int xLvlOffset) {
 		for (Projectile p : projectiles)
 			if (p.isActive())
@@ -211,6 +227,7 @@ public class ObjectManager {
 
 	}
 
+	// Handles the drawCannons operation.
 	private void drawCannons(Graphics g, int xLvlOffset) {
 		for (Cannon c : cannons) {
 			int x = (int) (c.getHitbox().x - xLvlOffset);
@@ -226,6 +243,7 @@ public class ObjectManager {
 
 	}
 
+	// Handles the drawTraps operation.
 	private void drawTraps(Graphics g, int xLvlOffset) {
 		for (Spike s : spikes)
 			g.drawImage(spikeImg, (int) (s.getHitbox().x - xLvlOffset), (int) (s.getHitbox().y - s.getyDrawOffset()), SPIKE_WIDTH, SPIKE_HEIGHT, null);
@@ -235,10 +253,12 @@ public class ObjectManager {
 
 	}
 
+	// Returns or checks getTraps.
 	public ArrayList<Trap> getTraps() {
 		return traps;
 	}
 
+	// Handles the drawContainers operation.
 	private void drawContainers(Graphics g, int xLvlOffset) {
 		for (GameContainer gc : containers)
 			if (gc.isActive()) {
@@ -250,6 +270,7 @@ public class ObjectManager {
 			}
 	}
 
+	// Handles the drawPotions operation.
 	private void drawPotions(Graphics g, int xLvlOffset) {
 		for (Potion p : potions)
 			if (p.isActive()) {
@@ -261,6 +282,7 @@ public class ObjectManager {
 			}
 	}
 
+	// Handles the resetAllObjects operation.
 	public void resetAllObjects() {
 		loadObjects(playing.getLevelManager().getCurrentLevel());
 		for (Potion p : potions)

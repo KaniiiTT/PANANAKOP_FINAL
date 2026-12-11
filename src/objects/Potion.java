@@ -2,11 +2,13 @@ package objects;
 
 import main.Game;
 
+/** Collectible potion that floats vertically while waiting to be collected. */
 public class Potion extends GameObject {
 
 	private float hoverOffset;
 	private int maxHoverOffset, hoverDir = 1;
 
+	// Initializes this object.
 	public Potion(int x, int y, int objType) {
 		super(x, y, objType);
 		doAnimation = true;
@@ -19,11 +21,13 @@ public class Potion extends GameObject {
 		maxHoverOffset = (int) (10 * Game.SCALE);
 	}
 
+	// Handles the update operation.
 	public void update() {
 		updateAnimationTick();
 		updateHover();
 	}
 
+	// Handles the updateHover operation.
 	private void updateHover() {
 		hoverOffset += (0.075f * Game.SCALE * hoverDir);
 

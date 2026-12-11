@@ -20,11 +20,13 @@ public final class DamageUI {
 	private final BufferedImage blockedDigits = LoadSave.GetSpriteAtlas("damage ui/dmg_digits_blocked.png");
 	private final List<DamageNumber> numbers = new ArrayList<>();
 
+	// Handles the addDamage operation.
 	public void addDamage(int amount, float worldX, float worldY, boolean critical, boolean blocked) {
 		BufferedImage strip = blocked ? blockedDigits : critical ? criticalDigits : normalDigits;
 		numbers.add(new DamageNumber(Math.max(0, amount), worldX, worldY, strip, critical));
 	}
 
+	// Handles the update operation.
 	public void update(float dt) {
 		float elapsed = Math.max(0f, dt);
 		Iterator<DamageNumber> iterator = numbers.iterator();
@@ -36,6 +38,7 @@ public final class DamageUI {
 		}
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics graphics, int cameraX) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		for (DamageNumber number : numbers) {
@@ -64,6 +67,7 @@ public final class DamageUI {
 		g.dispose();
 	}
 
+	// Handles the clear operation.
 	public void clear() {
 		numbers.clear();
 	}
@@ -76,6 +80,7 @@ public final class DamageUI {
 		private final boolean critical;
 		private float age;
 
+		// Initializes this object.
 		private DamageNumber(int amount, float worldX, float worldY, BufferedImage digitStrip, boolean critical) {
 			this.amount = amount;
 			this.worldX = worldX;

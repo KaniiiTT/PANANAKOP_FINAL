@@ -13,15 +13,18 @@ public enum Kind {
 	private final Bus bus;
 	private final String folder;
 
+	// Initializes this object.
 	Kind(Bus bus, String folder) {
 		this.bus = bus;
 		this.folder = folder;
 	}
 
+	// Performs the bus operation.
 	public Bus bus() {
 		return bus;
 	}
 
+	// Performs the folder operation.
 	public String folder() {
 		return folder;
 	}

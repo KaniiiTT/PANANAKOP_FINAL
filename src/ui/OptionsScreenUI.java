@@ -42,18 +42,22 @@ public class OptionsScreenUI {
 	private boolean sfxPressed;
 	private boolean sliderPressed;
 
+	// Performs the rect operation.
 	private Rectangle rect(int x, int y, int width, int height) {
 		return new Rectangle(sx(x), sy(y), sx(width), sy(height));
 	}
 
+	// Performs the sx operation.
 	private int sx(int value) {
 		return Math.round(value * scaleX);
 	}
 
+	// Performs the sy operation.
 	private int sy(int value) {
 		return Math.round(value * scaleY);
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics graphics) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		if (!animatedBackground.draw(g))
@@ -80,14 +84,17 @@ public class OptionsScreenUI {
 		g.dispose();
 	}
 
+	// Handles the update operation.
 	public void update() {
 		animatedBackground.update();
 	}
 
+	// Handles the drawAsset operation.
 	private void drawAsset(Graphics2D g, BufferedImage image, int x, int y, int width, int height) {
 		g.drawImage(image, sx(x), sy(y), sx(width), sy(height), null);
 	}
 
+	// Handles the drawSpeaker operation.
 	private void drawSpeaker(Graphics2D graphics, Rectangle bounds, boolean muted) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		g.translate(bounds.x, bounds.y);
@@ -110,6 +117,7 @@ public class OptionsScreenUI {
 		g.dispose();
 	}
 
+	// Handles the drawHome operation.
 	private void drawHome(Graphics2D graphics, Rectangle bounds) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		g.translate(bounds.x, bounds.y);
@@ -128,10 +136,12 @@ public class OptionsScreenUI {
 		g.dispose();
 	}
 
+	// Returns or checks isBackAt.
 	public boolean isBackAt(MouseEvent e) {
 		return backBounds.contains(e.getPoint());
 	}
 
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		musicPressed = musicBounds.contains(e.getPoint());
 		sfxPressed = sfxBounds.contains(e.getPoint());
@@ -140,11 +150,13 @@ public class OptionsScreenUI {
 			setVolume(e.getX());
 	}
 
+	// Performs the mouseDragged operation.
 	public void mouseDragged(MouseEvent e) {
 		if (sliderPressed)
 			setVolume(e.getX());
 	}
 
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
 		if (musicPressed && musicBounds.contains(e.getPoint()))
 			SoundManager.setMusicMuted(!SoundManager.isMusicMuted());
@@ -155,6 +167,7 @@ public class OptionsScreenUI {
 		sliderPressed = false;
 	}
 
+	// Handles the setVolume operation.
 	private void setVolume(int mouseX) {
 		int start = sx(492);
 		int end = sx(492 + 296);

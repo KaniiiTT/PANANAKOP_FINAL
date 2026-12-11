@@ -23,6 +23,7 @@ public class BatLayer extends FlockLayer<Bat> {
 
     private final DayNightCycle cycle;
 
+    // Initializes this object.
     public BatLayer(DayNightCycle cycle, double parallaxFactor, double verticalFactor, double updatesPerSecond) {
         super(Bat.class, updatesPerSecond, verticalFactor, 4);
         this.cycle = cycle;
@@ -35,31 +36,37 @@ public class BatLayer extends FlockLayer<Bat> {
     }
 
     @Override
+    // Performs the opacity operation.
     protected double opacity() {
         return cycle.getNightness();
     }
 
     @Override
+    // Performs the mayLaunch operation.
     protected boolean mayLaunch() {
         return cycle.getNightness() > 0.7;
     }
 
     @Override
+    // Performs the nextFlockDelay operation.
     protected double nextFlockDelay() {
         return 7 + random.nextDouble() * 12;
     }
 
     @Override
+    // Performs the flockSize operation.
     protected int flockSize() {
         return 2 + random.nextInt(3);
     }
 
     @Override
+    // Performs the flockY operation.
     protected double flockY() {
         return Game.GAME_HEIGHT * (0.28 + 0.24 * random.nextDouble());
     }
 
     @Override
+    // Performs the flockSpeed operation.
     protected double flockSpeed() {
         return Game.GAME_WIDTH * (0.060 + 0.030 * random.nextDouble());
     }

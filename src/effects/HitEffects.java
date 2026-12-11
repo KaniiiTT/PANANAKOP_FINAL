@@ -4,6 +4,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
+/** Coordinates hit-stop, screen flash, and camera shake effects after impacts. */
 public class HitEffects {
 	private static HitEffects activeInstance;
 	private static final float HIT_STOP_SECONDS = 0.06f;
@@ -20,10 +21,12 @@ public class HitEffects {
 	private float shakeTimer;
 	private int shakeX, shakeY;
 
+	// Initializes this object.
 	public HitEffects() {
 		activeInstance = this;
 	}
 
+	// Performs the triggerAttackShake operation.
 	public static void triggerAttackShake() {
 		if (activeInstance == null || !activeInstance.hitEffectsEnabled)
 			return;
@@ -32,6 +35,7 @@ public class HitEffects {
 		activeInstance.shakeY = activeInstance.random.nextInt(SHAKE_STRENGTH * 2 + 1) - SHAKE_STRENGTH;
 	}
 
+	// Performs the trigger operation.
 	public void trigger(boolean heavy) {
 		if (!hitEffectsEnabled)
 			return;
@@ -42,25 +46,30 @@ public class HitEffects {
 		shakeY = random.nextInt(strength * 2 + 1) - strength;
 	}
 
+	// Handles the update operation.
 	public void update(float dt) {
 		hitStopTimer = Math.max(0, hitStopTimer - dt);
 		shakeTimer = Math.max(0, shakeTimer - dt);
 	}
 
+	// Returns or checks isFrozen.
 	public boolean isFrozen() {
 		return hitEffectsEnabled && hitStopTimer > 0;
 	}
 
+	// Handles the applyShake operation.
 	public void applyShake(Graphics2D g) {
 		if (hitEffectsEnabled && shakeTimer > 0)
 			g.translate(shakeX, shakeY);
 	}
 
+	// Handles the removeShake operation.
 	public void removeShake(Graphics2D g) {
 		if (hitEffectsEnabled && shakeTimer > 0)
 			g.translate(-shakeX, -shakeY);
 	}
 
+	// Performs the whiteSilhouette operation.
 	public static BufferedImage whiteSilhouette(BufferedImage src) {
 		BufferedImage copy = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
 		for (int y = 0; y < src.getHeight(); y++)
@@ -71,6 +80,7 @@ public class HitEffects {
 		return copy;
 	}
 
+	// Performs the flashSeconds operation.
 	public float flashSeconds() {
 		return FLASH_SECONDS;
 	}

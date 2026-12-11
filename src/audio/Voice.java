@@ -15,6 +15,7 @@ final class Voice {
 	float level = 1f;  // extra per-playback gain (e.g. boss music is mixed a little louder than exploration music)
 	int generation;    // changes every time the voice is (re)used, so a holder can tell its voice is still its own
 
+	// Handles the start operation.
 	void start(SoundData d, float fadeInSeconds, int outRate, float playLevel) {
 		generation++;
 		level = playLevel;
@@ -35,6 +36,7 @@ final class Voice {
 		active = true;
 	}
 
+	// Performs the fadeOut operation.
 	void fadeOut(float seconds, int outRate) {
 		fadeTarget = 0f;
 		stopAtZero = true;
@@ -56,6 +58,7 @@ final class Voice {
 			fadeStep = Math.max(1e-9f, 1f - fade) / (seconds * outRate);
 	}
 
+	// Returns or checks isFadingOut.
 	boolean isFadingOut() {
 		return stopAtZero;
 	}
@@ -104,6 +107,7 @@ final class Voice {
 		}
 	}
 
+	// Handles the release operation.
 	void release() {
 		data = null;
 		active = false;

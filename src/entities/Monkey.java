@@ -32,6 +32,7 @@ public class Monkey extends Enemy {
 	private boolean attackSoundPlayed;
 	private float leapSpeed = LEAP_SPEED;
 
+	// Initializes this object.
 	public Monkey(float x, float y) {
 		super(x, y, CELL, CELL, MONKEY);
 		maxHealth = MAX_HEALTH;
@@ -41,6 +42,7 @@ public class Monkey extends Enemy {
 		attackBox = new Rectangle2D.Float(x, y, 42 * Game.SCALE, 28 * Game.SCALE);
 	}
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		updateAttackCooldown();
 		if (firstUpdate) {
@@ -86,6 +88,7 @@ public class Monkey extends Enemy {
 		tileY = (int) (hitbox.y / Game.TILES_SIZE);
 	}
 
+	// Returns or checks canSeeMonkey.
 	private boolean canSeeMonkey(int[][] lvlData, Player player) {
 		float dx = Math.abs(centerX(player.getHitbox()) - centerX(hitbox));
 		float dy = Math.abs(player.getHitbox().y - hitbox.y);
@@ -96,6 +99,7 @@ public class Monkey extends Enemy {
 								(int) (player.getHitbox().x / Game.TILES_SIZE)), tileY, lvlData);
 	}
 
+	// Handles the startAttack operation.
 	private void startAttack(Player player) {
 		float playerCenterX = player.getHitbox().x + player.getHitbox().width / 2f;
 		float monkeyCenterX = hitbox.x + hitbox.width / 2f;
@@ -110,6 +114,7 @@ public class Monkey extends Enemy {
 		attackCooldown = ATTACK_COOLDOWN_TICKS;
 	}
 
+	// Handles the updateAttack operation.
 	private void updateAttack(int[][] lvlData, Player player) {
 		if (aniIndex >= 3) {
 			if (!attackSoundPlayed) {
@@ -133,12 +138,14 @@ public class Monkey extends Enemy {
 		}
 	}
 
+	// Handles the moveLeap operation.
 	private void moveLeap(int[][] lvlData) {
 		float dx = attackDirection == LEFT ? -leapSpeed : leapSpeed;
 		if (CanMoveHere(hitbox.x + dx, hitbox.y, hitbox.width, hitbox.height, lvlData))
 			hitbox.x += dx;
 	}
 
+	// Handles the updateAttackBox operation.
 	private void updateAttackBox() {
 		attackBox.width = 42 * Game.SCALE;
 		attackBox.height = 28 * Game.SCALE;
@@ -148,6 +155,7 @@ public class Monkey extends Enemy {
 	}
 
 	@Override
+	// Performs the hurt operation.
 	public void hurt(int amount) {
 		if (!active || state == DEAD)
 			return;
@@ -160,6 +168,7 @@ public class Monkey extends Enemy {
 	}
 
 	@Override
+	// Handles the checkPlayerHit operation.
 	protected void checkPlayerHit(Rectangle2D.Float attackBox, Player player) {
 		if (attackBox.intersects(player.hitbox) || hitbox.intersects(player.hitbox)) {
 			if (player.isBlocking()) {
@@ -176,6 +185,7 @@ public class Monkey extends Enemy {
 	}
 
 	@Override
+	// Returns or checks getAnimationSpeed.
 	protected int getAnimationSpeed() {
 		if (state == DEAD)
 			return DEATH_FRAME_TICKS;
@@ -183,6 +193,7 @@ public class Monkey extends Enemy {
 	}
 
 	@Override
+	// Handles the updateAnimationTick operation.
 	protected void updateAnimationTick() {
 		if (state == DEAD) {
 			if (aniIndex < 8) {
@@ -202,6 +213,7 @@ public class Monkey extends Enemy {
 	}
 
 	@Override
+	// Handles the resetEnemy operation.
 	public void resetEnemy() {
 		super.resetEnemy();
 		attackDirection = LEFT;
@@ -211,6 +223,7 @@ public class Monkey extends Enemy {
 		attackSoundPlayed = false;
 	}
 
+	// Performs the centerX operation.
 	private static float centerX(Rectangle2D.Float box) {
 		return box.x + box.width / 2f;
 	}

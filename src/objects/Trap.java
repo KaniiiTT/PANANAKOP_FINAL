@@ -23,6 +23,7 @@ public abstract class Trap extends GameObject {
 	private int damageCooldown;
 	private int triggerCooldown;
 
+	// Initializes this object.
 	protected Trap(int x, int y, int objType) {
 		super(x, y, objType);
 		type = Type.forObjectId(objType)
@@ -33,12 +34,18 @@ public abstract class Trap extends GameObject {
 
 	/** Trap-specific timing and hit behavior is supplied by each concrete trap. */
 	protected boolean isOneShot() { return false; }
+	// Returns or checks isAlwaysActive.
 	protected boolean isAlwaysActive() { return false; }
+	// Returns or checks isDangerousFrame.
 	protected boolean isDangerousFrame(int frame) { return false; }
+	// Performs the retriggerWhileNearby operation.
 	protected boolean retriggerWhileNearby() { return false; }
+	// Performs the triggerCooldownTicks operation.
 	protected int triggerCooldownTicks() { return 0; }
+	// Performs the onDangerousFrameStarted operation.
 	protected void onDangerousFrameStarted() { }
 
+	// Handles the create operation.
 	public static Trap create(int x, int y, int objType) {
 		Type type = Type.forObjectId(objType)
 				.orElseThrow(() -> new IllegalArgumentException("Unknown trap type: " + objType));
@@ -52,16 +59,19 @@ public abstract class Trap extends GameObject {
 		}
 	}
 
+	// Handles the setFrames operation.
 	public void setFrames(BufferedImage[] frames) {
 		if (frames == null || frames.length == 0)
 			throw new IllegalArgumentException("Trap animation must contain at least one frame.");
 		this.frames = Arrays.copyOf(frames, frames.length);
 	}
 
+	// Returns or checks getAnimationFrameCount.
 	protected int getAnimationFrameCount() {
 		return frames == null ? 0 : frames.length;
 	}
 
+	// Handles the update operation.
 	public void update(Player player) {
 		if (frames == null)
 			throw new IllegalStateException("Trap animation has not been loaded: " + type.label);
@@ -112,6 +122,7 @@ public abstract class Trap extends GameObject {
 		touchingPlayer = touching;
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g, int xLvlOffset) {
 		if (frames == null)
 			throw new IllegalStateException("Trap animation has not been loaded: " + type.label);
@@ -124,6 +135,7 @@ public abstract class Trap extends GameObject {
 	}
 
 	@Override
+	// Handles the reset operation.
 	public void reset() {
 		super.reset();
 		frameTick = 0;
@@ -135,14 +147,17 @@ public abstract class Trap extends GameObject {
 		triggerCooldown = 0;
 	}
 
+	// Returns or checks getTypes.
 	public static Type[] getTypes() {
 		return Type.values();
 	}
 
+	// Returns or checks getType.
 	public static Optional<Type> getType(int objectId) {
 		return Type.forObjectId(objectId);
 	}
 
+	// Performs the sliceFrames operation.
 	public static BufferedImage[] sliceFrames(BufferedImage strip, Type type) {
 		if (strip.getHeight() != type.frameHeight || strip.getWidth() % type.frameWidth != 0)
 			throw new IllegalArgumentException("Unexpected sprite-strip dimensions for " + type.label
@@ -169,6 +184,7 @@ public abstract class Trap extends GameObject {
 		public final boolean[] damageFrames;
 		private static final Type[] TYPES = values();
 
+		// Initializes this object.
 		Type(int objectId, String label, String stripFile, int frameWidth, int frameHeight) {
 			this(objectId, label, stripFile, frameWidth, frameHeight, false, false, frames());
 		}
@@ -185,6 +201,7 @@ public abstract class Trap extends GameObject {
 			this.damageFrames = damageFrames;
 		}
 
+		// Performs the frames operation.
 		private static boolean[] frames(int... indices) {
 			boolean[] result = new boolean[12];
 			for (int index : indices)
@@ -192,6 +209,7 @@ public abstract class Trap extends GameObject {
 			return result;
 		}
 
+		// Performs the forObjectId operation.
 		private static Optional<Type> forObjectId(int objectId) {
 			for (Type type : TYPES)
 				if (type.objectId == objectId)

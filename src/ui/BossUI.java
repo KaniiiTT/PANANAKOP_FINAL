@@ -117,9 +117,11 @@ public class BossUI {
 	private int recentDamage;
 	private int damageTimer;
 
+	// Initializes this object.
 	public BossUI() {
 	}
 
+	// Handles the update operation.
 	public void update(Player player, Enemy boss) {
 		if (boss == null || !boss.isActive()) {
 			if (deathCinematicActive || deathCinematicTicks > 0 || deathCinematicExitTicks > 0) {
@@ -219,10 +221,12 @@ public class BossUI {
 		}
 	}
 
+	// Performs the typeIsMagellan operation.
 	private static boolean typeIsMagellan(Enemy boss) {
 		return boss.getClass().getSimpleName().equals("MagellanImproved");
 	}
 
+	// Performs the typeIsGorillaOrEspinosa operation.
 	private static boolean typeIsGorillaOrEspinosa(Enemy boss) {
 		String type = boss.getClass().getSimpleName();
 		return type.equals("Gorilla") || type.equals("Espinosa");
@@ -260,6 +264,7 @@ public class BossUI {
 		damageTimer = 0;
 	}
 
+	// Handles the updateBar operation.
 	private void updateBar(Enemy boss) {
 		if (fadeTicks < FADE_IN_TICKS)
 			fadeTicks++;
@@ -306,6 +311,7 @@ public class BossUI {
 		return 1f + (MAX_ZOOM - 1f) * smooth(cinematic);
 	}
 
+	// Performs the smooth operation.
 	private static float smooth(float t) {
 		return t * t * (3f - 2f * t);
 	}
@@ -345,6 +351,7 @@ public class BossUI {
 		g.translate(-viewX, -viewY);
 	}
 
+	// Performs the endCamera operation.
 	public void endCamera(Graphics2D g) {
 		if (savedTransform != null) {
 			g.setTransform(savedTransform);
@@ -381,6 +388,7 @@ public class BossUI {
 		g.fillRect(0, h - bar - Math.max(1, scale / 2), w, Math.max(1, scale / 2));
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics graphics, Enemy boss) {
 		if (boss == null || !boss.isActive())
 			return;
@@ -409,6 +417,7 @@ public class BossUI {
 		g.dispose();
 	}
 
+	// Handles the drawName operation.
 	private void drawName(Graphics2D g, int x, int y, int barWidth, int scale) {
 		g.setFont(new Font(Font.SERIF, Font.BOLD, 13 * scale));
 		drawShadowText(g, bossName, x + 2 * scale, y - 6 * scale, NAME_COLOR, scale);
@@ -423,6 +432,7 @@ public class BossUI {
 		}
 	}
 
+	// Handles the drawBar operation.
 	private void drawBar(Graphics2D g, Enemy boss, int x, int y, int w, int h, int scale) {
 		int max = Math.max(1, boss.getMaxHealth());
 		float healthRatio = Math.max(0f, Math.min(1f, boss.getHealth() / (float) max));
@@ -461,6 +471,7 @@ public class BossUI {
 		drawDiamond(g, x + w + 5 * scale, y + h / 2, 3 * scale);
 	}
 
+	// Handles the drawDiamond operation.
 	private void drawDiamond(Graphics2D g, int cx, int cy, int r) {
 		int[] xs = { cx, cx + r, cx, cx - r };
 		int[] ys = { cy - r, cy, cy + r, cy };
@@ -492,6 +503,7 @@ public class BossUI {
 		drawShadowText(g, line, x + fm.stringWidth(speakerLabel), y, new Color(240, 236, 226, alpha), scale);
 	}
 
+	// Handles the drawShadowText operation.
 	private void drawShadowText(Graphics2D g, String text, int x, int y, Color color, int scale) {
 		int o = Math.max(1, scale);
 		g.setColor(new Color(0, 0, 0, Math.min(200, color.getAlpha())));
@@ -501,12 +513,14 @@ public class BossUI {
 		g.drawString(text, x, y);
 	}
 
+	// Returns or checks isPlayerNearBoss.
 	private boolean isPlayerNearBoss(Player player, Enemy boss) {
 		float playerCenter = player.getHitbox().x + player.getHitbox().width / 2;
 		float bossCenter = boss.getHitbox().x + boss.getHitbox().width / 2;
 		return Math.abs(playerCenter - bossCenter) <= Game.TILES_SIZE * INTRO_RANGE_TILES;
 	}
 
+	// Handles the reset operation.
 	public void reset() {
 		dialogueTicks = 0;
 		dialogueLine = 0;

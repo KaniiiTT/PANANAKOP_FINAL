@@ -54,15 +54,18 @@ public class SwayingForestLayer extends ForestLayer {
         swayingStrips = moving;
     }
 
+    // Returns or checks getMaxSway.
     public int getMaxSway() {
         return maxSway;
     }
 
+    // Handles the setMaxSway operation.
     public void setMaxSway(int maxSway) {
         this.maxSway = Math.max(0, maxSway);
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         clock += secondsPerUpdate;
         if (clock > 1_000_000)
@@ -70,6 +73,7 @@ public class SwayingForestLayer extends ForestLayer {
     }
 
     @Override
+    // Performs the paint operation.
     protected void paint(Graphics2D g, int x, int y) {
         if (maxSway == 0) {
             super.paint(g, x, y);

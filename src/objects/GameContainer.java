@@ -4,13 +4,16 @@ import static utilz.Constants.ObjectConstants.*;
 
 import main.Game;
 
+/** Breakable or collectible container with an object-type-specific hitbox. */
 public class GameContainer extends GameObject {
 
+	// Initializes this object.
 	public GameContainer(int x, int y, int objType) {
 		super(x, y, objType);
 		createHitbox();
 	}
 
+	// Handles the createHitbox operation.
 	private void createHitbox() {
 		if (objType == BOX) {
 			initHitbox(25, 18);
@@ -28,6 +31,7 @@ public class GameContainer extends GameObject {
 		hitbox.x += xDrawOffset / 2;
 	}
 
+	// Handles the update operation.
 	public void update() {
 		if (doAnimation)
 			updateAnimationTick();

@@ -39,11 +39,13 @@ public class CloudLayer extends TiledBackgroundLayer {
     }
 
     @Override
+    // Performs the opacity operation.
     protected double opacity() {
         return 1.0 - NIGHT_FADE * cycle.getNightness();
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         drift += driftPerUpdate;
         // Keep the value small so precision never degrades in long sessions.
@@ -52,6 +54,7 @@ public class CloudLayer extends TiledBackgroundLayer {
     }
 
     @Override
+    // Performs the horizontalPosition operation.
     protected double horizontalPosition(int cameraX) {
         return cameraOffset(cameraX) - drift;
     }
