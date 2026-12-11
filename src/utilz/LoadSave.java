@@ -20,6 +20,7 @@ import javax.imageio.ImageIO;
 
 import levels.LevelDecoration;
 
+/** Loads images, level data, and map assets from the game's resource folders. */
 public class LoadSave {
 	private static final String MODERN_ASSETS_DIRECTORY = "pananakop_modern_assets";
 

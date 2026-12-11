@@ -6,6 +6,7 @@ import java.awt.event.KeyListener;
 import gamestates.Gamestate;
 import main.GamePanel;
 
+/** Routes keyboard events from the game window to the active game state. */
 public class KeyboardInputs implements KeyListener {
 
 	private GamePanel gamePanel;
@@ -21,6 +22,7 @@ public class KeyboardInputs implements KeyListener {
 
 	@Override
 	public void keyReleased(KeyEvent e) {
+		// Forward key-release events to the currently active game state.
 		switch (Gamestate.state) {
 		case MENU:
 			gamePanel.getGame().getMenu().keyReleased(e);
@@ -42,6 +44,7 @@ public class KeyboardInputs implements KeyListener {
 
 	@Override
 	public void keyPressed(KeyEvent e) {
+		// Route navigation and gameplay key presses according to the active state.
 		switch (Gamestate.state) {
 		case MENU:
 			gamePanel.getGame().getMenu().keyPressed(e);

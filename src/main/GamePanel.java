@@ -9,12 +9,14 @@ import inputs.MouseInputs;
 import static main.Game.GAME_HEIGHT;
 import static main.Game.GAME_WIDTH;
 
+/** Swing drawing surface that forwards input to the game and renders each frame. */
 public class GamePanel extends JPanel {
 
 	private MouseInputs mouseInputs;
 	private Game game;
 
 	public GamePanel(Game game) {
+		// Register keyboard and mouse listeners on the drawing surface.
 		mouseInputs = new MouseInputs(this);
 		this.game = game;
 		setOpaque(true);
@@ -26,15 +28,18 @@ public class GamePanel extends JPanel {
 	}
 
 	private void setPanelSize() {
+		// Keep Swing's preferred size aligned with the scaled game resolution.
 		Dimension size = new Dimension(GAME_WIDTH, GAME_HEIGHT);
 		setPreferredSize(size);
 	}
 
 	public void updateGame() {
+		// Reserved hook for panel-specific updates; the Game loop owns updates.
 
 	}
 
 	public void paintComponent(Graphics g) {
+		// Clear the old frame before drawing the current game state.
 		super.paintComponent(g);
 		game.render(g);
 	}

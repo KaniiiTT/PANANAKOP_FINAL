@@ -5,6 +5,7 @@ import java.awt.Graphics;
 import main.Game;
 import static utilz.Constants.ObjectConstants.TRAP_CRUMBLING_PLATFORM;
 
+/** Platform trap that disappears after contact and later respawns. */
 public class CrumblingPlatformTrap extends Trap {
 	private static final long DISAPPEAR_DELAY = 1000;
 	private static final long RESPAWN_DELAY = 4000;

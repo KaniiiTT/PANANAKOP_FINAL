@@ -14,6 +14,7 @@ import gamestates.LevelSelect;
 import levels.Level;
 import utilz.SoundManager;
 
+/** Owns the main game loop, active state, window, and global game services. */
 public class Game implements Runnable {
 	private static final Preferences PROGRESS = Preferences.userNodeForPackage(Game.class);
 	private static final String UNLOCKED_LEVELS_KEY = "unlockedLevelCount";
@@ -52,10 +53,12 @@ public class Game implements Runnable {
 	}
 
 	public Game() {
+		// Use the standard startup path with no test level or test-window callback.
 		this(null, null);
 	}
 
 	public Game(Level testLevel, Runnable onTestClosed) {
+		// Initialize every game state before creating the visible window.
 		testMode = testLevel != null;
 		initClasses(testLevel);
 		// Set the state before creating the visible window. Otherwise the first
@@ -72,6 +75,7 @@ public class Game implements Runnable {
 	}
 
 	private void initClasses(Level testLevel) {
+		// Construct the screens and load the persisted number of unlocked levels.
 		menu = new Menu(this);
 		playing = new Playing(this, testLevel);
 		unlockedLevelCount = Math.min(playing.getLevelManager().getAmountOfLevels(),
@@ -82,15 +86,18 @@ public class Game implements Runnable {
 	}
 
 	private void startGameLoop() {
+		// Run updates and rendering on a dedicated thread.
 		gameThread = new Thread(this);
 		gameThread.start();
 	}
 
 	public void update() {
+		// Use the fixed update timestep used by the normal game loop.
 		update(1f / UPS_SET);
 	}
 
 	public void update(float dt) {
+		// Update only the state currently visible to the player.
 		switch (Gamestate.state) {
 		case MENU:
 			SoundManager.musicMenu();
@@ -124,6 +131,7 @@ public class Game implements Runnable {
 	}
 
 	public void render(Graphics g) {
+		// Delegate drawing to the currently active game state.
 		switch (Gamestate.state) {
 		case MENU:
 			menu.draw(g);
@@ -147,6 +155,7 @@ public class Game implements Runnable {
 
 	@Override
 	public void run() {
+		// Accumulate elapsed time so update and render rates remain stable.
 
 		double timePerFrame = 1000000000.0 / FPS_SET;
 		double timePerUpdate = 1000000000.0 / UPS_SET;
@@ -194,6 +203,7 @@ public class Game implements Runnable {
 	}
 
 	public void stopGameLoop() {
+		// Stop the loop and close resources when the game window is closed.
 		running = false;
 	}
 
@@ -202,6 +212,7 @@ public class Game implements Runnable {
 	}
 
 	public void windowFocusLost() {
+		// Pause the active gameplay state while the window is not focused.
 		SoundManager.windowFocusChanged(false);
 		if (Gamestate.state == Gamestate.PLAYING)
 			playing.getPlayer().resetDirBooleans();

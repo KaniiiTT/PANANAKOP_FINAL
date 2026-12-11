@@ -4,6 +4,7 @@ import static utilz.Constants.ObjectConstants.*;
 
 import main.Game;
 
+/** Breakable or collectible container with an object-type-specific hitbox. */
 public class GameContainer extends GameObject {
 
 	public GameContainer(int x, int y, int objType) {

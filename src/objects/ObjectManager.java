@@ -18,6 +18,7 @@ import static utilz.HelpMethods.CanCannonSeePlayer;
 import static utilz.HelpMethods.IsProjectileHittingLevel;
 import static utilz.Constants.Projectiles.*;
 
+/** Creates, updates, renders, and resolves collisions for level objects. */
 public class ObjectManager {
 
 	private Playing playing;

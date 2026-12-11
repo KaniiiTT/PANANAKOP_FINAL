@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import gamestates.Gamestate;
 import utilz.LoadSave;
 
+/** Image-backed menu button that tracks hover and pressed states. */
 public class MenuButton {
 	private int xPos, yPos, index, width, height;
 	private Gamestate state;

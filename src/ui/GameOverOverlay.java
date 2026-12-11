@@ -17,6 +17,7 @@ import gamestates.Playing;
 import main.Game;
 import utilz.LoadSave;
 
+/** Draws the game-over screen and handles retry/menu input. */
 public class GameOverOverlay {
 	private static final Color PALE_BLUE = new Color(190, 211, 226);
 	private final Playing playing;

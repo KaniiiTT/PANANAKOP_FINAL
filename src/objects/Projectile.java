@@ -6,6 +6,7 @@ import main.Game;
 
 import static utilz.Constants.Projectiles.*;
 
+/** A cannon projectile with direction, movement, and collision state. */
 public class Projectile {
 	private Rectangle2D.Float hitbox;
 	private int dir;

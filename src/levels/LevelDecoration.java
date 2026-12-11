@@ -3,6 +3,7 @@ package levels;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 
+/** Immutable image and transform data for a decorative level element. */
 public class LevelDecoration {
 	private final int x;
 	private final int y;

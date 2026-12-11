@@ -2,6 +2,7 @@ package objects;
 
 import main.Game;
 
+/** Collectible potion that floats vertically while waiting to be collected. */
 public class Potion extends GameObject {
 
 	private float hoverOffset;

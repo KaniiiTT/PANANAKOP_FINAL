@@ -4,6 +4,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
+/** Coordinates hit-stop, screen flash, and camera shake effects after impacts. */
 public class HitEffects {
 	private static HitEffects activeInstance;
 	private static final float HIT_STOP_SECONDS = 0.06f;

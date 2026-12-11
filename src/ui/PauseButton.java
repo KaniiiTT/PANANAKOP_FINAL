@@ -2,6 +2,7 @@ package ui;
 
 import java.awt.Rectangle;
 
+/** Base bounds and state-independent behavior for pause-screen buttons. */
 public class PauseButton {
 
 	protected int x, y, width, height;

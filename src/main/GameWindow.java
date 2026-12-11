@@ -15,6 +15,7 @@ import javax.swing.JFrame;
 
 import utilz.LoadSave;
 
+/** Creates and configures the game's top-level Swing window. */
 public class GameWindow {
 	private JFrame jframe;
 

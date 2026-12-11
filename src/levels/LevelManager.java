@@ -10,6 +10,7 @@ import main.Game;
 import utilz.LoadSave;
 import background.StageLook;
 
+/** Loads levels, tracks the selected level, and delegates level rendering. */
 public class LevelManager {
 
 	private Game game;
@@ -34,6 +35,7 @@ public class LevelManager {
 	}
 
 	public void loadNextLevel() {
+		// Advance only when another level exists, then load its assets.
 		lvlIndex++;
 		if (lvlIndex >= levels.size()) {
 			lvlIndex = 0;
@@ -45,6 +47,7 @@ public class LevelManager {
 	}
 
 	public void loadLevel(int levelIndex) {
+		// Validate the requested index before replacing the current level.
 		if (levelIndex < 0 || levelIndex >= levels.size())
 			throw new IllegalArgumentException("Invalid level index: " + levelIndex);
 		lvlIndex = levelIndex;
@@ -52,6 +55,7 @@ public class LevelManager {
 	}
 
 	private void loadCurrentLevel() {
+		// Read the selected level's layout and create its gameplay managers.
 		Level newLevel = levels.get(lvlIndex);
 		game.getPlaying().getEnemyManager().loadEnemies(newLevel);
 		game.getPlaying().getPlayer().loadLvlData(newLevel.getLevelData());
@@ -61,6 +65,7 @@ public class LevelManager {
 	}
 
 	private void buildAllLevels() {
+		// Convert each level resource into a playable Level object.
 		BufferedImage[] allLevels = LoadSave.GetAllLevels();
 		for (int i = 0; i < allLevels.length; i++)
 			{
@@ -82,6 +87,7 @@ public class LevelManager {
 	}
 
 	public void draw(Graphics g, int lvlOffset) {
+		// Draw the current level with the camera's horizontal offset.
 		Level currentLevel = levels.get(lvlIndex);
 		for (int j = 0; j < Game.TILES_IN_HEIGHT; j++)
 			for (int i = 0; i < currentLevel.getLevelData()[0].length; i++) {
@@ -106,6 +112,7 @@ public class LevelManager {
 	}
 
 	public void update() {
+		// Update animated content belonging to the current level.
 
 	}
 

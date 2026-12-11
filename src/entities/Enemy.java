@@ -10,6 +10,7 @@ import static utilz.Constants.*;
 
 import main.Game;
 
+/** Shared movement, collision, health, and attack behavior for all enemies. */
 public abstract class Enemy extends Entity {
 	protected int enemyType;
 	protected boolean firstUpdate = true;

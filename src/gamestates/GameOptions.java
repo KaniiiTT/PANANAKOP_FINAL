@@ -7,6 +7,7 @@ import java.awt.event.MouseEvent;
 import main.Game;
 import ui.OptionsScreenUI;
 
+/** State that displays and processes the game's audio and display options. */
 public class GameOptions extends State implements Statemethods {
 	private final OptionsScreenUI optionsUI;
 	private boolean backPressed;

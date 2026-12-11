@@ -13,6 +13,7 @@ import utilz.HelpMethods;
 import utilz.LoadSave;
 import utilz.SoundManager;
 
+/** Main menu state, including animated background and navigation buttons. */
 public class Menu extends State implements Statemethods {
 	private static final float DESIGN_WIDTH = 1280f;
 

@@ -5,6 +5,7 @@ import java.awt.event.MouseEvent;
 import main.Game;
 import ui.MenuButton;
 
+/** Common game reference and menu hit-testing helper for game states. */
 public class State {
 
 	protected Game game;

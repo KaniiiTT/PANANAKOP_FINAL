@@ -30,6 +30,7 @@ import objects.Projectile;
 import objects.Spike;
 import objects.Trap;
 
+/** Collision, path, and entity-factory helpers shared by gameplay systems. */
 public class HelpMethods {
 
 	public static boolean CanMoveHere(float x, float y, float width, float height, int[][] lvlData) {

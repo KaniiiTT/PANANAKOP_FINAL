@@ -6,6 +6,7 @@ import java.awt.geom.Rectangle2D;
 
 import main.Game;
 
+/** Base state and common operations for player and enemy entities. */
 public abstract class Entity {
 
 	protected float x, y;
@@ -29,6 +30,7 @@ public abstract class Entity {
 	}
 
 	protected void drawAttackBox(Graphics g, int xLvlOffset) {
+		// Draw the attack rectangle after applying the camera's horizontal offset.
 		g.setColor(Color.red);
 		g.drawRect((int) (attackBox.x - xLvlOffset), (int) attackBox.y, (int) attackBox.width, (int) attackBox.height);
 	}
@@ -40,6 +42,7 @@ public abstract class Entity {
 	}
 
 	protected void initHitbox(int width, int height) {
+		// Convert the logical hitbox dimensions into the current display scale.
 		hitbox = new Rectangle2D.Float(x, y, (int) (width * Game.SCALE), (int) (height * Game.SCALE));
 	}
 
@@ -56,6 +59,7 @@ public abstract class Entity {
 	}
 
 	public void updateFlash(float dt) {
+		// Reduce the damage flash timer while preventing it from becoming negative.
 		flashTimer = Math.max(0, flashTimer - dt);
 	}
 

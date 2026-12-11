@@ -7,6 +7,7 @@ import utilz.LoadSave;
 import utilz.SoundManager;
 import static utilz.Constants.UI.VolumeButtons.*;
 
+/** Pause-menu slider that converts horizontal mouse position into volume. */
 public class VolumeButton extends PauseButton {
 
 	private BufferedImage[] imgs;

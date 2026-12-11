@@ -9,6 +9,7 @@ import java.awt.geom.Rectangle2D;
 
 import main.Game;
 
+/** Base position, animation, collision, and rendering data for map objects. */
 public class GameObject {
 
 	protected int x, y, objType;

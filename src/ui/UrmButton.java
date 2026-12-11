@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 import utilz.LoadSave;
 import static utilz.Constants.UI.URMButtons.*;
 
+/** Pause-menu button using the shared URM sprite sheet for its visual state. */
 public class UrmButton extends PauseButton {
 	private BufferedImage[] imgs;
 	private int rowIndex, index;

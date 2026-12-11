@@ -2,6 +2,7 @@ package objects;
 
 import main.Game;
 
+/** Static hazard whose adjusted hitbox damages entities that touch it. */
 public class Spike extends GameObject{
 
 	public Spike(int x, int y, int objType) {

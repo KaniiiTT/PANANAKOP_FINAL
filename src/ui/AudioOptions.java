@@ -10,6 +10,7 @@ import java.awt.event.MouseEvent;
 import main.Game;
 import utilz.SoundManager;
 
+/** UI panel containing music/SFX mute controls and the master volume slider. */
 public class AudioOptions {
 
 	private VolumeButton volumeButton;

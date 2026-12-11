@@ -2,6 +2,7 @@ package objects;
 
 import main.Game;
 
+/** Stationary cannon object that animates and can fire projectiles. */
 public class Cannon extends GameObject {
 
 	private int tileY;

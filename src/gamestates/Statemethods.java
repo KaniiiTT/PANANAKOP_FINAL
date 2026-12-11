@@ -4,6 +4,7 @@ import java.awt.Graphics;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 
+/** Lifecycle and input callbacks implemented by interactive game states. */
 public interface Statemethods {
 	public void update();
 

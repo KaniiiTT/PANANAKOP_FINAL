@@ -5,6 +5,7 @@ import java.awt.geom.Rectangle2D;
 import static utilz.Constants.Directions.*;
 import main.Game;
 
+/** Enemy that attacks the player with a short-range crab claw hitbox. */
 public class Alimango extends Enemy {
 	private int attackBoxOffsetX;
 
