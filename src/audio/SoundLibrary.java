@@ -1,7 +1,6 @@
 package audio;
 
 import java.io.BufferedInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -143,8 +142,7 @@ public final class SoundLibrary {
 	}
 
 	private void warnOnce(String id, String why) {
-		if (failed.add(id))
-			System.err.println("[Audio] '" + id + "' " + why + " - playing silence instead.");
+		failed.add(id);
 	}
 
 	public synchronized boolean isCached(String id) {

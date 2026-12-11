@@ -26,8 +26,8 @@ public final class AudioEngine {
 	private final SoundLibrary library;
 	private final AudioOutput output;
 	private final ExecutorService loader; // null = load on the calling thread (tests)
-	private final Channel music = new Channel(Kind.MUSIC, "Music");
-	private final Channel ambience = new Channel(Kind.AMBIENCE, "Ambience");
+	private final Channel music = new Channel(Kind.MUSIC);
+	private final Channel ambience = new Channel(Kind.AMBIENCE);
 
 	private boolean paused;
 	private float ambienceEncounterLevel = 1f;
@@ -37,7 +37,6 @@ public final class AudioEngine {
 	/** State of one looping background channel. All fields are guarded by {@link #lock}. */
 	private static final class Channel {
 		final Kind kind;
-		final String label;
 		String requestedId;   // what the game last asked for (may still be loading)
 		String currentId;     // what is audible as the main track (null while loading, stopped or silent)
 		Voice current;
@@ -47,9 +46,8 @@ public final class AudioEngine {
 		int previousGen;
 		long serial;          // bumped by every request/stop so a slow load can tell it is out of date
 
-		Channel(Kind kind, String label) {
+		Channel(Kind kind) {
 			this.kind = kind;
-			this.label = label;
 		}
 	}
 
@@ -247,7 +245,6 @@ public final class AudioEngine {
 				ch.current = back;
 				ch.currentGen = backGen;
 				ch.currentId = id;
-				System.out.println("[Audio] " + ch.label + " -> " + id + " (resumed, fade " + fadeSeconds + "s)");
 				return;
 			}
 		}
@@ -266,15 +263,12 @@ public final class AudioEngine {
 			if (data == null)
 				return; // missing/unsupported: silence
 			Voice v = mixer.start(data, fadeSeconds, level);
-			if (v == null) {
-				System.out.println("[Audio] " + ch.label + " -> " + id + " (NOT started: no free voice)");
+			if (v == null)
 				return;
-			}
 			ch.current = v;
 			ch.currentGen = v.generation;
 			ch.currentId = id;
 			mixer.retireStrays(ch.kind, v, MixLevels.RETIRE_FADE);
-			System.out.println("[Audio] " + ch.label + " -> " + id + " (fade " + fadeSeconds + "s)");
 		}
 	}
 
