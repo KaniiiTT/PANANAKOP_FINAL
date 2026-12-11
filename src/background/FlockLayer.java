@@ -16,6 +16,7 @@ public abstract class FlockLayer<T extends FlyingCreature> extends AmbientLayer 
     private final Class<T> type;
     private double secondsUntilNextFlock;
 
+    // Initializes this object.
     protected FlockLayer(Class<T> type, double updatesPerSecond, double verticalFactor, double firstDelaySeconds) {
         super(updatesPerSecond, verticalFactor);
         this.type = type;
@@ -28,6 +29,7 @@ public abstract class FlockLayer<T extends FlyingCreature> extends AmbientLayer 
     /** Seconds until the next flock after one has taken off. */
     protected abstract double nextFlockDelay();
 
+    // Performs the flockSize operation.
     protected abstract int flockSize();
 
     /** Height in pixels of the flight line of a flock. */
@@ -37,6 +39,7 @@ public abstract class FlockLayer<T extends FlyingCreature> extends AmbientLayer 
     protected abstract double flockSpeed();
 
     @Override
+    // Handles the spawn operation.
     protected final void spawn() {
         if (!mayLaunch())
             return;
@@ -47,6 +50,7 @@ public abstract class FlockLayer<T extends FlyingCreature> extends AmbientLayer 
         secondsUntilNextFlock = nextFlockDelay();
     }
 
+    // Performs the launchFlock operation.
     private void launchFlock() {
         int count = flockSize();
         int direction = random.nextBoolean() ? 1 : -1;

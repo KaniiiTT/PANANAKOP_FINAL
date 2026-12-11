@@ -11,16 +11,19 @@ public class KeyboardInputs implements KeyListener {
 
 	private GamePanel gamePanel;
 
+	// Initializes this object.
 	public KeyboardInputs(GamePanel gamePanel) {
 		this.gamePanel = gamePanel;
 	}
 
 	@Override
+	// Performs the keyTyped operation.
 	public void keyTyped(KeyEvent e) {
 		// TODO Auto-generated method stub
 	}
 
 	@Override
+	// Performs the keyReleased operation.
 	public void keyReleased(KeyEvent e) {
 		// Forward key-release events to the currently active game state.
 		switch (Gamestate.state) {
@@ -43,6 +46,7 @@ public class KeyboardInputs implements KeyListener {
 	}
 
 	@Override
+	// Performs the keyPressed operation.
 	public void keyPressed(KeyEvent e) {
 		// Route navigation and gameplay key presses according to the active state.
 		switch (Gamestate.state) {

@@ -82,6 +82,7 @@ public class GroundLifeLayer {
     private double playerSpeed; // 0..1, how fast the player is moving sideways
     private double previousPlayerX = Double.NaN;
 
+    // Initializes this object.
     public GroundLifeLayer(DayNightCycle cycle, double updatesPerSecond) {
         this.cycle = cycle;
         this.secondsPerUpdate = 1.0 / updatesPerSecond;
@@ -119,28 +120,34 @@ public class GroundLifeLayer {
         return tile;
     }
 
+    // Performs the random operation.
     Random random() {
         return random;
     }
 
+    // Returns or checks getCycle.
     DayNightCycle getCycle() {
         return cycle;
     }
 
+    // Returns or checks getPlayerX.
     double getPlayerX() {
         return playerX;
     }
 
+    // Returns or checks getPlayerFeetY.
     double getPlayerFeetY() {
         return playerFeetY;
     }
 
+    // Returns or checks isSurface.
     boolean isSurface(int column, int row) {
         return row >= 0 && row < surface.length && column >= 0 && column < surface[row].length && surface[row][column];
     }
 
     // ------------------------------------------------------------------ building the level's plants
 
+    // Handles the build operation.
     private void build(Level level) {
         int[][] data = level.getLevelData();
         builtFrom = data;
@@ -254,6 +261,7 @@ public class GroundLifeLayer {
         }
     }
 
+    // Performs the mix operation.
     private static int mix(int a, int b, float t) {
         int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
         int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
@@ -261,6 +269,7 @@ public class GroundLifeLayer {
         return (r << 16) | (g << 8) | bl;
     }
 
+    // Returns or checks hash.
     private static int hash(int column, int row) {
         int h = column * 374761393 + row * 668265263;
         h = (h ^ (h >>> 13)) * 1274126177;
@@ -283,6 +292,7 @@ public class GroundLifeLayer {
 
     // ------------------------------------------------------------------ update
 
+    // Handles the update operation.
     public void update(Level level, Rectangle2D.Float playerHitbox) {
         if (builtFrom != level.getLevelData())
             build(level);
@@ -326,6 +336,7 @@ public class GroundLifeLayer {
         }
     }
 
+    // Performs the trySpawn operation.
     private void trySpawn() {
         GroundCritter candidate = null;
         int free = 0;
@@ -360,6 +371,7 @@ public class GroundLifeLayer {
         return best;
     }
 
+    // Handles the runLength operation.
     private int runLength(int column, int row) {
         int length = 1;
         for (int c = column - 1; isSurface(c, row); c--)
@@ -371,6 +383,7 @@ public class GroundLifeLayer {
 
     // ------------------------------------------------------------------ draw
 
+    // Handles the draw operation.
     public void draw(Graphics2D g, int cameraX) {
         int from = firstPlantFrom(cameraX - ART_WIDTH * 2);
         int right = cameraX + Game.GAME_WIDTH + ART_WIDTH * 2;
@@ -392,12 +405,14 @@ public class GroundLifeLayer {
     private static final class Raster {
         final int[] px = new int[ART_WIDTH * ART_HEIGHT];
 
+        // Handles the set operation.
         void set(int x, int y, int argb) {
             if (x >= 0 && x < ART_WIDTH && y >= 0 && y < ART_HEIGHT)
                 px[y * ART_WIDTH + x] = argb;
         }
     }
 
+    // Handles the buildFrames operation.
     private void buildFrames() {
         double scale = tile / 32.0;
         for (int kind = 0; kind < KINDS; kind++) {
@@ -436,6 +451,7 @@ public class GroundLifeLayer {
         }
     }
 
+    // Performs the paint operation.
     private static void paint(Raster r, int kind, Random rnd, int[] grass) {
         int cx = ART_WIDTH / 2;
         int base = ART_HEIGHT - 1;
@@ -474,6 +490,7 @@ public class GroundLifeLayer {
         }
     }
 
+    // Performs the blade operation.
     private static void blade(Raster r, int[] grass, int x0, int base, int height, double curve) {
         for (int s = 0; s <= height; s++) {
             double t = s / (double) height;
@@ -486,6 +503,7 @@ public class GroundLifeLayer {
         }
     }
 
+    // Performs the frond operation.
     private static void frond(Raster r, int[] grass, int cx, int base, double angle, int length) {
         double dx = Math.cos(angle);
         double dy = -Math.sin(angle);

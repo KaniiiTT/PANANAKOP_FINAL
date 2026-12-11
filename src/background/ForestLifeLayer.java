@@ -115,6 +115,7 @@ public class ForestLifeLayer extends AmbientLayer {
     }
 
     @Override
+    // Handles the spawn operation.
     protected void spawn() {
         secondsUntilNextLeaf -= dt();
         if (secondsUntilNextLeaf > 0)

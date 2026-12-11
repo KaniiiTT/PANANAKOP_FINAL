@@ -39,6 +39,7 @@ public class IntroCutscene {
 
 		private final String label;
 
+		// Initializes this object.
 		Who(String label) {
 			this.label = label;
 		}
@@ -53,6 +54,7 @@ public class IntroCutscene {
 		private final float duration;
 		private final Runnable begin;
 
+		// Initializes this object.
 		private Step(StepType type, Who who, String text, float duration, Runnable begin) {
 			this.type = type;
 			this.who = who;
@@ -71,16 +73,19 @@ public class IntroCutscene {
 		private Pose forced; // ATTACK etc.; null = idle / walk chosen from movement
 		private float animTime;
 
+		// Performs the moving operation.
 		private boolean moving() {
 			return Math.abs(targetX - x) > 0.002f;
 		}
 
+		// Performs the pose operation.
 		private Pose pose() {
 			if (forced != null)
 				return forced;
 			return moving() ? Pose.WALK : Pose.IDLE;
 		}
 
+		// Performs the force operation.
 		private void force(Pose pose) {
 			if (forced != pose)
 				animTime = 0f;
@@ -93,6 +98,7 @@ public class IntroCutscene {
 		private final BufferedImage[] frames;
 		private final int pad; // transparent native rows under the boots
 
+		// Initializes this object.
 		private Strip(BufferedImage[] frames, int pad) {
 			this.frames = frames;
 			this.pad = pad;
@@ -140,6 +146,7 @@ public class IntroCutscene {
 	private GradientPaint topShade, bottomShade;
 
 	// -------------------------------------------------------------------- API
+	// Returns or checks isActive.
 	public boolean isActive() {
 		return active;
 	}
@@ -165,6 +172,7 @@ public class IntroCutscene {
 		nextStep();
 	}
 
+	// Handles the update operation.
 	public void update(float dt) {
 		if (!active)
 			return;
@@ -220,6 +228,7 @@ public class IntroCutscene {
 		}
 	}
 
+	// Performs the keyPressed operation.
 	public void keyPressed(KeyEvent e) {
 		switch (e.getKeyCode()) {
 		case KeyEvent.VK_SPACE:
@@ -234,6 +243,7 @@ public class IntroCutscene {
 		}
 	}
 
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		if (e.getButton() == MouseEvent.BUTTON1)
 			advance();
@@ -262,6 +272,7 @@ public class IntroCutscene {
 	}
 
 	// ----------------------------------------------------------------- script
+	// Handles the buildScript operation.
 	private void buildScript() {
 		steps.clear();
 		final float w = 1f;
@@ -340,14 +351,17 @@ public class IntroCutscene {
 		steps.add(step(StepType.FADE_OUT, null, "", 1.1f, null));
 	}
 
+	// Performs the step operation.
 	private static Step step(StepType type, Who who, String text, float duration, Runnable begin) {
 		return new Step(type, who, text, duration, begin);
 	}
 
+	// Performs the line operation.
 	private static Step line(Who who, String text, Runnable begin) {
 		return new Step(StepType.LINE, who, text, 0f, begin);
 	}
 
+	// Performs the nextStep operation.
 	private void nextStep() {
 		stepIndex++;
 		if (stepIndex >= steps.size()) {
@@ -363,6 +377,7 @@ public class IntroCutscene {
 			step.begin.run();
 	}
 
+	// Performs the finish operation.
 	private void finish() {
 		if (!active)
 			return;
@@ -372,6 +387,7 @@ public class IntroCutscene {
 	}
 
 	// ----------------------------------------------------------------- actors
+	// Handles the resetActors operation.
 	private void resetActors() {
 		magellan.x = magellan.targetX = -0.16f;
 		magellan.faceRight = true;
@@ -387,6 +403,7 @@ public class IntroCutscene {
 		hero.visible = false; // appears after the cut to Mactan
 	}
 
+	// Performs the anyoneWalking operation.
 	private boolean anyoneWalking() {
 		if (hero.moving() || magellan.moving())
 			return true;
@@ -396,6 +413,7 @@ public class IntroCutscene {
 		return false;
 	}
 
+	// Handles the updateActors operation.
 	private void updateActors(float dt) {
 		moveActor(hero, dt, 1.0f);
 		moveActor(magellan, dt, 1.0f);
@@ -403,6 +421,7 @@ public class IntroCutscene {
 			moveActor(guards[i], dt, 1.0f);
 	}
 
+	// Handles the moveActor operation.
 	private void moveActor(Actor a, float dt, float speedScale) {
 		a.animTime += dt;
 		if (!a.moving())
@@ -420,6 +439,7 @@ public class IntroCutscene {
 	}
 
 	// ---------------------------------------------------------------- sprites
+	// Handles the loadSprites operation.
 	private void loadSprites() {
 		if (magellanIdle != null)
 			return;
@@ -461,6 +481,7 @@ public class IntroCutscene {
 		return new Strip(frames.toArray(new BufferedImage[0]), boots(frames.get(0)));
 	}
 
+	// Returns or checks isBlank.
 	private static boolean isBlank(BufferedImage image) {
 		for (int y = 0; y < image.getHeight(); y++)
 			for (int x = 0; x < image.getWidth(); x++)
@@ -520,6 +541,7 @@ public class IntroCutscene {
 	}
 
 	// ------------------------------------------------------------------ draw
+	// Handles the draw operation.
 	public void draw(Graphics graphics) {
 		if (!active)
 			return;
@@ -548,12 +570,14 @@ public class IntroCutscene {
 		g.dispose();
 	}
 
+	// Handles the drawWarmLight operation.
 	private void drawWarmLight(Graphics2D g) {
 		// A faint dawn tint over the scene, drawn under the actors so they keep their own colors.
 		g.setColor(new Color(255, 196, 120, 22));
 		g.fillRect(0, 0, Game.GAME_WIDTH, Game.GAME_HEIGHT);
 	}
 
+	// Handles the drawShade operation.
 	private void drawShade(Graphics2D g) {
 		int band = Math.round(Game.GAME_HEIGHT * 0.22f);
 		if (band != lastGradientHeight) {
@@ -568,6 +592,7 @@ public class IntroCutscene {
 		g.fillRect(0, Game.GAME_HEIGHT - band, Game.GAME_WIDTH, band);
 	}
 
+	// Handles the drawActors operation.
 	private void drawActors(Graphics2D g) {
 		for (int i = guards.length - 1; i >= 0; i--)
 			drawGuard(g, guards[i], i);
@@ -575,6 +600,7 @@ public class IntroCutscene {
 		drawHero(g);
 	}
 
+	// Handles the drawHero operation.
 	private void drawHero(Graphics2D g) {
 		if (!hero.visible)
 			return;
@@ -601,6 +627,7 @@ public class IntroCutscene {
 		player.renderPose(g, state, frame, hero.x * Game.GAME_WIDTH, floorY, hero.faceRight);
 	}
 
+	// Handles the drawMagellan operation.
 	private void drawMagellan(Graphics2D g) {
 		Strip strip = magellan.moving() ? magellanWalk : magellanIdle;
 		float frameTime = magellan.moving() ? WALK_FRAME * 1.3f : IDLE_FRAME * 1.6f;
@@ -608,6 +635,7 @@ public class IntroCutscene {
 		drawStrip(g, strip, frame, magellan.x, strip.frames[0].getWidth() / 2f, magellan.faceRight);
 	}
 
+	// Handles the drawGuard operation.
 	private void drawGuard(Graphics2D g, Actor guard, int index) {
 		Pose pose = guard.pose();
 		Strip strip = pose == Pose.WALK ? guardWalk : pose == Pose.ATTACK ? guardAttack : guardIdle;
@@ -617,6 +645,7 @@ public class IntroCutscene {
 		drawStrip(g, strip, frame, guard.x, guardAnchorX, guard.faceRight);
 	}
 
+	// Handles the drawStrip operation.
 	private void drawStrip(Graphics2D g, Strip strip, int frame, float screenFraction, float anchorNative,
 			boolean faceRight) {
 		BufferedImage image = strip.frames[frame];
@@ -635,6 +664,7 @@ public class IntroCutscene {
 	}
 
 	// ------------------------------------------------------------- title card
+	// Handles the drawTitleCard operation.
 	private void drawTitleCard(Graphics2D g, Step step) {
 		float t = stepTime;
 		float alpha = Math.min(1f, Math.min(t / 0.8f, (step.duration - t) / 0.8f));
@@ -658,6 +688,7 @@ public class IntroCutscene {
 		g.setComposite(AlphaComposite.SrcOver);
 	}
 
+	// Handles the drawCentered operation.
 	private static void drawCentered(Graphics2D g, String text, int cx, int baseline, Color color) {
 		FontMetrics fm = g.getFontMetrics();
 		int x = cx - fm.stringWidth(text) / 2;
@@ -668,6 +699,7 @@ public class IntroCutscene {
 	}
 
 	// --------------------------------------------------------------- dialogue
+	// Handles the drawDialogue operation.
 	private void drawDialogue(Graphics2D g, Step step) {
 		int boxW = Math.round(Game.GAME_WIDTH * 0.78f);
 		int boxH = Math.round(boxW * dialogBox.getHeight() / (float) dialogBox.getWidth());
@@ -771,6 +803,7 @@ public class IntroCutscene {
 		layoutWidth = width;
 	}
 
+	// Performs the wrap operation.
 	private static List<String> wrap(String text, FontMetrics fm, int width) {
 		List<String> lines = new ArrayList<>();
 		StringBuilder current = new StringBuilder();
@@ -788,6 +821,7 @@ public class IntroCutscene {
 		return lines;
 	}
 
+	// Handles the drawSkipHint operation.
 	private void drawSkipHint(Graphics2D g) {
 		Font font = new Font(Font.SANS_SERIF, Font.BOLD, Math.max(10, Math.round(12 * Game.SCALE)));
 		g.setFont(font);

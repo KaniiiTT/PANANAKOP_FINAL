@@ -47,6 +47,7 @@ public class PauseOverlay {
 	private boolean sfxPressed;
 	private boolean sliderPressed;
 
+	// Initializes this object.
 	public PauseOverlay(Playing playing) {
 		this.playing = playing;
 		int centerX = Game.GAME_WIDTH / 2;
@@ -55,19 +56,24 @@ public class PauseOverlay {
 		resumeButton = new MenuButton(centerX, sy(586), "resume", Gamestate.PLAYING, buttonScale);
 	}
 
+	// Performs the rect operation.
 	private Rectangle rect(int x, int y, int width, int height) {
 		return new Rectangle(sx(x), sy(y), sx(width), sy(height));
 	}
 
+	// Performs the sx operation.
 	private int sx(int value) { return Math.round(value * scaleX); }
+	// Performs the sy operation.
 	private int sy(int value) { return Math.round(value * scaleY); }
 
+	// Handles the update operation.
 	public void update() {
 		menuButton.update();
 		restartButton.update();
 		resumeButton.update();
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics graphics) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		g.setColor(new Color(13, 20, 34, 155));
@@ -102,10 +108,12 @@ public class PauseOverlay {
 		g.dispose();
 	}
 
+	// Handles the drawAsset operation.
 	private void drawAsset(Graphics2D g, BufferedImage image, int x, int y, int width, int height) {
 		g.drawImage(image, sx(x), sy(y), sx(width), sy(height), null);
 	}
 
+	// Handles the drawSpeaker operation.
 	private void drawSpeaker(Graphics graphics, Rectangle bounds, boolean muted) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		g.translate(bounds.x, bounds.y);
@@ -126,11 +134,13 @@ public class PauseOverlay {
 		g.dispose();
 	}
 
+	// Performs the mouseDragged operation.
 	public void mouseDragged(MouseEvent e) {
 		if (sliderPressed)
 			setVolume(toUiPoint(e).x);
 	}
 
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		if (isIn(e, menuButton)) menuButton.setMousePressed(true);
 		else if (isIn(e, restartButton)) restartButton.setMousePressed(true);
@@ -144,6 +154,7 @@ public class PauseOverlay {
 		}
 	}
 
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
 		if (isIn(e, menuButton) && menuButton.isMousePressed()) {
 			Gamestate.state = Gamestate.MENU;
@@ -166,12 +177,14 @@ public class PauseOverlay {
 		resumeButton.resetBools();
 	}
 
+	// Performs the mouseMoved operation.
 	public void mouseMoved(MouseEvent e) {
 		menuButton.setMouseOver(isIn(e, menuButton));
 		restartButton.setMouseOver(isIn(e, restartButton));
 		resumeButton.setMouseOver(isIn(e, resumeButton));
 	}
 
+	// Handles the setVolume operation.
 	private void setVolume(int mouseX) {
 		int start = sx(492);
 		int end = sx(492 + 296);
@@ -179,10 +192,12 @@ public class PauseOverlay {
 		SoundManager.setVolume(Math.max(0f, Math.min(1f, volume)));
 	}
 
+	// Returns or checks isIn.
 	private boolean isIn(MouseEvent e, MenuButton button) {
 		return button.getBounds().contains(toUiPoint(e));
 	}
 
+	// Performs the toUiPoint operation.
 	private Point toUiPoint(MouseEvent e) {
 		float offsetX = (1f - CONTENT_SCALE) * Game.GAME_WIDTH / 2f;
 		float offsetY = (1f - CONTENT_SCALE) * Game.GAME_HEIGHT / 2f;

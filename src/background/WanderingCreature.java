@@ -24,6 +24,7 @@ public abstract class WanderingCreature extends AmbientCreature {
     private double targetHeading;
     private double secondsUntilTurn;
 
+    // Initializes this object.
     protected WanderingCreature(double parallaxFactor, double secondsPerUpdate, Random random, double speed,
             double minY, double maxY) {
         super(parallaxFactor, true, secondsPerUpdate);
@@ -41,6 +42,7 @@ public abstract class WanderingCreature extends AmbientCreature {
     protected abstract void animate();
 
     @Override
+    // Handles the update operation.
     public final void update() {
         secondsUntilTurn -= dt();
         if (secondsUntilTurn <= 0) {

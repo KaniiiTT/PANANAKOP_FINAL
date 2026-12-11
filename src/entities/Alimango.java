@@ -9,17 +9,20 @@ import main.Game;
 public class Alimango extends Enemy {
 	private int attackBoxOffsetX;
 
+	// Initializes this object.
 	public Alimango(float x, float y) {
 		super(x, y, CRABBY_WIDTH, CRABBY_HEIGHT, CRABBY);
 		initHitbox(22, 19);
 		initAttackBox();
 	}
 
+	// Handles the initAttackBox operation.
 	private void initAttackBox() {
 		attackBox = new Rectangle2D.Float(x, y, (int) (82 * Game.SCALE), (int) (19 * Game.SCALE));
 		attackBoxOffsetX = (int) (Game.SCALE * 30);
 	}
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		updateAttackCooldown();
 		updateBehavior(lvlData, player);
@@ -27,11 +30,13 @@ public class Alimango extends Enemy {
 		updateAttackBox();
 	}
 
+	// Handles the updateAttackBox operation.
 	private void updateAttackBox() {
 		attackBox.x = hitbox.x - attackBoxOffsetX;
 		attackBox.y = hitbox.y;
 	}
 
+	// Handles the updateBehavior operation.
 	private void updateBehavior(int[][] lvlData, Player player) {
 		if (firstUpdate)
 			firstUpdateCheck(lvlData);
@@ -64,12 +69,14 @@ public class Alimango extends Enemy {
 		}
 	}
 
+	// Performs the flipX operation.
 	public int flipX() {
 		if (walkDir == RIGHT)
 			return width;
 		return 0;
 	}
 
+	// Performs the flipW operation.
 	public int flipW() {
 		if (walkDir == RIGHT)
 			return -1;

@@ -18,6 +18,7 @@ public final class TerrainProfile {
     private final int[][] sourceLevelData;
     private final int[] surfaceRows;
 
+    // Initializes this object.
     TerrainProfile(int[][] sourceLevelData, int[] surfaceRows) {
         this.sourceLevelData = sourceLevelData;
         this.surfaceRows = surfaceRows;
@@ -44,6 +45,7 @@ public final class TerrainProfile {
         return buildClip(cameraX, tileSize, viewWidth, viewHeight, false);
     }
 
+    // Handles the buildClip operation.
     private Shape buildClip(int cameraX, int tileSize, int viewWidth, int viewHeight, boolean above) {
         Path2D.Float path = new Path2D.Float(Path2D.WIND_NON_ZERO);
         int firstColumn = Math.floorDiv(cameraX, tileSize);

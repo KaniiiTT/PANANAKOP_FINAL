@@ -15,6 +15,7 @@ public class GamePanel extends JPanel {
 	private MouseInputs mouseInputs;
 	private Game game;
 
+	// Initializes this object.
 	public GamePanel(Game game) {
 		// Register keyboard and mouse listeners on the drawing surface.
 		mouseInputs = new MouseInputs(this);
@@ -27,23 +28,27 @@ public class GamePanel extends JPanel {
 		addMouseMotionListener(mouseInputs);
 	}
 
+	// Handles the setPanelSize operation.
 	private void setPanelSize() {
 		// Keep Swing's preferred size aligned with the scaled game resolution.
 		Dimension size = new Dimension(GAME_WIDTH, GAME_HEIGHT);
 		setPreferredSize(size);
 	}
 
+	// Handles the updateGame operation.
 	public void updateGame() {
 		// Reserved hook for panel-specific updates; the Game loop owns updates.
 
 	}
 
+	// Performs the paintComponent operation.
 	public void paintComponent(Graphics g) {
 		// Clear the old frame before drawing the current game state.
 		super.paintComponent(g);
 		game.render(g);
 	}
 
+	// Returns or checks getGame.
 	public Game getGame() {
 		return game;
 	}

@@ -59,6 +59,7 @@ public class LoadSave {
 	public static final String DEATH_SCREEN = "death_screen.png";
 	public static final String OPTIONS_MENU = "options_background.png";
 
+	// Initializes this object.
 	public static BufferedImage GetSpriteAtlas(String fileName) {
 		try (InputStream is = openResource(fileName)) {
 			BufferedImage image = ImageIO.read(is);
@@ -71,6 +72,7 @@ public class LoadSave {
 		}
 	}
 
+	// Handles the openResource operation.
 	private static InputStream openResource(String fileName) throws IOException {
 		InputStream classpathStream = LoadSave.class.getResourceAsStream("/" + fileName);
 		if (classpathStream != null)
@@ -82,6 +84,7 @@ public class LoadSave {
 		return Files.newInputStream(resourcePath);
 	}
 
+	// Handles the findProjectResource operation.
 	private static Path findProjectResource(String fileName) {
 		Path startDirectory = Paths.get("").toAbsolutePath().normalize();
 		Path directory = startDirectory;
@@ -109,6 +112,7 @@ public class LoadSave {
 		return Paths.get("res", fileName);
 	}
 
+	// Initializes this object.
 	public static Path GetProjectRoot() {
 		Path startDirectory = Paths.get("").toAbsolutePath().normalize();
 		Path directory = startDirectory;
@@ -135,6 +139,7 @@ public class LoadSave {
 		throw new IllegalStateException("Unable to find the game project (expected src/ and res/).");
 	}
 
+	// Initializes this object.
 	public static List<String> GetModernBlockMaterials() {
 		Path blocksDirectory = GetProjectRoot().resolve(MODERN_ASSETS_DIRECTORY).resolve("blocks");
 		if (!Files.isDirectory(blocksDirectory))
@@ -151,6 +156,7 @@ public class LoadSave {
 		}
 	}
 
+	// Initializes this object.
 	public static List<Path> GetModernBlockTiles(String material) {
 		Path root = GetProjectRoot();
 		Path tilesDirectory = root.resolve(MODERN_ASSETS_DIRECTORY)
@@ -170,6 +176,7 @@ public class LoadSave {
 		}
 	}
 
+	// Initializes this object.
 	public static BufferedImage GetTrapSpriteStrip(String fileName) {
 		Path trapDirectory = GetProjectRoot().resolve(MODERN_ASSETS_DIRECTORY).resolve("traps").normalize();
 		Path imagePath = trapDirectory.resolve(fileName).normalize();
@@ -186,6 +193,7 @@ public class LoadSave {
 		}
 	}
 
+	// Initializes this object.
 	public static BufferedImage[][] GetModernLevelTiles(int levelNumber, int width, int height) {
 		BufferedImage[][] tiles = new BufferedImage[height][width];
 		Path levelDirectory = findProjectLevelDirectory();
@@ -240,6 +248,7 @@ public class LoadSave {
 		return tiles;
 	}
 
+	// Initializes this object.
 	public static List<LevelDecoration> GetLevelDecorations(int levelNumber) {
 		Path levelDirectory = findProjectLevelDirectory();
 		if (levelDirectory == null)
@@ -280,6 +289,7 @@ public class LoadSave {
 		return decorations;
 	}
 
+	// Initializes this object.
 	public static BufferedImage[] GetAllLevels() {
 		URL url = LoadSave.class.getResource("/lvls");
 		Path levelDirectory = null;
@@ -327,6 +337,7 @@ public class LoadSave {
 		return images;
 	}
 
+	// Handles the findProjectLevelDirectory operation.
 	private static Path findProjectLevelDirectory() {
 		Path startDirectory = Paths.get("").toAbsolutePath().normalize();
 		Path directory = startDirectory;
@@ -351,6 +362,7 @@ public class LoadSave {
 		}
 	}
 
+	// Returns or checks containsLevelFiles.
 	private static boolean containsLevelFiles(Path directory) {
 		if (!Files.isDirectory(directory))
 			return false;

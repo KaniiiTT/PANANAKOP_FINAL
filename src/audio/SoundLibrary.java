@@ -26,6 +26,7 @@ public final class SoundLibrary {
 		private static final long serialVersionUID = 1L;
 
 		@Override
+		// Handles the removeEldestEntry operation.
 		protected boolean removeEldestEntry(Map.Entry<String, SoundData> eldest) {
 			return size() > MUSIC_CACHE_SIZE;
 		}
@@ -35,10 +36,12 @@ public final class SoundLibrary {
 	private final java.util.concurrent.ConcurrentHashMap<String, SoundData> ready = new java.util.concurrent.ConcurrentHashMap<>();
 	private int decodeCount;
 
+	// Initializes this object.
 	public SoundLibrary(AudioManifest manifest) {
 		this.manifest = manifest;
 	}
 
+	// Performs the manifest operation.
 	public AudioManifest manifest() {
 		return manifest;
 	}
@@ -73,6 +76,7 @@ public final class SoundLibrary {
 		return ready.get(id);
 	}
 
+	// Performs the decode operation.
 	private SoundData decode(AudioManifest.Entry entry) {
 		String path = entry.resourcePath();
 		try (InputStream raw = ResourceLocator.open(path)) {
@@ -125,6 +129,7 @@ public final class SoundLibrary {
 		return entry.volumeDb;
 	}
 
+	// Performs the ambienceTrimDb operation.
 	static float ambienceTrimDb(short[] samples) {
 		double sum = 0;
 		int peak = 1;
@@ -141,10 +146,12 @@ public final class SoundLibrary {
 		return (float) Math.max(-12.0, Math.min(12.0, trim));
 	}
 
+	// Performs the warnOnce operation.
 	private void warnOnce(String id, String why) {
 		failed.add(id);
 	}
 
+	// Returns or checks isCached.
 	public synchronized boolean isCached(String id) {
 		return cache.containsKey(id) || musicCache.containsKey(id);
 	}

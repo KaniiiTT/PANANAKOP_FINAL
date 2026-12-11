@@ -16,6 +16,7 @@ public class VolumeButton extends PauseButton {
 	private boolean mouseOver, mousePressed;
 	private int buttonX, minX, maxX;
 
+	// Initializes this object.
 	public VolumeButton(int x, int y, int width, int height) {
 		super(x + width / 2, y, VOLUME_WIDTH, height);
 		bounds.x -= VOLUME_WIDTH / 2;
@@ -28,6 +29,7 @@ public class VolumeButton extends PauseButton {
 		setVolume(SoundManager.getVolume());
 	}
 
+	// Handles the loadImgs operation.
 	private void loadImgs() {
 		BufferedImage temp = LoadSave.GetSpriteAtlas(LoadSave.VOLUME_BUTTONS);
 		imgs = new BufferedImage[3];
@@ -38,6 +40,7 @@ public class VolumeButton extends PauseButton {
 		
 	}
 
+	// Handles the update operation.
 	public void update() {
 		index = 0;
 		if (mouseOver)
@@ -47,6 +50,7 @@ public class VolumeButton extends PauseButton {
 
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g) {
 
 		g.drawImage(slider, x, y, width, height, null);
@@ -54,6 +58,7 @@ public class VolumeButton extends PauseButton {
 
 	}
 
+	// Performs the changeX operation.
 	public void changeX(int x) {
 		if (x < minX)
 			buttonX = minX;
@@ -67,28 +72,34 @@ public class VolumeButton extends PauseButton {
 
 	}
 
+	// Handles the setVolume operation.
 	public void setVolume(float volume) {
 		buttonX = minX + Math.round(Math.max(0f, Math.min(1f, volume)) * (maxX - minX));
 		bounds.x = buttonX - VOLUME_WIDTH / 2;
 	}
 
+	// Handles the resetBools operation.
 	public void resetBools() {
 		mouseOver = false;
 		mousePressed = false;
 	}
 
+	// Returns or checks isMouseOver.
 	public boolean isMouseOver() {
 		return mouseOver;
 	}
 
+	// Handles the setMouseOver operation.
 	public void setMouseOver(boolean mouseOver) {
 		this.mouseOver = mouseOver;
 	}
 
+	// Returns or checks isMousePressed.
 	public boolean isMousePressed() {
 		return mousePressed;
 	}
 
+	// Handles the setMousePressed operation.
 	public void setMousePressed(boolean mousePressed) {
 		this.mousePressed = mousePressed;
 	}

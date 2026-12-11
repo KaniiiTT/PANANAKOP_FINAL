@@ -25,6 +25,7 @@ public class Leaf extends AmbientCreature {
     private double startY;
     private double fallDistance;
 
+    // Initializes this object.
     public Leaf(double parallaxFactor, double secondsPerUpdate) {
         super(parallaxFactor, true, secondsPerUpdate);
     }
@@ -49,6 +50,7 @@ public class Leaf extends AmbientCreature {
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         swayPhase += swayRate * dt();
         moveBy(windSpeed * dt(), fallSpeed * dt());
@@ -57,6 +59,7 @@ public class Leaf extends AmbientCreature {
     }
 
     @Override
+    // Handles the render operation.
     protected void render(Graphics2D g, int screenX, int screenY) {
         double travelled = getY() - startY;
         double fade = Math.min(1.0, Math.min(travelled / FADE_IN_PIXELS, (1.0 - travelled / fallDistance) / FADE_OUT_SHARE));

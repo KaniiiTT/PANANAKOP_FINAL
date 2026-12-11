@@ -7,6 +7,7 @@ import mapEditor.MapEditor;
 /** Application entry point for launching the game or map editor. */
 public class MainClass {
 	
+	// Performs the main operation.
 	public static void main(String[] args) {
 		// Use the first command-line argument to select the map editor instead of the game.
 		if (args.length > 0 && "--editor".equalsIgnoreCase(args[0])) {

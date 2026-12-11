@@ -13,11 +13,13 @@ import main.Game;
 public class MoodTintLayer implements BackgroundLayer {
     private final DayNightCycle cycle;
 
+    // Initializes this object.
     public MoodTintLayer(DayNightCycle cycle) {
         this.cycle = cycle;
     }
 
     @Override
+    // Handles the draw operation.
     public void draw(Graphics2D g, int cameraX) {
         Color tint = cycle.getTint();
         if (tint.getAlpha() == 0)

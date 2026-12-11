@@ -23,10 +23,12 @@ abstract class GroundCritter {
     protected int facing = 1; // 1 = looking right, -1 = looking left
     protected double alpha = 1;
 
+    // Initializes this object.
     protected GroundCritter(GroundLifeLayer world) {
         this.world = world;
     }
 
+    // Returns or checks isActive.
     boolean isActive() {
         return active;
     }
@@ -46,6 +48,7 @@ abstract class GroundCritter {
         begin();
     }
 
+    // Performs the begin operation.
     protected abstract void begin();
 
     /** One step of behaviour; {@code dt} is in seconds. */
@@ -69,11 +72,13 @@ abstract class GroundCritter {
         return result;
     }
 
+    // Handles the update operation.
     void update(double dt) {
         if (active)
             act(dt);
     }
 
+    // Handles the draw operation.
     void draw(Graphics2D g, int cameraX) {
         if (!active || alpha <= 0.01)
             return;
@@ -95,6 +100,7 @@ abstract class GroundCritter {
         return world.isSurface((int) Math.floor(worldX / tile), (int) Math.round(feetY / tile));
     }
 
+    // Handles the playerNear operation.
     protected boolean playerNear(double tilesAway) {
         int tile = world.getTileSize();
         return Math.abs(world.getPlayerX() - x) < tilesAway * tile

@@ -23,6 +23,7 @@ public class Pollen extends AmbientCreature {
     private double bobPhase;
     private double twinklePhase;
 
+    // Initializes this object.
     public Pollen(Color[] brightness, int size, double parallaxFactor, double secondsPerUpdate, Random random,
             double minY, double maxY) {
         super(parallaxFactor, true, secondsPerUpdate);
@@ -42,6 +43,7 @@ public class Pollen extends AmbientCreature {
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         bobPhase += bobRate * dt();
         twinklePhase += twinkleRate * dt();
@@ -52,6 +54,7 @@ public class Pollen extends AmbientCreature {
     }
 
     @Override
+    // Handles the render operation.
     protected void render(Graphics2D g, int screenX, int screenY) {
         double twinkle = 0.5 + 0.5 * Math.sin(twinklePhase);
         g.setColor(brightness[(int) Math.round(twinkle * (brightness.length - 1))]);

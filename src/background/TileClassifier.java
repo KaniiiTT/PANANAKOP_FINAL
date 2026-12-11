@@ -21,10 +21,12 @@ public class TileClassifier {
             30, 31, 33, 34, 35,
             36, 37, 38, 39);
 
+    // Returns or checks isSolid.
     public boolean isSolid(int[][] levelData, int column, int row) {
         return HelpMethods.IsTileSolid(column, row, levelData);
     }
 
+    // Returns or checks isWalkableSurface.
     public boolean isWalkableSurface(int tileValue) {
         return GRASS_TOPPED.contains(tileValue);
     }

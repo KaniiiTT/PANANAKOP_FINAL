@@ -24,6 +24,7 @@ public abstract class TiledBackgroundLayer implements BackgroundLayer {
     private double verticalFactor;
     private int verticalOffset;
 
+    // Initializes this object.
     protected TiledBackgroundLayer(BufferedImage source, double parallaxFactor, int verticalOffset) {
         this(source, parallaxFactor, verticalOffset, 0.0);
     }
@@ -126,6 +127,7 @@ public abstract class TiledBackgroundLayer implements BackgroundLayer {
     }
 
     @Override
+    // Handles the draw operation.
     public final void draw(Graphics2D g, int cameraX) {
         double position = horizontalPosition(cameraX);
         double wrapped = position - Math.floor(position / tileWidth) * tileWidth;
@@ -187,11 +189,13 @@ public abstract class TiledBackgroundLayer implements BackgroundLayer {
         return image;
     }
 
+    // Returns or checks getTileWidth.
     protected final int getTileWidth() {
         return tileWidth;
     }
 
     @Override
+    // Returns or checks getVerticalFactor.
     public double getVerticalFactor() {
         return verticalFactor;
     }
@@ -201,18 +205,22 @@ public abstract class TiledBackgroundLayer implements BackgroundLayer {
         return 1.0;
     }
 
+    // Returns or checks getParallaxFactor.
     public double getParallaxFactor() {
         return parallaxFactor;
     }
 
+    // Handles the setParallaxFactor operation.
     public void setParallaxFactor(double parallaxFactor) {
         this.parallaxFactor = Math.max(0.0, parallaxFactor);
     }
 
+    // Returns or checks getVerticalOffset.
     public int getVerticalOffset() {
         return verticalOffset;
     }
 
+    // Handles the setVerticalOffset operation.
     public void setVerticalOffset(int verticalOffset) {
         this.verticalOffset = verticalOffset;
     }

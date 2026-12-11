@@ -47,6 +47,7 @@ public final class AudioManifest {
 
 	private final Map<String, Entry> entries = new HashMap<>();
 
+	// Handles the load operation.
 	public static AudioManifest load() {
 		AudioManifest m = new AudioManifest();
 		try (InputStream in = ResourceLocator.open(MANIFEST_PATH)) {
@@ -82,22 +83,27 @@ public final class AudioManifest {
 		}
 	}
 
+	// Performs the num operation.
 	private static double num(Object o, double fallback) {
 		return o instanceof Number ? ((Number) o).doubleValue() : fallback;
 	}
 
+	// Returns or checks get.
 	public Entry get(String id) {
 		return entries.get(id);
 	}
 
+	// Returns or checks contains.
 	public boolean contains(String id) {
 		return entries.containsKey(id);
 	}
 
+	// Performs the size operation.
 	public int size() {
 		return entries.size();
 	}
 
+	// Performs the all operation.
 	public Iterable<Entry> all() {
 		return entries.values();
 	}

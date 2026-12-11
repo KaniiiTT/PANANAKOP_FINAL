@@ -113,6 +113,7 @@ public class MagellanImproved extends Boss {
 
 	/** Toggle with MagellanImproved.toggleDebug() (hook it to your existing debug key). */
 	public static boolean DEBUG_DRAW = false;
+	// Performs the toggleDebug operation.
 	public static void toggleDebug() { DEBUG_DRAW = !DEBUG_DRAW; }
 	// ==========================================================================
 
@@ -132,6 +133,7 @@ public class MagellanImproved extends Boss {
 		final int frameTicks, pauseFrame, telegraphTicks, weight;
 		final float maxRangeTiles;
 
+		// Initializes this object.
 		Attack(String sheet, int frameTicks, int pauseFrame, int telegraphTicks, int weight, float maxRangeTiles) {
 			this.sheet = sheet; this.frameTicks = frameTicks; this.pauseFrame = pauseFrame;
 			this.telegraphTicks = telegraphTicks; this.weight = weight; this.maxRangeTiles = maxRangeTiles;
@@ -161,6 +163,7 @@ public class MagellanImproved extends Boss {
 	private int[][] data;
 	private Rectangle2D.Float debugAttackBox;
 
+	// Initializes this object.
 	public MagellanImproved(float x, float y) {
 		super(x, y, BODY_WIDTH, BODY_HEIGHT, MAGELLAN_IMPROVED);
 		initHitbox(BODY_WIDTH, BODY_HEIGHT);
@@ -172,6 +175,7 @@ public class MagellanImproved extends Boss {
 	}
 
 	@Override
+	// Returns or checks getBossName.
 	public String getBossName() {
 		return "Ferdinand Magellan";
 	}
@@ -194,6 +198,7 @@ public class MagellanImproved extends Boss {
 		if (state != DEAD) anim.tick();
 	}
 
+	// Performs the logic operation.
 	private void logic(Player player) {
 		if (state == DEAD) { updateDeath(); return; }
 		if (transitioning) { updateTransition(); return; }
@@ -228,14 +233,22 @@ public class MagellanImproved extends Boss {
 		loop(idleKey(), IDLE_TICKS);
 	}
 
+	// Performs the idleKey operation.
 	private String idleKey() { return phase == 2 ? "p2idle" : "idle"; }
+	// Performs the interruptKey operation.
 	private String interruptKey() { return phase == 2 ? "p2interrupt" : "interrupt"; }
+	// Performs the centerX operation.
 	private float centerX() { return hitbox.x + hitbox.width / 2f; }
+	// Performs the facingRight operation.
 	private boolean facingRight() { return walkDir == RIGHT; }
+	// Performs the dir operation.
 	private float dir() { return facingRight() ? 1f : -1f; }
+	// Performs the faceTarget operation.
 	private void faceTarget() { walkDir = playerCenterX >= centerX() ? RIGHT : LEFT; }
+	// Handles the attackCooldown operation.
 	private int attackCooldown() { return Math.round(ATTACK_COOLDOWN * (phase == 2 ? PHASE2_COOLDOWN_MULT : 1f)); }
 
+	// Handles the updateIdle operation.
 	private void updateIdle() {
 		if (Math.abs(playerCenterX - centerX()) > ENGAGE_RANGE_TILES * Game.TILES_SIZE) {
 			faceTarget(); // walking turns him; attacks only turn in CHOOSE_ATTACK
@@ -304,6 +317,7 @@ public class MagellanImproved extends Boss {
 		startAttack(pick);
 	}
 
+	// Performs the refillAttackQueue operation.
 	private void refillAttackQueue() {
 		Attack[] pattern = phase == 1 ? PHASE1_PATTERN : PHASE2_PATTERN;
 		for (Attack attack : pattern)
@@ -326,11 +340,13 @@ public class MagellanImproved extends Boss {
 		return pool[0];
 	}
 
+	// Performs the weightOf operation.
 	private int weightOf(Attack a, float dist) {
 		boolean tooManyInRow = a == previousAttack && (a == Attack.CANNON || sameCount >= MAX_SAME_IN_ROW);
 		return tooManyInRow || dist > a.maxRangeTiles * Game.TILES_SIZE ? 0 : a.weight;
 	}
 
+	// Handles the startAttack operation.
 	private void startAttack(Attack a) {
 		attack = a;
 		clearAttackState();
@@ -345,6 +361,7 @@ public class MagellanImproved extends Boss {
 		debugAttackBox = null;
 	}
 
+	// Handles the updateTelegraph operation.
 	private void updateTelegraph() {
 		stateTicks++;
 		if (attack == Attack.RAPIER && stateTicks <= RAPIER_BACKSTEP_TICKS) moveForward(-RAPIER_BACKSTEP_SPEED * Game.SCALE);
@@ -413,6 +430,7 @@ public class MagellanImproved extends Boss {
 		if (window > 0) tryHit(player, frontBox(reach), dmg);
 	}
 
+	// Handles the playAttackSound operation.
 	private void playAttackSound(Attack attack, int window) {
 		if (attack == Attack.DASH) {
 			EnemySound[] dash = { EnemySound.MAG_DASH_1, EnemySound.MAG_DASH_2, EnemySound.MAG_DASH_3 };
@@ -430,21 +448,26 @@ public class MagellanImproved extends Boss {
 		else { player.changeHealth(-dmg); hitLanded = true; }
 	}
 
+	// Performs the blockedBy operation.
 	private static boolean blockedBy(Player player, float sourceX) {
 		return player.isBlocking() && player.isFacingSource(sourceX);
 	}
 
+	// Performs the frontBox operation.
 	private Rectangle2D.Float frontBox(float reachNative) {
 		float reach = reachNative * Game.SCALE;
 		return new Rectangle2D.Float(facingRight() ? hitbox.x : hitbox.x - reach, hitbox.y, hitbox.width + reach, hitbox.height);
 	}
 
+	// Performs the finishAttack operation.
 	private void finishAttack() {
 		if (attack == Attack.GUN) { startAttack(Attack.BLOCK); return; } // gun is always followed by a block
 		enterRecover(attackCooldown() + (attack == Attack.CANNON ? CANNON_EXTRA_COOLDOWN : 0));
 	}
 
+	// Performs the between operation.
 	private static boolean between(int v, int from, int to) { return v >= from && v <= to; }
+	// Performs the randomBetween operation.
 	private int randomBetween(int lo, int hi) { return lo + random.nextInt(hi - lo + 1); }
 
 	// ============================== CANNON STORM ==============================
@@ -463,8 +486,10 @@ public class MagellanImproved extends Boss {
 		if (holdTicks >= CANNON_HOLD_TICKS) { attackStep = 1; once("down", CANNON_FRAME_TICKS, -1); }
 	}
 
+	// Performs the lerp operation.
 	private static int lerp(int a, int b, float t) { return Math.round(a + (b - a) * t); }
 
+	// Handles the spawnShot operation.
 	private void spawnShot() {
 		SoundManager.enemySound(EnemySound.MAG_RAGEFIRE_BULLET);
 		float s = Game.SCALE, levelW = data[0].length * Game.TILES_SIZE, gap = ARENA_SAFE_GAP * s;
@@ -484,6 +509,7 @@ public class MagellanImproved extends Boss {
 		shots.add(new Shot(x, hitbox.y + hitbox.height + 1));
 	}
 
+	// Performs the farFromLastBall operation.
 	private boolean farFromLastBall(float x, float gap) { return Float.isNaN(lastBallX) || Math.abs(x - lastBallX) >= gap; }
 
 	// ============================== PROJECTILES ==============================
@@ -495,6 +521,7 @@ public class MagellanImproved extends Boss {
 		bullets.add(new Bullet(bx, by, dir() * BULLET_SPEED * s));
 	}
 
+	// Handles the updateProjectiles operation.
 	private void updateProjectiles(Player player) {
 		for (int i = bullets.size() - 1; i >= 0; i--) {
 			Bullet b = bullets.get(i);
@@ -541,6 +568,7 @@ public class MagellanImproved extends Boss {
 		once(interruptKey(), INTERRUPT_FRAME_TICKS, -1);
 	}
 
+	// Handles the updateInterrupted operation.
 	private void updateInterrupted() {
 		if (anim.finished) loop(idleKey(), IDLE_TICKS); // stagger animation done: hold the idle pose for the rest of the stun
 		if (++interruptTicks >= INTERRUPT_STUN_TICKS) {
@@ -550,6 +578,7 @@ public class MagellanImproved extends Boss {
 		}
 	}
 
+	// Handles the startTransition operation.
 	private void startTransition() {
 		transitionTriggered = transitioning = true;
 		shakeFired = false;
@@ -559,6 +588,7 @@ public class MagellanImproved extends Boss {
 		play("transition", false, TRANSITION_TICKS, -1, false);
 	}
 
+	// Handles the updateTransition operation.
 	private void updateTransition() {
 		if (!shakeFired && anim.index >= TRANSITION_ROAR_FRAME) {
 			shakeFired = true;
@@ -580,6 +610,7 @@ public class MagellanImproved extends Boss {
 	/** Single place to change if your shake call differs. */
 	private void screenShake() { HitEffects.triggerAttackShake(); }
 
+	// Handles the updateDeath operation.
 	private void updateDeath() {
 		if (BossUI.isDeathDialogueActive(this)) {
 			if (++deathFrameTicks >= DEATH_LOOP_FRAME_TICKS) {
@@ -614,16 +645,19 @@ public class MagellanImproved extends Boss {
 
 	/** Called by EnemyManager for player hits; direction = direction of the hit (+1 right, -1 left). */
 	@Override
+	// Performs the receiveHit operation.
 	public void receiveHit(int amount, int direction) {
 		if (direction == 0 || !blocksHitFrom(direction < 0)) applyDamage(amount); // blocked: 0 damage (DamageUI shows it as blocked)
 	}
 
 	/** Other damage sources: the frontal test uses the player's position. */
 	@Override
+	// Performs the hurt operation.
 	public void hurt(int amount) {
 		if (!blocksHitFrom(playerCenterX >= centerX())) applyDamage(amount);
 	}
 
+	// Handles the applyDamage operation.
 	private void applyDamage(int amount) {
 		if (!active || amount <= 0 || state == DEAD || transitioning) return; // invulnerable in transition
 		int damage = bossState == BossState.INTERRUPTED ? Math.max(1, Math.round(amount * INTERRUPT_DAMAGE_MULT)) : amount;
@@ -654,6 +688,7 @@ public class MagellanImproved extends Boss {
 	@Override public void applyKnockback(int amount, int direction) { }
 
 	@Override
+	// Handles the resetEnemy operation.
 	public void resetEnemy() {
 		super.resetEnemy();
 		phase = 1;
@@ -685,6 +720,7 @@ public class MagellanImproved extends Boss {
 	/** Loops a sheet; does nothing if it is already the running animation (idle / walk). */
 	private void loop(String key, int frameTicks) { play(key, true, uni(frameTicks), -1, true); }
 
+	// Handles the play operation.
 	private void play(String key, boolean loop, int[] dur, int pauseAt, boolean keepIfSame) {
 		if (keepIfSame && key.equals(anim.key)) return;
 		anim.set(key, MagellanSprites.frames(key), loop, dur, pauseAt);
@@ -697,9 +733,11 @@ public class MagellanImproved extends Boss {
 		boolean loop, finished;
 		int index, ticks, pauseAt = -1;
 
+		// Handles the set operation.
 		void set(String k, BufferedImage[] f, boolean l, int[] d, int p) {
 			key = k; frames = f; loop = l; dur = d; pauseAt = p; index = 0; ticks = 0; finished = false;
 		}
+		// Performs the tick operation.
 		void tick() {
 			if (finished || frames.length == 0 || atPause()) return;
 			if (++ticks < dur[Math.min(index, dur.length - 1)]) return;
@@ -708,8 +746,11 @@ public class MagellanImproved extends Boss {
 			else if (loop) index = 0;
 			else finished = true; // holds the last frame
 		}
+		// Performs the atPause operation.
 		boolean atPause() { return pauseAt >= 0 && index == pauseAt; }
+		// Handles the resume operation.
 		void resume() { pauseAt = -1; ticks = 0; }
+		// Performs the frame operation.
 		BufferedImage frame() { return frames.length == 0 ? null : frames[Math.min(index, frames.length - 1)]; }
 	}
 
@@ -759,16 +800,19 @@ public class MagellanImproved extends Boss {
 		return new int[] { Math.round(footX + dir() * off[0] * Game.SCALE), Math.round(footY - off[1] * Game.SCALE) };
 	}
 
+	// Handles the drawSwordFlame operation.
 	private void drawSwordFlame(Graphics2D g2, int[] tip) {
 		BufferedImage[] fl = MagellanSprites.frames("sword");
 		drawAt(g2, fl[(flameTick / FLAME_FRAME_TICKS) % fl.length], 1f, tip[0], tip[1], 0.5f, 1f, false); // bottom-center on the tip
 	}
 
+	// Handles the drawWarning operation.
 	private void drawWarning(Graphics2D g2, Shot sh, int xOffset) {
 		BufferedImage[] fs = MagellanSprites.frames("warning");
 		drawAt(g2, fs[(sh.age / WARNING_FRAME_TICKS) % fs.length], WARNING_SCALE, sh.x - xOffset, sh.floorY, 0.5f, 0.5f, false); // center on floor
 	}
 
+	// Handles the drawShot operation.
 	private void drawShot(Graphics2D g2, Shot sh, int xOffset) {
 		if (sh.isFalling()) {
 			BufferedImage[] fs = MagellanSprites.frames("falling");
@@ -780,11 +824,13 @@ public class MagellanImproved extends Boss {
 		}
 	}
 
+	// Handles the drawBullet operation.
 	private void drawBullet(Graphics2D g2, Bullet b, int xOffset) {
 		BufferedImage[] fs = MagellanSprites.frames("bullet");
 		drawAt(g2, fs[(b.age / BULLET_FRAME_TICKS) % fs.length], BULLET_SCALE, b.x - xOffset, b.y, 0.5f, 0.5f, b.vx < 0);
 	}
 
+	// Handles the drawDebug operation.
 	private void drawDebug(Graphics2D g2, int xOffset, int footX, int footY, int[] tip) {
 		g2.setColor(Color.YELLOW); outline(g2, hitbox, xOffset); // hurtbox / body
 		g2.setColor(Color.GREEN); g2.fillOval(footX - 3, footY - 3, 6, 6); // anchor
@@ -800,11 +846,13 @@ public class MagellanImproved extends Boss {
 		}
 	}
 
+	// Performs the outline operation.
 	private static void outline(Graphics2D g2, Rectangle2D.Float r, int xOffset) {
 		g2.drawRect(Math.round(r.x - xOffset), Math.round(r.y), Math.round(r.width), Math.round(r.height));
 	}
 
 	private static final Map<BufferedImage, BufferedImage> WHITE = new HashMap<>();
+	// Performs the whiteSilhouette operation.
 	private static BufferedImage whiteSilhouette(BufferedImage src) {
 		return WHITE.computeIfAbsent(src, HitEffects::whiteSilhouette); // shared helper, cached per frame
 	}
@@ -813,6 +861,7 @@ public class MagellanImproved extends Boss {
 	private static final class Bullet {
 		float x, y, vx;
 		int age;
+		// Initializes this object.
 		Bullet(float x, float y, float vx) { this.x = x; this.y = y; this.vx = vx; }
 
 		/** Small square used only for wall collision. */
@@ -834,14 +883,21 @@ public class MagellanImproved extends Boss {
 		final float x, floorY;
 		int age;
 		boolean hit;
+		// Initializes this object.
 		Shot(float x, float floorY) { this.x = x; this.floorY = floorY; }
 
+		// Returns or checks isWarning.
 		boolean isWarning() { return age < CANNON_WARNING_TICKS; }
+		// Returns or checks isFalling.
 		boolean isFalling() { return isWarning() && age >= CANNON_WARNING_TICKS - BALL_FALL_TICKS; }
+		// Returns or checks isImpacting.
 		boolean isImpacting() { return age >= CANNON_WARNING_TICKS; }
+		// Performs the fallProgress operation.
 		float fallProgress() { return (age - (CANNON_WARNING_TICKS - BALL_FALL_TICKS)) / (float) BALL_FALL_TICKS; } // 0 -> 1
+		// Performs the impactFrame operation.
 		int impactFrame() { return 1 + (age - CANNON_WARNING_TICKS) / IMPACT_FRAME_TICKS; } // sheet frame 0 is skipped
 
+		// Performs the hitBox operation.
 		Rectangle2D.Float hitBox() {
 			float w = IMPACT_HIT_WIDTH * Game.SCALE * IMPACT_SCALE, h = IMPACT_HIT_HEIGHT * Game.SCALE * IMPACT_SCALE;
 			return new Rectangle2D.Float(x - w / 2, floorY - h, w, h);

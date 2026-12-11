@@ -19,11 +19,13 @@ public class AreaTitleOverlay {
 	private BufferedImage currentTitle;
 	private float remaining;
 
+	// Initializes this object.
 	public AreaTitleOverlay() {
 		for (int i = 0; i < titles.length; i++)
 			titles[i] = LoadSave.GetSpriteAtlas("menu/area_title_" + (i + 1) + ".png");
 	}
 
+	// Performs the showLevel operation.
 	public void showLevel(int levelNumber) {
 		if (levelNumber < 1 || levelNumber > LEVEL_COUNT) {
 			currentTitle = null;
@@ -34,6 +36,7 @@ public class AreaTitleOverlay {
 		remaining = DISPLAY_SECONDS;
 	}
 
+	// Handles the update operation.
 	public void update(float dt) {
 		if (remaining > 0)
 			remaining = Math.max(0, remaining - dt);
@@ -44,6 +47,7 @@ public class AreaTitleOverlay {
 		return currentTitle != null && remaining > 0;
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics graphics) {
 		if (currentTitle == null || remaining <= 0)
 			return;

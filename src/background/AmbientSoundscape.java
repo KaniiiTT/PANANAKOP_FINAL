@@ -64,6 +64,7 @@ public final class AmbientSoundscape {
             clip.loop(Clip.LOOP_CONTINUOUSLY);
         }
 
+        // Handles the setLevel operation.
         void setLevel(float level) {
             if (gain == null)
                 return;
@@ -85,6 +86,7 @@ public final class AmbientSoundscape {
     private long lastUpdateNanos;
     private int tick;
 
+    // Initializes this object.
     public AmbientSoundscape(DayNightCycle cycle) {
         this.cycle = cycle;
     }
@@ -107,6 +109,7 @@ public final class AmbientSoundscape {
         }
     }
 
+    // Handles the open operation.
     private void open() {
         opening = true;
         Thread builder = new Thread(() -> {
@@ -129,6 +132,7 @@ public final class AmbientSoundscape {
         builder.start();
     }
 
+    // Handles the applyLevels operation.
     private synchronized void applyLevels() {
         float master = SoundManager.isMuted() ? 0f : SoundManager.getVolume();
         double night = cycle.getNightness();
@@ -138,11 +142,13 @@ public final class AmbientSoundscape {
         crickets.setLevel((float) (CRICKET_MIX * smooth(night, 0.35, 0.85)) * master);
     }
 
+    // Performs the smooth operation.
     private static double smooth(double value, double from, double to) {
         double t = Math.max(0, Math.min(1, (value - from) / (to - from)));
         return t * t * (3 - 2 * t);
     }
 
+    // Handles the resume operation.
     private void resume() {
         wind.clip.loop(Clip.LOOP_CONTINUOUSLY);
         birds.clip.loop(Clip.LOOP_CONTINUOUSLY);
@@ -151,6 +157,7 @@ public final class AmbientSoundscape {
         applyLevels();
     }
 
+    // Handles the pauseIfIdle operation.
     private synchronized void pauseIfIdle() {
         if (!running || System.nanoTime() - lastUpdateNanos < SILENCE_AFTER_NANOS)
             return;
@@ -160,6 +167,7 @@ public final class AmbientSoundscape {
         running = false;
     }
 
+    // Handles the startWatchdog operation.
     private static synchronized void startWatchdog(AmbientSoundscape soundscape) {
         if (watchdog == null)
             watchdog = Executors.newSingleThreadScheduledExecutor(task -> {
@@ -249,6 +257,7 @@ public final class AmbientSoundscape {
         return toBytes(echoed);
     }
 
+    // Handles the addCall operation.
     private static void addCall(double[] out, int start, int species, double volume) {
         int n = out.length;
         switch (species) {
@@ -272,6 +281,7 @@ public final class AmbientSoundscape {
         }
     }
 
+    // Handles the addNote operation.
     private static void addNote(double[] out, int start, double seconds, double hzFrom, double hzTo, double vibratoHz,
             double vibratoDepth, double volume) {
         int n = out.length;
@@ -303,6 +313,7 @@ public final class AmbientSoundscape {
         return y;
     }
 
+    // Performs the normalise operation.
     private static void normalise(double[] x, double peak) {
         double max = 1e-9;
         for (double v : x)
@@ -311,6 +322,7 @@ public final class AmbientSoundscape {
             x[i] = x[i] / max * peak;
     }
 
+    // Performs the toBytes operation.
     private static byte[] toBytes(double[] x) {
         byte[] data = new byte[x.length * 2];
         for (int i = 0; i < x.length; i++) {

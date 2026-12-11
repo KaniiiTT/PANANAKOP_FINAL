@@ -115,6 +115,7 @@ public class UltAnimation {
 	private float targetX, targetY, targetWorldX;
 	private int cameraOffset;
 
+	// Handles the start operation.
 	public void start(boolean facingRight) {
 		reset();
 		active = true;
@@ -122,6 +123,7 @@ public class UltAnimation {
 		this.facingRight = facingRight;
 	}
 
+	// Handles the update operation.
 	public void update(int currentAnimFrame) {
 		if (!active || finished)
 			return;
@@ -138,6 +140,7 @@ public class UltAnimation {
 		}
 	}
 
+	// Handles the updateTimers operation.
 	public void updateTimers(float dt) {
 		if (!active)
 			return;
@@ -211,6 +214,7 @@ public class UltAnimation {
 				pAge[i] += ticks;
 	}
 
+	// Handles the spawnParticle operation.
 	private void spawnParticle() {
 		for (int i = 0; i < MAX_PARTICLES; i++) {
 			if (pAge[i] >= pLife[i]) {
@@ -223,6 +227,7 @@ public class UltAnimation {
 		}
 	}
 
+	// Handles the clearParticles operation.
 	private void clearParticles() {
 		for (int i = 0; i < MAX_PARTICLES; i++) {
 			pAge[i] = 0;
@@ -230,14 +235,17 @@ public class UltAnimation {
 		}
 	}
 
+	// Returns or checks shouldHoldFrame.
 	public boolean shouldHoldFrame() {
 		return holdTimer > 0;
 	}
 
+	// Returns or checks isWorldFrozen.
 	public boolean isWorldFrozen() {
 		return shouldHoldFrame() || impactTimer > 0;
 	}
 
+	// Performs the onImpact operation.
 	public void onImpact(float targetX, float targetY) {
 		if (!active || impactTriggered)
 			return;
@@ -254,6 +262,7 @@ public class UltAnimation {
 		knockback = 0;
 	}
 
+	// Performs the finish operation.
 	public void finish() {
 		holdTimer = 0;
 		holdStarted = false;
@@ -265,6 +274,7 @@ public class UltAnimation {
 		trembleOffset.setLocation(0, 0);
 	}
 
+	// Handles the setAnchor operation.
 	public void setAnchor(float x, float y, int cameraOffset) {
 		anchorX = x - cameraOffset;
 		anchorY = y;
@@ -329,11 +339,13 @@ public class UltAnimation {
 		}
 	}
 
+	// Performs the particleX operation.
 	private int particleX(float cx, int i, float p, int dir) {
 		float e = p * p; // accelerates inward
 		return Math.round(cx + (float) Math.cos(pAngle[i] + dir * GATHER_SWIRL * e) * pRadius[i] * (1f - e));
 	}
 
+	// Performs the particleY operation.
 	private int particleY(float cy, int i, float p, int dir) {
 		float e = p * p;
 		return Math.round(cy + (float) Math.sin(pAngle[i] + dir * GATHER_SWIRL * e) * pRadius[i] * (1f - e));
@@ -373,6 +385,7 @@ public class UltAnimation {
 		g.setTransform(old);
 	}
 
+	// Handles the drawCrack operation.
 	private void drawCrack(Graphics2D g) {
 		float age = crackLifeTicks - crackLifeTimer;
 		float spread = Math.min(1f, age / crackTicks);
@@ -385,6 +398,7 @@ public class UltAnimation {
 		g.setStroke(old);
 	}
 
+	// Handles the drawPolyline operation.
 	private void drawPolyline(Graphics2D g, int[][] pts, float spread) {
 		int segments = (int) (spread * (pts.length - 1));
 		int gx = Math.round(targetX);
@@ -394,6 +408,7 @@ public class UltAnimation {
 					gx + Math.round(pts[i + 1][0] * CRACK_SCALE), gy + Math.round(pts[i + 1][1] * CRACK_SCALE));
 	}
 
+	// Returns or checks getShakeOffset.
 	public Point2D getShakeOffset() {
 		return shakeOffset;
 	}
@@ -403,6 +418,7 @@ public class UltAnimation {
 		return trembleOffset;
 	}
 
+	// Returns or checks getKnockback.
 	public float getKnockback() {
 		return knockback;
 	}
@@ -412,14 +428,17 @@ public class UltAnimation {
 		return active && impactTriggered && impactTimer <= 0 && trailTimer > trailTicks * TARGET_FLASH_FRACTION;
 	}
 
+	// Returns or checks isActive.
 	public boolean isActive() {
 		return active;
 	}
 
+	// Returns or checks isImpactActive.
 	public boolean isImpactActive() {
 		return impactTimer > 0;
 	}
 
+	// Handles the reset operation.
 	public void reset() {
 		active = false;
 		finished = false;

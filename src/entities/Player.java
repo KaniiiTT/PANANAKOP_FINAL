@@ -107,6 +107,7 @@ public class Player extends Entity {
 	private int tileY = 0;
 	private String spriteSheet = LoadSave.MALE_PLAYER_ATLAS;
 
+	// Initializes this object.
 	public Player(float x, float y, int width, int height, Playing playing) {
 		super(x, y, width, height);
 		this.playing = playing;
@@ -119,6 +120,7 @@ public class Player extends Entity {
 		initAttackBox();
 	}
 
+	// Handles the setSpawn operation.
 	public void setSpawn(Point spawn) {
 		this.x = spawn.x;
 		this.y = spawn.y;
@@ -132,10 +134,12 @@ public class Player extends Entity {
 		suppressNextLanding = true;
 	}
 
+	// Handles the initAttackBox operation.
 	private void initAttackBox() {
 		attackBox = new Rectangle2D.Float(x, y, (int) (20 * Game.SCALE), (int) (20 * Game.SCALE));
 	}
 
+	// Handles the update operation.
 	public void update() {
 		updateTick++;
 		discardExpiredBufferedAttacks();
@@ -196,15 +200,18 @@ public class Player extends Entity {
 		setAnimation();
 	}
 
+	// Handles the checkSpikesTouched operation.
 	private void checkSpikesTouched() {
 		playing.checkSpikesTouched(this);
 
 	}
 
+	// Handles the checkPotionTouched operation.
 	private void checkPotionTouched() {
 		playing.checkPotionTouched(hitbox);
 	}
 
+	// Handles the checkAttack operation.
 	private void checkAttack() {
 		if (usingUltimate) {
 			UltimateHitDefinition hit = getUltimateHitDefinition(aniIndex);
@@ -265,6 +272,7 @@ public class Player extends Entity {
 		applyRecoil(ATTACK_RECOIL, -flipW);
 	}
 
+	// Handles the updateAttackBox operation.
 	private void updateAttackBox() {
 		if (attackPhase != AttackPhase.NONE) {
 			AttackDefinition attack = getCurrentAttackDefinition();
@@ -303,10 +311,12 @@ public class Player extends Entity {
 		attackBox.y = hitbox.y + (Game.SCALE * 10);
 	}
 
+	// Handles the updateHealthBar operation.
 	private void updateHealthBar() {
 		healthWidth = (int) ((currentHealth / (float) maxHealth) * healthBarWidth);
 	}
 
+	// Handles the render operation.
 	public void render(Graphics g, int lvlOffset) {
 		ultAnimation.setAnchor(hitbox.x + hitbox.width / 2f, hitbox.y + hitbox.height / 2f, lvlOffset);
 		PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[state];
@@ -341,12 +351,14 @@ public class Player extends Entity {
 		graphics.dispose();
 	}
 
+	// Returns or checks getPoseFrameCount.
 	public int getPoseFrameCount(int pose) {
 		if (pose < 0 || pose >= animations.length)
 			throw new IllegalArgumentException("Invalid player pose: " + pose);
 		return animations[pose].length;
 	}
 
+	// Returns or checks getPoseFrame.
 	public BufferedImage getPoseFrame(int pose, int frame) {
 		if (pose < 0 || pose >= animations.length)
 			throw new IllegalArgumentException("Invalid player pose: " + pose);
@@ -355,6 +367,7 @@ public class Player extends Entity {
 		return animations[pose][frame];
 	}
 
+	// Handles the renderPose operation.
 	public void renderPose(Graphics g, int pose, int frame, float centerX, float floorY, boolean faceRight) {
 		BufferedImage image = getPoseFrame(pose, frame);
 		PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[pose];
@@ -367,10 +380,12 @@ public class Player extends Entity {
 		g.drawImage(image, x, y, faceRight ? width : -width, height, null);
 	}
 
+	// Handles the renderUI operation.
 	public void renderUI(Graphics g) {
 		drawUI(g);
 	}
 
+	// Handles the drawUI operation.
 	private void drawUI(Graphics g) {
 		g.drawImage(statusBarImg, statusBarX, statusBarY, statusBarWidth, statusBarHeight, null);
 		g.setColor(Color.red);
@@ -379,6 +394,7 @@ public class Player extends Entity {
 		g.fillRect(powerBarXStart + statusBarX, powerBarYStart + statusBarY, powerWidth, powerBarHeight);
 	}
 
+	// Handles the updateAnimationTick operation.
 	private void updateAnimationTick() {
 		aniTick++;
 		int speed = attackPhase != AttackPhase.NONE ? getCurrentAttackDefinition().frameDuration
@@ -420,6 +436,7 @@ public class Player extends Entity {
 		}
 	}
 
+	// Handles the setAnimation operation.
 	private void setAnimation() {
 		int startAni = state;
 
@@ -455,6 +472,7 @@ public class Player extends Entity {
 			resetAniTick();
 	}
 
+	// Handles the resetAniTick operation.
 	private void resetAniTick() {
 		aniTick = 0;
 		aniIndex = animationDefinitions[state].initialFrame;
@@ -462,6 +480,7 @@ public class Player extends Entity {
 			attackCheckedFrame = -1;
 	}
 
+	// Performs the beginAttackPhase operation.
 	private void beginAttackPhase(AttackPhase phase) {
 		// A swing that follows another one (queued, or inside the chain grace time) continues the chain.
 		boolean continuingChain = attackPhase != AttackPhase.NONE || attackGraceTicks > 0;
@@ -493,6 +512,7 @@ public class Player extends Entity {
 		attackCheckedFrame = -1;
 	}
 
+	// Performs the finishAttackPhase operation.
 	private void finishAttackPhase() {
 		if (attackPhase == AttackPhase.HORIZONTAL && attackQueued) {
 			beginAttackPhase(AttackPhase.VERTICAL);
@@ -515,12 +535,14 @@ public class Player extends Entity {
 		startBufferedAttackIfAvailable();
 	}
 
+	// Performs the discardExpiredBufferedAttacks operation.
 	private void discardExpiredBufferedAttacks() {
 		while (!bufferedAttackPresses.isEmpty()
 				&& updateTick - bufferedAttackPresses.peek() > BUFFERED_ATTACK_LIFETIME_TICKS)
 			bufferedAttackPresses.poll();
 	}
 
+	// Handles the startBufferedAttackIfAvailable operation.
 	private void startBufferedAttackIfAvailable() {
 		discardExpiredBufferedAttacks();
 		if (!bufferedAttackPresses.isEmpty() && !usingUltimate && currentHealth > 0) {
@@ -529,6 +551,7 @@ public class Player extends Entity {
 		}
 	}
 
+	// Returns or checks cancelAttackPhase.
 	private void cancelAttackPhase() {
 		attackPhase = AttackPhase.NONE;
 		attackQueued = false;
@@ -541,18 +564,21 @@ public class Player extends Entity {
 		bufferedAttackPresses.clear();
 	}
 
+	// Returns or checks getCurrentAttackDefinition.
 	private AttackDefinition getCurrentAttackDefinition() {
 		if (femaleSheet)
 			return attackPhase == AttackPhase.VERTICAL ? ATTACK_VERTICAL : ATTACK_HORIZONTAL;
 		return attackPhase == AttackPhase.VERTICAL ? MALE_ATTACK_VERTICAL : MALE_ATTACK_HORIZONTAL;
 	}
 
+	// Returns or checks canCancelAttack.
 	private boolean canCancelAttack() {
 		if (attackPhase == AttackPhase.NONE)
 			return true;
 		return aniIndex > getCurrentAttackDefinition().hitActiveEnd;
 	}
 
+	// Handles the updatePos operation.
 	private void updatePos() {
 		moving = false;
 		lastAttackLungeStep = 0;
@@ -642,16 +668,19 @@ public class Player extends Entity {
 		moving = !usingUltimate && !dialogueMovementLocked && hasHorizontalInput;
 	}
 
+	// Returns or checks getEffectiveHorizontalDirection.
 	private int getEffectiveHorizontalDirection() {
 		if (left != right)
 			return left ? -1 : 1;
 		return running ? flipW : 0;
 	}
 
+	// Returns or checks isOnCrumblingPlatform.
 	private boolean isOnCrumblingPlatform() {
 		return getCrumblingPlatformLandingY(hitbox.y + hitbox.height + 1) >= 0;
 	}
 
+	// Returns or checks getCrumblingPlatformLandingY.
 	private float getCrumblingPlatformLandingY(float nextFeetY) {
 		if (playing.getObjectManager() == null)
 			return -1;
@@ -671,6 +700,7 @@ public class Player extends Entity {
 		return -1;
 	}
 
+	// Handles the updateDash operation.
 	private void updateDash() {
 		float step = Math.min(dashSpeed, dashRemaining);
 		float xSpeed = step * dashDir;
@@ -691,6 +721,7 @@ public class Player extends Entity {
 			endDash();
 	}
 
+	// Performs the endDash operation.
 	private void endDash() {
 		dashing = false;
 		dashRemaining = 0;
@@ -702,6 +733,7 @@ public class Player extends Entity {
 			inAir = true;
 	}
 
+	// Performs the jump operation.
 	private void jump() {
 		if (jumpsUsed >= 2)
 			return;
@@ -711,6 +743,7 @@ public class Player extends Entity {
 		jumpsUsed++;
 	}
 
+	// Performs the bounceFromTrap operation.
 	public void bounceFromTrap() {
 		if (inAir && airSpeed < 0)
 			return;
@@ -720,6 +753,7 @@ public class Player extends Entity {
 		jumpsUsed = 0;
 	}
 
+	// Handles the resetInAir operation.
 	private void resetInAir() {
 		landingImpactSpeed = airSpeed;
 		inAir = false;
@@ -728,6 +762,7 @@ public class Player extends Entity {
 		airDashUsed = false;
 	}
 
+	// Handles the updateXPos operation.
 	private void updateXPos(float xSpeed) {
 		if (CanMoveHere(hitbox.x + xSpeed, hitbox.y, hitbox.width, hitbox.height, lvlData))
 			hitbox.x += xSpeed;
@@ -735,6 +770,7 @@ public class Player extends Entity {
 			hitbox.x = GetEntityXPosNextToWall(hitbox, xSpeed);
 	}
 
+	// Performs the changeHealth operation.
 	public void changeHealth(int value) {
 		if (dashing && value < 0)
 			return;
@@ -760,11 +796,13 @@ public class Player extends Entity {
 			currentHealth = maxHealth;
 	}
 
+	// Performs the kill operation.
 	public void kill() {
 		if (!blocking)
 			currentHealth = 0;
 	}
 
+	// Returns or checks isBlocking.
 	public boolean isBlocking() {
 		return blocking;
 	}
@@ -777,6 +815,7 @@ public class Player extends Entity {
 		SoundManager.playerSound(parried ? PlayerSound.PARRY : PlayerSound.BLOCK);
 	}
 
+	// Handles the playLandingSound operation.
 	private void playLandingSound() {
 		if (landingImpactSpeed >= HARD_LANDING_SPEED)
 			SoundManager.playerSound(PlayerSound.LAND_HARD);
@@ -784,24 +823,29 @@ public class Player extends Entity {
 			SoundManager.playerSound(PlayerSound.LAND_SOFT);
 	}
 
+	// Returns or checks isFacingSource.
 	public boolean isFacingSource(float sourceX) {
 		float playerCenterX = hitbox.x + hitbox.width / 2;
 		return flipW > 0 ? sourceX >= playerCenterX : sourceX <= playerCenterX;
 	}
 
+	// Performs the changePower operation.
 	public void changePower(int value) {
 		addUltimateCharge(value);
 	}
 
+	// Handles the addUltimateCharge operation.
 	private void addUltimateCharge(int amount) {
 		if (amount > 0)
 			ultimateCharge = Math.min(ULTIMATE_MAX_CHARGE, ultimateCharge + amount);
 	}
 
+	// Handles the updatePowerBar operation.
 	private void updatePowerBar() {
 		powerWidth = (int) ((ultimateCharge / (float) ULTIMATE_MAX_CHARGE) * powerBarWidth);
 	}
 
+	// Handles the loadAnimations operation.
 	private void loadAnimations() {
 	PlayerAnimationSet animationSet = new PlayerAnimationSet(spriteSheet);
 	animationDefinitions = animationSet.getDefinitions();
@@ -811,20 +855,24 @@ public class Player extends Entity {
 	statusBarImg = LoadSave.GetSpriteAtlas(LoadSave.STATUS_BAR);
 	}
 
+	// Returns or checks getAnimationFrameCount.
 	private int getAnimationFrameCount(int state) {
 		return animationDefinitions[state].frameCount;
 	}
 
+	// Returns or checks getAnimationSpeed.
 	private int getAnimationSpeed(int state) {
 		PlayerAnimationSet.AnimationDefinition animation = animationDefinitions[state];
 		return animation.hasIntro() && aniIndex <= animation.introEndFrame
 				? animation.introFrameDelay : animation.frameDelay;
 	}
 
+	// Returns or checks getAttackHitFrame.
 	private int getAttackHitFrame(int frame) {
 		return -1;
 	}
 
+	// Returns or checks getUltimateHitDefinition.
 	private UltimateHitDefinition getUltimateHitDefinition(int frame) {
 		for (UltimateHitDefinition hit : ULTIMATE_HITS)
 			if (hit.frame == frame)
@@ -848,6 +896,7 @@ public class Player extends Entity {
 		aniIndex = 0;
 	}
 
+	// Handles the loadLvlData operation.
 	public void loadLvlData(int[][] lvlData) {
 		this.lvlData = lvlData;
 		if (!IsEntityOnFloor(hitbox, lvlData)) {
@@ -856,6 +905,7 @@ public class Player extends Entity {
 		}
 	}
 
+	// Handles the resetDirBooleans operation.
 	public void resetDirBooleans() {
 		left = false;
 		right = false;
@@ -863,6 +913,7 @@ public class Player extends Entity {
 		blocking = false;
 	}
 
+	// Handles the setAttacking operation.
 	public void setAttacking(boolean attacking) {
 		if (!attacking || usingUltimate)
 			return;
@@ -883,19 +934,23 @@ public class Player extends Entity {
 		beginAttackPhase(attackGraceTicks > 0 ? AttackPhase.VERTICAL : AttackPhase.HORIZONTAL);
 	}
 
+	// Performs the bufferAttackPress operation.
 	private void bufferAttackPress() {
 		if (bufferedAttackPresses.size() < MAX_BUFFERED_ATTACKS)
 			bufferedAttackPresses.offer(updateTick);
 	}
 
+	// Returns or checks getBufferedAttackCount.
 	public int getBufferedAttackCount() {
 		return bufferedAttackPresses.size();
 	}
 
+	// Handles the clearBufferedAttacks operation.
 	public void clearBufferedAttacks() {
 		bufferedAttackPresses.clear();
 	}
 
+	// Handles the setBlocking operation.
 	public void setBlocking(boolean blocking) {
 		if (usingUltimate && blocking)
 			return;
@@ -908,6 +963,7 @@ public class Player extends Entity {
 		this.blocking = blocking;
 	}
 
+	// Handles the setRunning operation.
 	public void setRunning(boolean running) {
 		this.running = running;
 	}
@@ -932,6 +988,7 @@ public class Player extends Entity {
 		aniIndex = 0;
 	}
 
+	// Handles the setUltimate operation.
 	public void setUltimate(boolean ultimate) {
 		if (ultimate && !usingUltimate && ultimateCharge >= ULTIMATE_MAX_CHARGE) {
 			if (femaleSheet) {
@@ -954,44 +1011,54 @@ public class Player extends Entity {
 		}
 	}
 
+	// Handles the updateUltimateEffect operation.
 	public void updateUltimateEffect(float dt) {
 		ultAnimation.updateTimers(dt);
 	}
 
+	// Returns or checks isUltimateWorldFrozen.
 	public boolean isUltimateWorldFrozen() {
 		return ultAnimation.isWorldFrozen();
 	}
 
+	// Returns or checks isUltimateEffectActive.
 	public boolean isUltimateEffectActive() {
 		return usingUltimate || ultAnimation.isActive();
 	}
 
+	// Handles the applyUltimateImpactFrame operation.
 	public BufferedImage applyUltimateImpactFrame(BufferedImage scene) {
 		return ultAnimation.applyImpactFrame(scene);
 	}
 
+	// Handles the setVictory operation.
 	public void setVictory(boolean victory) {
 		if (victory && !this.victory)
 			SoundManager.playerSound(PlayerSound.VICTORY);
 		this.victory = victory;
 	}
 
+	// Returns or checks isLeft.
 	public boolean isLeft() {
 		return left;
 	}
 
+	// Handles the setLeft operation.
 	public void setLeft(boolean left) {
 		this.left = left;
 	}
 
+	// Returns or checks isRight.
 	public boolean isRight() {
 		return right;
 	}
 
+	// Handles the setRight operation.
 	public void setRight(boolean right) {
 		this.right = right;
 	}
 
+	// Handles the setJump operation.
 	public void setJump(boolean jump) {
 		if (usingUltimate && jump)
 			return;
@@ -1002,6 +1069,7 @@ public class Player extends Entity {
 		this.jump = jump;
 	}
 
+	// Handles the resetAll operation.
 	public void resetAll() {
 		SoundManager.stopPlayerSound(PlayerSound.SPECIAL_CHARGE);
 		attackChain = 0;
@@ -1040,6 +1108,7 @@ public class Player extends Entity {
 		}
 	}
 
+	// Returns or checks getTileY.
 	public int getTileY() {
 		return tileY;
 	}

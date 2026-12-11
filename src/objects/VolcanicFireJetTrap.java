@@ -9,6 +9,7 @@ import utilz.SoundManager;
 public class VolcanicFireJetTrap extends Trap {
 	private static final int FIRE_COOLDOWN_TICKS = 140;
 
+	// Initializes this object.
 	public VolcanicFireJetTrap(int x, int y) {
 		super(x, y, TRAP_VOLCANIC_FIRE_JET);
 	}

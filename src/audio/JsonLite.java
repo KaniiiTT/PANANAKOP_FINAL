@@ -10,10 +10,12 @@ final class JsonLite {
 	private final String s;
 	private int i;
 
+	// Initializes this object.
 	private JsonLite(String text) {
 		this.s = text;
 	}
 
+	// Performs the parse operation.
 	static Object parse(String text) {
 		JsonLite p = new JsonLite(text);
 		p.ws();
@@ -24,6 +26,7 @@ final class JsonLite {
 		return v;
 	}
 
+	// Performs the value operation.
 	private Object value() {
 		char c = peek();
 		switch (c) {
@@ -37,6 +40,7 @@ final class JsonLite {
 		}
 	}
 
+	// Performs the object operation.
 	private Map<String, Object> object() {
 		Map<String, Object> m = new LinkedHashMap<>();
 		i++;
@@ -58,6 +62,7 @@ final class JsonLite {
 		}
 	}
 
+	// Performs the array operation.
 	private List<Object> array() {
 		List<Object> l = new ArrayList<>();
 		i++;
@@ -74,6 +79,7 @@ final class JsonLite {
 		}
 	}
 
+	// Performs the string operation.
 	private String string() {
 		if (s.charAt(i) != '"')
 			throw new IllegalArgumentException("Expected string at " + i);
@@ -98,6 +104,7 @@ final class JsonLite {
 		}
 	}
 
+	// Performs the number operation.
 	private Double number() {
 		int st = i;
 		while (i < s.length() && "+-0123456789.eE".indexOf(s.charAt(i)) >= 0)
@@ -107,16 +114,19 @@ final class JsonLite {
 		return Double.valueOf(s.substring(st, i));
 	}
 
+	// Performs the expect operation.
 	private void expect(String word) {
 		if (!s.startsWith(word, i))
 			throw new IllegalArgumentException("Expected " + word + " at " + i);
 		i += word.length();
 	}
 
+	// Performs the peek operation.
 	private char peek() {
 		return s.charAt(i);
 	}
 
+	// Performs the ws operation.
 	private void ws() {
 		while (i < s.length() && Character.isWhitespace(s.charAt(i)))
 			i++;

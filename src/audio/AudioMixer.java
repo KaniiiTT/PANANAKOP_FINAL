@@ -34,6 +34,7 @@ public final class AudioMixer {
 	private long framesRendered;
 	private float lastPeak;
 
+	// Initializes this object.
 	public AudioMixer() {
 		for (int i = 0; i < MAX_VOICES; i++)
 			pool.add(new Voice());
@@ -46,6 +47,7 @@ public final class AudioMixer {
 		}
 	}
 
+	// Performs the lock operation.
 	Object lock() {
 		return lock;
 	}
@@ -57,6 +59,7 @@ public final class AudioMixer {
 		return start(data, fadeInSeconds, 1f);
 	}
 
+	// Handles the start operation.
 	Voice start(SoundData data, float fadeInSeconds, float level) {
 		synchronized (lock) {
 			Voice v = pool.pollFirst();
@@ -68,6 +71,7 @@ public final class AudioMixer {
 		}
 	}
 
+	// Performs the fadeOut operation.
 	void fadeOut(Voice v, float seconds) {
 		if (v == null)
 			return;
@@ -117,6 +121,7 @@ public final class AudioMixer {
 		}
 	}
 
+	// Performs the activeVoiceCount operation.
 	public int activeVoiceCount() {
 		synchronized (lock) {
 			return active.size();
@@ -149,42 +154,50 @@ public final class AudioMixer {
 
 	// ------------------------------------------------------------------ levels
 
+	// Handles the setMasterVolume operation.
 	public void setMasterVolume(float v) {
 		synchronized (lock) {
 			master = clamp01(v);
 		}
 	}
 
+	// Returns or checks getMasterVolume.
 	public float getMasterVolume() {
 		return master;
 	}
 
+	// Handles the setMasterMuted operation.
 	public void setMasterMuted(boolean m) {
 		synchronized (lock) {
 			masterMuted = m;
 		}
 	}
 
+	// Returns or checks isMasterMuted.
 	public boolean isMasterMuted() {
 		return masterMuted;
 	}
 
+	// Handles the setBusVolume operation.
 	public void setBusVolume(Bus b, float v) {
 		synchronized (lock) {
 			busVolume[b.ordinal()] = clamp01(v);
 		}
 	}
 
+	// Returns or checks getBusVolume.
 	public float getBusVolume(Bus b) {
 		return busVolume[b.ordinal()];
 	}
 
+	// Handles the setBusMuted operation.
 	public void setBusMuted(Bus b, boolean m) {
 		synchronized (lock) {
 			busMuted[b.ordinal()] = m;
 		}
 	}
 
+	// Returns or checks isBusMuted.
 	public boolean isBusMuted(Bus b) {
 		return busMuted[b.ordinal()];
 	}
@@ -200,6 +213,7 @@ public final class AudioMixer {
 		}
 	}
 
+	// Returns or checks getBusDuck.
 	public float getBusDuck(Bus b) {
 		return duckTarget[b.ordinal()];
 	}
@@ -211,20 +225,24 @@ public final class AudioMixer {
 		}
 	}
 
+	// Returns or checks isSuspended.
 	public boolean isSuspended() {
 		return suspended;
 	}
 
+	// Performs the clamp01 operation.
 	private static float clamp01(float v) {
 		return v < 0f ? 0f : Math.min(1f, v);
 	}
 
+	// Performs the targetGain operation.
 	private float targetGain(int bus) {
 		if (masterMuted || busMuted[bus])
 			return 0f;
 		return master * busVolume[bus];
 	}
 
+	// Performs the framesRendered operation.
 	public long framesRendered() {
 		return framesRendered;
 	}
@@ -251,6 +269,7 @@ public final class AudioMixer {
 		lastPeak = peak;
 	}
 
+	// Handles the renderChunk operation.
 	private float renderChunk(byte[] out, int offset, int n) {
 		if (suspended) {
 			for (int i = 0; i < n * 4; i++)

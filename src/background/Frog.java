@@ -18,6 +18,7 @@ final class Frog extends GroundCritter {
     private double duration;
     private double height;
 
+    // Initializes this object.
     Frog(GroundLifeLayer world) {
         super(world);
         if (sprites == null) {
@@ -35,12 +36,14 @@ final class Frog extends GroundCritter {
     }
 
     @Override
+    // Performs the begin operation.
     protected void begin() {
         jumping = false;
         timer = 1.2 + world.random().nextDouble() * 2.5;
     }
 
     @Override
+    // Performs the act operation.
     protected void act(double dt) {
         // when the morning comes the frog fades away (it hides among the plants)
         if (world.getCycle().getNightness() < 0.4) {
@@ -66,6 +69,7 @@ final class Frog extends GroundCritter {
         }
     }
 
+    // Handles the startJump operation.
     private void startJump(boolean flee) {
         facing = flee ? (x >= world.getPlayerX() ? 1 : -1) : (world.random().nextBoolean() ? 1 : -1);
         distance = flee ? 55 + world.random().nextInt(25) : 26 + world.random().nextInt(26);
@@ -84,6 +88,7 @@ final class Frog extends GroundCritter {
     }
 
     @Override
+    // Performs the currentSprite operation.
     protected BufferedImage currentSprite() {
         return (facing >= 0 ? sprites : spritesLeft)[jumping ? 1 : 0];
     }

@@ -22,6 +22,7 @@ public abstract class FlyingCreature extends AmbientCreature {
     private double flightClock; // seconds since take-off (plus a random start)
     private double flapClock;
 
+    // Initializes this object.
     protected FlyingCreature(BufferedImage[] frames, double parallaxFactor, double secondsPerUpdate) {
         super(parallaxFactor, false, secondsPerUpdate);
         this.frames = frames;
@@ -41,6 +42,7 @@ public abstract class FlyingCreature extends AmbientCreature {
         return 1.0;
     }
 
+    // Returns or checks getSpriteWidth.
     public final int getSpriteWidth() {
         return frames[0].getWidth();
     }
@@ -62,6 +64,7 @@ public abstract class FlyingCreature extends AmbientCreature {
     }
 
     @Override
+    // Handles the update operation.
     public final void update() {
         flightClock += dt();
         flapClock += flapsPerSecond() * dt();
@@ -78,6 +81,7 @@ public abstract class FlyingCreature extends AmbientCreature {
     }
 
     @Override
+    // Handles the render operation.
     protected final void render(Graphics2D g, int screenX, int screenY) {
         int[] cycle = flapCycle();
         g.drawImage(frames[cycle[(int) flapClock % cycle.length]], screenX, screenY, null);

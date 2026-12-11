@@ -15,6 +15,7 @@ final class PlayerAnimationSet {
 	private final BufferedImage[][] frames;
 	private final BufferedImage[][] whiteFrames;
 
+	// Initializes this object.
 	PlayerAnimationSet(String spriteSheet) {
 		boolean splitMaleSheet = LoadSave.MALE_PLAYER_ATLAS.equals(spriteSheet);
 		female = LoadSave.FEMALE_PLAYER_ATLAS.equals(spriteSheet);
@@ -25,22 +26,27 @@ final class PlayerAnimationSet {
 		loadFrames();
 	}
 
+	// Returns or checks getDefinitions.
 	AnimationDefinition[] getDefinitions() {
 		return definitions;
 	}
 
+	// Returns or checks getFrames.
 	BufferedImage[][] getFrames() {
 		return frames;
 	}
 
+	// Returns or checks getWhiteFrames.
 	BufferedImage[][] getWhiteFrames() {
 		return whiteFrames;
 	}
 
+	// Returns or checks isFemale.
 	boolean isFemale() {
 		return female;
 	}
 
+	// Handles the loadFrames operation.
 	private void loadFrames() {
 		for (int state = 0; state < definitions.length; state++) {
 			AnimationDefinition animation = definitions[state];
@@ -64,6 +70,7 @@ final class PlayerAnimationSet {
 		}
 	}
 
+	// Handles the createMaleDefinitions operation.
 	private AnimationDefinition[] createMaleDefinitions() {
 		String main = LoadSave.MALE_PLAYER_ATLAS;
 		String continuation = LoadSave.MALE_PLAYER_CONTINUATION_ATLAS;
@@ -91,6 +98,7 @@ final class PlayerAnimationSet {
 		};
 	}
 
+	// Handles the createLegacyDefinitions operation.
 	private AnimationDefinition[] createLegacyDefinitions(String spriteSheet) {
 		int[] frameCounts = { 6, 8, 7, 6, 4, 4, 6, 4, 6, 3, 4, 8, 6, 5, 8 };
 		AnimationDefinition[] definitions = new AnimationDefinition[15];
@@ -101,6 +109,7 @@ final class PlayerAnimationSet {
 		return definitions;
 	}
 
+	// Handles the createFemaleDefinitions operation.
 	private AnimationDefinition[] createFemaleDefinitions() {
 		String main = LoadSave.FEMALE_LAPULAPU_ATLAS;
 		String attack = LoadSave.FEMALE_LAPULAPU_ATTACK_ATLAS;
@@ -126,6 +135,7 @@ final class PlayerAnimationSet {
 		};
 	}
 
+	// Performs the validateSheet operation.
 	private void validateSheet(AnimationDefinition animation, BufferedImage sheet) {
 		int requiredWidth;
 		int requiredHeight;
@@ -152,6 +162,7 @@ final class PlayerAnimationSet {
 		final boolean leftAnchored;
 		final float drawOffsetX;
 
+		// Initializes this object.
 		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int row, int frameCount,
 				int frameDelay, boolean looping, boolean holdFinalFrame) {
 			this(sheet, frameWidth, frameHeight, row, frameCount, frameDelay, frameDelay,
@@ -159,6 +170,7 @@ final class PlayerAnimationSet {
 					looping ? frameCount - 1 : -1, looping, holdFinalFrame, 0, 0, false, 0);
 		}
 
+		// Initializes this object.
 		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int sourceStartCell,
 				int sourceColumns, int frameCount, int frameDelay, boolean looping, boolean holdFinalFrame,
 				boolean leftAnchored) {
@@ -166,6 +178,7 @@ final class PlayerAnimationSet {
 					looping, holdFinalFrame, leftAnchored, 0);
 		}
 
+		// Initializes this object.
 		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int sourceStartCell,
 				int sourceColumns, int frameCount, int frameDelay, boolean looping, boolean holdFinalFrame,
 				boolean leftAnchored, float drawOffsetX) {
@@ -174,6 +187,7 @@ final class PlayerAnimationSet {
 					sourceStartCell, sourceColumns, leftAnchored, drawOffsetX);
 		}
 
+		// Initializes this object.
 		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int row, int frameCount,
 				int introFrameDelay, int frameDelay, int initialFrame, int introEndFrame, int loopStartFrame,
 				int loopEndFrame, boolean looping, boolean holdFinalFrame) {
@@ -181,6 +195,7 @@ final class PlayerAnimationSet {
 					introEndFrame, loopStartFrame, loopEndFrame, looping, holdFinalFrame, 0, 0, false, 0);
 		}
 
+		// Initializes this object.
 		private AnimationDefinition(String sheet, int frameWidth, int frameHeight, int row, int frameCount,
 				int introFrameDelay, int frameDelay, int initialFrame, int introEndFrame, int loopStartFrame,
 				int loopEndFrame, boolean looping, boolean holdFinalFrame, int sourceStartCell, int sourceColumns,
@@ -204,6 +219,7 @@ final class PlayerAnimationSet {
 			this.drawOffsetX = drawOffsetX;
 		}
 
+		// Returns or checks hasIntro.
 		boolean hasIntro() {
 			return introEndFrame >= initialFrame;
 		}

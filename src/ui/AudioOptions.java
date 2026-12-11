@@ -16,17 +16,20 @@ public class AudioOptions {
 	private VolumeButton volumeButton;
 	private SoundButton musicButton, sfxButton;
 
+	// Initializes this object.
 	public AudioOptions() {
 		createSoundButtons();
 		createVolumeButton();
 	}
 
+	// Handles the createVolumeButton operation.
 	private void createVolumeButton() {
 		int vX = (int) (309 * Game.SCALE);
 		int vY = (int) (278 * Game.SCALE);
 		volumeButton = new VolumeButton(vX, vY, SLIDER_WIDTH, VOLUME_HEIGHT);
 	}
 
+	// Handles the createSoundButtons operation.
 	private void createSoundButtons() {
 		int soundX = (int) (450 * Game.SCALE);
 		int musicY = (int) (140 * Game.SCALE);
@@ -35,6 +38,7 @@ public class AudioOptions {
 		sfxButton = new SoundButton(soundX, sfxY, SOUND_SIZE, SOUND_SIZE);
 	}
 
+	// Handles the update operation.
 	public void update() {
 		musicButton.setMuted(SoundManager.isMusicMuted());
 		sfxButton.setMuted(SoundManager.isMuted());
@@ -45,6 +49,7 @@ public class AudioOptions {
 		volumeButton.update();
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g) {
 		// Sound buttons
 		musicButton.draw(g);
@@ -54,12 +59,14 @@ public class AudioOptions {
 		volumeButton.draw(g);
 	}
 
+	// Performs the mouseDragged operation.
 	public void mouseDragged(MouseEvent e) {
 		if (volumeButton.isMousePressed()) {
 			volumeButton.changeX(e.getX());
 		}
 	}
 
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		if (isIn(e, musicButton))
 			musicButton.setMousePressed(true);
@@ -69,6 +76,7 @@ public class AudioOptions {
 			volumeButton.setMousePressed(true);
 	}
 
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
 		if (isIn(e, musicButton)) {
 			if (musicButton.isMousePressed()) {
@@ -89,6 +97,7 @@ public class AudioOptions {
 		volumeButton.resetBools();
 	}
 
+	// Performs the mouseMoved operation.
 	public void mouseMoved(MouseEvent e) {
 		musicButton.setMouseOver(false);
 		sfxButton.setMouseOver(false);
@@ -103,6 +112,7 @@ public class AudioOptions {
 			volumeButton.setMouseOver(true);
 	}
 
+	// Returns or checks isIn.
 	private boolean isIn(MouseEvent e, PauseButton b) {
 		return b.getBounds().contains(e.getX(), e.getY());
 	}

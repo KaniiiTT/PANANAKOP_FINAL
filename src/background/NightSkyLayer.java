@@ -112,6 +112,7 @@ public class NightSkyLayer implements BackgroundLayer {
         nightSkyStep = step;
     }
 
+    // Handles the createMoon operation.
     private static BufferedImage createMoon(int unit) {
         int size = (2 * MOON_RADIUS + 1) * unit;
         BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
@@ -154,11 +155,13 @@ public class NightSkyLayer implements BackgroundLayer {
     }
 
     @Override
+    // Handles the update operation.
     public void update() {
         clock += secondsPerUpdate;
     }
 
     @Override
+    // Handles the draw operation.
     public void draw(Graphics2D g, int cameraX) {
         double night = cycle.getNightness();
         if (night <= 0.01)

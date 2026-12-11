@@ -14,6 +14,7 @@ public final class MusicZones {
 		final int startTileX;
 		final MusicArea area;
 
+		// Initializes this object.
 		Zone(int level, int startTileX, MusicArea area) {
 			this.level = level;
 			this.startTileX = startTileX;
@@ -33,6 +34,7 @@ public final class MusicZones {
 				.add(4, 0, MusicArea.SHORELINE);
 	}
 
+	// Handles the add operation.
 	public MusicZones add(int level, int startTileX, MusicArea area) {
 		Zone z = new Zone(level, startTileX, area);
 		int i = 0;
@@ -42,6 +44,7 @@ public final class MusicZones {
 		return this;
 	}
 
+	// Performs the before operation.
 	private static boolean before(Zone a, Zone b) {
 		return a.level < b.level || (a.level == b.level && a.startTileX <= b.startTileX);
 	}

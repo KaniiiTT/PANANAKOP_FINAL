@@ -38,11 +38,13 @@ public class EnemyManager {
 	private final BufferedImage mobHealthEmpty = LoadSave.GetSpriteAtlas("mobhp/health_empty.png");
 	private final BufferedImage mobHealthFilling = LoadSave.GetSpriteAtlas("mobhp/health_filling.png");
 
+	// Initializes this object.
 	public EnemyManager(Playing playing) {
 		this.playing = playing;
 		loadEnemyImgs();
 	}
 
+	// Handles the loadEnemies operation.
 	public void loadEnemies(Level level) {
 		alimangos = level.getCrabs();
 		boars = level.getBoars();
@@ -53,6 +55,7 @@ public class EnemyManager {
 		gorillas = level.getGorillas();
 	}
 
+	// Returns or checks isMagellanDefeated.
 	public boolean isMagellanDefeated() {
 		if (magellanImproveds.isEmpty())
 			return false;
@@ -62,6 +65,7 @@ public class EnemyManager {
 		return true;
 	}
 
+	// Handles the update operation.
 	public void update(int[][] lvlData, Player player) {
 		boolean isAnyActive = false;
 		for (Alimango c : alimangos)
@@ -102,6 +106,7 @@ public class EnemyManager {
 			playing.setLevelCompleted(true);
 	}
 
+	// Handles the updateFlash operation.
 	public void updateFlash(float dt) {
 		for (Alimango c : alimangos)
 			c.updateFlash(dt);
@@ -119,6 +124,7 @@ public class EnemyManager {
 			gorilla.updateFlash(dt);
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g, int xLvlOffset) {
 		drawCrabs(g, xLvlOffset);
 		drawBoars(g, xLvlOffset);
@@ -136,10 +142,12 @@ public class EnemyManager {
 		damageUI.draw(g, xLvlOffset);
 	}
 
+	// Handles the updateDamageUI operation.
 	public void updateDamageUI(float dt) {
 		damageUI.update(dt);
 	}
 
+	// Handles the drawMobHealthBars operation.
 	private void drawMobHealthBars(Graphics g, int xLvlOffset) {
 		for (Alimango enemy : alimangos)
 			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
@@ -157,6 +165,7 @@ public class EnemyManager {
 			if (enemy.isActive()) drawMobHealthBar(g, enemy, xLvlOffset);
 	}
 
+	// Handles the drawMobHealthBar operation.
 	private void drawMobHealthBar(Graphics g, Enemy enemy, int xLvlOffset) {
 		Rectangle2D.Float hitbox = enemy.getHitbox();
 		int barWidth = Math.max(28, Math.round(42 * Game.SCALE));
@@ -172,6 +181,7 @@ public class EnemyManager {
 					0, 0, Math.round(mobHealthFilling.getWidth() * healthRatio), mobHealthFilling.getHeight(), null);
 	}
 
+	// Handles the drawBoars operation.
 	private void drawBoars(Graphics g, int xLvlOffset) {
 		for (Boar boar : boars)
 			if (boar.isActive())
@@ -182,6 +192,7 @@ public class EnemyManager {
 						BOAR_WIDTH * boar.flipW(), BOAR_HEIGHT, null);
 	}
 
+	// Handles the drawConquistadors operation.
 	private void drawConquistadors(Graphics g, int xLvlOffset) {
 		for (Conquistador conquistador : conquistadors)
 			if (conquistador.isActive())
@@ -193,6 +204,7 @@ public class EnemyManager {
 						CONQUISTADOR_WIDTH * conquistador.flipW(), CONQUISTADOR_HEIGHT, null);
 	}
 
+	// Handles the drawMonkeys operation.
 	private void drawMonkeys(Graphics g, int xLvlOffset) {
 		for (Monkey monkey : monkeys) {
 			if (!monkey.isActive())
@@ -231,6 +243,7 @@ public class EnemyManager {
 		return null;
 	}
 
+	// Returns or checks getActiveBossEnemy.
 	public Enemy getActiveBossEnemy() {
 		for (MagellanImproved improved : magellanImproveds) if (improved.isActive()) return improved;
 		return null;
@@ -256,10 +269,12 @@ public class EnemyManager {
 		return shownBoss;
 	}
 
+	// Returns or checks isBossAlive.
 	private static boolean isBossAlive(Enemy e) {
 		return e.isActive() && e.getState() != DEAD && !(e instanceof Espinosa esp && esp.isDefeated());
 	}
 
+	// Returns or checks isNear.
 	private static boolean isNear(Enemy enemy, float px, float py, float range) {
 		return Math.abs(enemy.getHitbox().x + enemy.getHitbox().width / 2f - px) <= range
 				&& Math.abs(enemy.getHitbox().y - py) <= range; // same floor area, not just the same column
@@ -276,6 +291,7 @@ public class EnemyManager {
 				|| hasActiveEnemyBetweenTiles(magellanImproveds, firstTile, lastTile);
 	}
 
+	// Returns or checks hasActiveEnemyBetweenTiles.
 	private boolean hasActiveEnemyBetweenTiles(java.util.List<? extends Enemy> enemies, int firstTile, int lastTile) {
 		for (Enemy enemy : enemies) {
 			int spawnTile = (int) (enemy.x / Game.TILES_SIZE);
@@ -285,6 +301,7 @@ public class EnemyManager {
 		return false;
 	}
 
+	// Handles the drawCrabs operation.
 	private void drawCrabs(Graphics g, int xLvlOffset) {
 		for (Alimango c : alimangos)
 			if (c.isActive()) {
@@ -299,15 +316,18 @@ public class EnemyManager {
 
 	}
 
+	// Handles the checkEnemyHit operation.
 	public boolean checkEnemyHit(Rectangle2D.Float attackBox) {
 		return checkEnemyHit(attackBox, 10, 0, 1, new HashSet<>());
 	}
 
+	// Handles the checkEnemyHit operation.
 	public boolean checkEnemyHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
 			Set<Enemy> hitTargets) {
 		return checkEnemyHit(attackBox, damage, knockback, direction, hitTargets, false);
 	}
 
+	// Handles the checkEnemyHit operation.
 	public boolean checkEnemyHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
 			Set<Enemy> hitTargets, boolean heavy) {
 		for (Alimango c : alimangos)
@@ -333,6 +353,7 @@ public class EnemyManager {
 		return false;
 	}
 
+	// Handles the checkAllEnemiesHit operation.
 	public boolean checkAllEnemiesHit(Rectangle2D.Float attackBox, int damage, int knockback, int direction,
 			Set<Enemy> hitTargets, boolean heavy) {
 		boolean hitAny = false;
@@ -353,6 +374,7 @@ public class EnemyManager {
 		return hitAny;
 	}
 
+	// Performs the hitEnemy operation.
 	private boolean hitEnemy(Enemy enemy, Rectangle2D.Float attackBox, int damage, int knockback, int direction,
 			Set<Enemy> hitTargets, boolean heavy) {
 		if (!enemy.isActive() || enemy.getState() == DEAD || hitTargets.contains(enemy)
@@ -370,6 +392,7 @@ public class EnemyManager {
 		return true;
 	}
 
+	// Handles the loadEnemyImgs operation.
 	private void loadEnemyImgs() {
 		alimangoArr = new BufferedImage[5][9];
 		BufferedImage temp = LoadSave.GetSpriteAtlas(LoadSave.ALIMANGO_SPRITE);
@@ -430,6 +453,7 @@ public class EnemyManager {
 		monkeyWhiteArr = whiteFrames(monkeyArr);
 	}
 
+	// Performs the whiteFrames operation.
 	private BufferedImage[][] whiteFrames(BufferedImage[][] frames) {
 		BufferedImage[][] white = new BufferedImage[frames.length][];
 		for (int state = 0; state < frames.length; state++) {
@@ -441,6 +465,7 @@ public class EnemyManager {
 		return white;
 	}
 
+	// Handles the resetAllEnemies operation.
 	public void resetAllEnemies() {
 		shownBoss = null;
 		for (Alimango c : alimangos)

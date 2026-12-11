@@ -19,14 +19,17 @@ public class TerrainAnalyzer {
 
     private final TileClassifier classifier;
 
+    // Initializes this object.
     public TerrainAnalyzer() {
         this(new TileClassifier());
     }
 
+    // Initializes this object.
     public TerrainAnalyzer(TileClassifier classifier) {
         this.classifier = classifier;
     }
 
+    // Performs the analyze operation.
     public TerrainProfile analyze(int[][] levelData) {
 
         int rows = levelData.length;
@@ -47,6 +50,7 @@ public class TerrainAnalyzer {
         );
     }
 
+    // Handles the findSolidTiles operation.
     private boolean[][] findSolidTiles(
             int[][] levelData, int rows, int columns) {
 
@@ -63,6 +67,7 @@ public class TerrainAnalyzer {
         return solid;
     }
 
+    // Handles the findBorder operation.
     private boolean[][] findBorder(
             boolean[][] solid, int rows, int columns) {
 
@@ -81,6 +86,7 @@ public class TerrainAnalyzer {
         return border;
     }
 
+    // Handles the findGroundMass operation.
     private boolean[][] findGroundMass(
             boolean[][] solid,
             boolean[][] border,
@@ -129,6 +135,7 @@ public class TerrainAnalyzer {
         return mass;
     }
 
+    // Performs the enqueueIfGround operation.
     private void enqueueIfGround(
             boolean[][] solid,
             boolean[][] border,
@@ -146,6 +153,7 @@ public class TerrainAnalyzer {
         }
     }
 
+    // Handles the findSurfaceRows operation.
     private int[] findSurfaceRows(
             int[][] levelData,
             boolean[][] groundMass,

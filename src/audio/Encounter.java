@@ -9,16 +9,19 @@ public enum Encounter {
 	private final MusicPriority priority;
 	private final float ambienceLevel;
 
+	// Initializes this object.
 	Encounter(String musicId, MusicPriority priority, float ambienceLevel) {
 		this.musicId = musicId;
 		this.priority = priority;
 		this.ambienceLevel = ambienceLevel;
 	}
 
+	// Performs the musicId operation.
 	public String musicId() {
 		return musicId;
 	}
 
+	// Performs the priority operation.
 	public MusicPriority priority() {
 		return priority;
 	}

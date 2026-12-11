@@ -24,6 +24,7 @@ final class GroundCaps {
         final int mid;
         final int light;
 
+        // Initializes this object.
         Cap(float from, float to, int dark, int mid, int light) {
             this.from = from;
             this.to = to;
@@ -52,6 +53,7 @@ final class GroundCaps {
         return cap == none ? null : cap;
     }
 
+    // Returns or checks isGreen.
     private static boolean isGreen(int argb) {
         int a = argb >>> 24;
         int r = (argb >> 16) & 255;
@@ -60,6 +62,7 @@ final class GroundCaps {
         return a > 200 && g >= 32 && g > r * 1.1 && g > b * 1.3;
     }
 
+    // Performs the analyse operation.
     private static Cap analyse(BufferedImage tile) {
         int w = tile.getWidth();
         int h = tile.getHeight();
@@ -127,6 +130,7 @@ final class GroundCaps {
         return new Cap(bestStart / (float) w, (bestStart + bestLength) / (float) w, byLight[0], byLight[1], byLight[2]);
     }
 
+    // Performs the luma operation.
     private static int luma(int rgb) {
         return 299 * ((rgb >> 16) & 255) + 587 * ((rgb >> 8) & 255) + 114 * (rgb & 255);
     }

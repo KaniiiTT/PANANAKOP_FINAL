@@ -12,6 +12,7 @@ final class AlphaSteps {
 
     private final AlphaComposite[] levels;
 
+    // Initializes this object.
     private AlphaSteps(int steps) {
         levels = new AlphaComposite[steps + 1];
         for (int i = 0; i <= steps; i++)

@@ -15,10 +15,12 @@ public class ParallaxLayer implements BackgroundLayer {
     private final double parallaxFactor;
     private final int verticalOffset;
 
+    // Initializes this object.
     public ParallaxLayer(BufferedImage image, double parallaxFactor) {
         this(image, parallaxFactor, 0);
     }
 
+    // Initializes this object.
     public ParallaxLayer(BufferedImage image, double parallaxFactor, int verticalOffset) {
         this.image = image;
         this.parallaxFactor = parallaxFactor;
@@ -26,6 +28,7 @@ public class ParallaxLayer implements BackgroundLayer {
     }
 
     @Override
+    // Handles the draw operation.
     public void draw(Graphics2D g, int cameraX) {
         int width = Game.GAME_WIDTH;
         int height = Game.GAME_HEIGHT;

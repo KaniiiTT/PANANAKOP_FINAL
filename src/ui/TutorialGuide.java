@@ -49,16 +49,19 @@ public class TutorialGuide {
 	private volatile boolean openingActionPerformed;
 	private static final String VILLAGE_LABEL = "MACTAN VILLAGE  /  SKILL TRAIL";
 
+	// Initializes this object.
 	public TutorialGuide(Level level, EnemyManager enemies) {
 		this.level = level;
 		this.enemies = enemies;
 		reset();
 	}
 
+	// Returns or checks supports.
 	public static boolean supports(Level level) {
 		return level != null && level.getLevelData()[0].length >= 190;
 	}
 
+	// Handles the update operation.
 	public void update(float playerWorldX) {
 		for (int i = 0; i < GATES.length; i++) {
 			if (openGates[i])
@@ -71,6 +74,7 @@ public class TutorialGuide {
 		}
 	}
 
+	// Handles the drawGates operation.
 	public void drawGates(Graphics graphics, int cameraX) {
 		Graphics2D g = (Graphics2D) graphics.create();
 		int gateHeight = Game.GAME_HEIGHT - Game.TILES_SIZE * 2;
@@ -94,6 +98,7 @@ public class TutorialGuide {
 		g.dispose();
 	}
 
+	// Handles the drawPrompt operation.
 	public void drawPrompt(Graphics graphics, float playerWorldX) {
 		int tileX = Math.max(0, (int) (playerWorldX / Game.TILES_SIZE));
 		int lesson = lessonAt(tileX);
@@ -153,10 +158,12 @@ public class TutorialGuide {
 		return false;
 	}
 
+	// Returns or checks isOpeningActionPerformed.
 	public boolean isOpeningActionPerformed() {
 		return openingActionPerformed;
 	}
 
+	// Handles the drawVillageBoard operation.
 	private void drawVillageBoard(Graphics2D g, int x, int y, int width, int height, int scale) {
 		g.setColor(new Color(8, 13, 15, 145));
 		g.fillRoundRect(x + 2 * scale, y + 3 * scale, width, height, 7 * scale, 7 * scale);
@@ -179,6 +186,7 @@ public class TutorialGuide {
 		g.fillOval(x + width - 9 * scale, y + height - 9 * scale, 3 * scale, 3 * scale);
 	}
 
+	// Handles the drawVillageEmblem operation.
 	private void drawVillageEmblem(Graphics2D g, int x, int y, int size) {
 		g.setColor(new Color(225, 190, 113));
 		g.fillPolygon(new int[] { x, x + size / 2, x + size },
@@ -189,6 +197,7 @@ public class TutorialGuide {
 		g.drawRect(x + size / 3, y + size / 2, size / 5, size / 3);
 	}
 
+	// Handles the loadVillageBoard operation.
 	private static BufferedImage loadVillageBoard() {
 		Path asset = LoadSave.GetProjectRoot().resolve("pananakop_modern_assets")
 				.resolve("Environment")
@@ -200,6 +209,7 @@ public class TutorialGuide {
 		}
 	}
 
+	// Handles the reset operation.
 	public void reset() {
 		openingActionPerformed = false;
 		for (int i = 0; i < GATES.length; i++) {
@@ -208,6 +218,7 @@ public class TutorialGuide {
 		}
 	}
 
+	// Performs the lessonAt operation.
 	private int lessonAt(int tileX) {
 		for (int i = 0; i < LESSONS.length; i++)
 			if (tileX >= LESSONS[i][0] && tileX < LESSONS[i][1])
@@ -215,6 +226,7 @@ public class TutorialGuide {
 		return LESSONS.length - 1;
 	}
 
+	// Performs the firstClosedGate operation.
 	private int firstClosedGate() {
 		for (int i = 0; i < openGates.length; i++)
 			if (!openGates[i])
@@ -222,6 +234,7 @@ public class TutorialGuide {
 		return -1;
 	}
 
+	// Performs the countEnemiesForGate operation.
 	private int countEnemiesForGate(int gate) {
 		int firstTile = gate == 0 ? 0 : GATES[gate - 1] + 1;
 		int count = 0;

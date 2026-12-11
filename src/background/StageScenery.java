@@ -84,6 +84,7 @@ final class StageScenery {
     private static final Palette C_MID = new Palette(0x7F9A74, 0x6D8964, 0x5D7856, 0x4E6849, 0x6C6052, 0x5A4F43);
     private static final Palette C_NEAR = new Palette(0x86A06C, 0x748E62, 0x607A54, 0x4D6646, 0x65584A, 0x52473B);
 
+    // Initializes this object.
     private StageScenery() {
     }
 
@@ -708,6 +709,7 @@ final class StageScenery {
         }
     }
 
+    // Performs the darker operation.
     private static int darker(int argb, double k) {
         int r = (int) (((argb >> 16) & 255) * k);
         int g = (int) (((argb >> 8) & 255) * k);
@@ -739,6 +741,7 @@ final class StageScenery {
 
     // ------------------------------------------------------------------ small silhouettes and details
 
+    // Performs the topOf operation.
     private static int[] topOf(BufferedImage img) {
         int[] top = new int[W];
         for (int x = 0; x < W; x++) {
@@ -774,6 +777,7 @@ final class StageScenery {
         flag(c, sil, cx, top[Math.floorMod(cx, W)] - 6, 34);
     }
 
+    // Performs the tent operation.
     private static void tent(Canvas c, Palette sil, int cx, int groundY, int w, int h) {
         for (int y = 0; y < h; y++) {
             double half = (w / 2.0) * (1 - y / (double) h);
@@ -785,6 +789,7 @@ final class StageScenery {
         c.set(cx, groundY - h - 1, 0xFF000000 | sil.dark);
     }
 
+    // Performs the palisade operation.
     private static void palisade(Canvas c, Palette sil, int[] top, int x0, int x1, int height) {
         for (int x = x0; x <= x1; x += 3) {
             int gy = top[Math.floorMod(x, W)] + 2;
@@ -797,6 +802,7 @@ final class StageScenery {
         }
     }
 
+    // Performs the watchtower operation.
     private static void watchtower(Canvas c, Palette sil, int cx, int groundY, int height) {
         for (int y = 0; y < height; y++) { // two legs that lean slightly inwards
             int lean = (int) Math.round(y * 0.12);
@@ -815,6 +821,7 @@ final class StageScenery {
         flag(c, sil, cx, groundY - height - 10, 12);
     }
 
+    // Performs the flag operation.
     private static void flag(Canvas c, Palette sil, int x, int baseY, int poleHeight) {
         for (int y = 0; y < poleHeight; y++)
             c.set(x, baseY - y, 0xFF000000 | sil.dark);
@@ -823,6 +830,7 @@ final class StageScenery {
                 c.set(x + 1 + i, baseY - poleHeight + 1 + j + (i / 3), 0xFF000000 | lerp(sil.body, 0x9A5A5A, 0.55));
     }
 
+    // Performs the standingStone operation.
     private static void standingStone(Canvas c, Palette sil, int[] top, int cx, int height) {
         for (int y = 0; y < height; y++) {
             double w = 3.5 + 2.2 * Math.sin(Math.PI * Math.min(1, (y + 3) / (double) height)) - y * 0.04;
@@ -831,6 +839,7 @@ final class StageScenery {
         }
     }
 
+    // Performs the boulder operation.
     private static void boulder(Canvas c, Random r, Palette p, int cx, int groundY, int rad) {
         for (int dy = 0; dy < rad; dy++) {
             double half = Math.sqrt(Math.max(0, rad * rad - (rad - dy) * (rad - dy))) * 1.3;
@@ -853,6 +862,7 @@ final class StageScenery {
         }
     }
 
+    // Performs the ship operation.
     private static void ship(Canvas c, int cx, int waterY, double size) {
         int hullW = (int) (18 * size);
         for (int x = -hullW / 2; x <= hullW / 2; x++) {
@@ -882,10 +892,12 @@ final class StageScenery {
         }
     }
 
+    // Performs the blob operation.
     private static void blob(Canvas c, Random r, double cx, double cy, double rad, Palette p, double contrast) {
         TropicalScenery.blob(c, r, cx, cy, rad, p, contrast);
     }
 
+    // Performs the lerp operation.
     private static int lerp(int a, int b, double t) {
         int r = (int) Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
         int g = (int) Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
@@ -928,6 +940,7 @@ final class StageScenery {
         return out;
     }
 
+    // Performs the luma operation.
     private static int luma(int argb) {
         return (299 * ((argb >> 16) & 255) + 587 * ((argb >> 8) & 255) + 114 * (argb & 255)) / 1000;
     }

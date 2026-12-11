@@ -124,6 +124,7 @@ public class MapEditor {
 	private MapSnapshot savedSnapshot;
 	private boolean restoringSnapshot;
 
+	// Performs the main operation.
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> {
 			try {
@@ -135,6 +136,7 @@ public class MapEditor {
 		});
 	}
 
+	// Initializes this object.
 	private MapEditor() {
 		sceneRefreshTimer.setRepeats(false);
 		if (!loadLevel(levelsDirectory.resolve("1.png")))
@@ -142,14 +144,17 @@ public class MapEditor {
 		buildWindow();
 	}
 
+	// Performs the show operation.
 	private void show() {
 		frame.setVisible(true);
 	}
 
+	// Handles the buildWindow operation.
 	private void buildWindow() {
 		frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		frame.addWindowListener(new WindowAdapter() {
 			@Override
+			// Performs the windowClosing operation.
 			public void windowClosing(WindowEvent event) {
 				if (confirmDiscardChanges())
 					frame.dispose();
@@ -191,6 +196,7 @@ public class MapEditor {
 		frame.setLocationRelativeTo(null);
 	}
 
+	// Handles the createToolbar operation.
 	private JPanel createToolbar() {
 		JPanel toolbar = new JPanel(new BorderLayout(6, 3));
 		toolbar.setOpaque(false);
@@ -279,6 +285,7 @@ public class MapEditor {
 		return toolbar;
 	}
 
+	// Handles the loadMenuImage operation.
 	private static BufferedImage loadMenuImage(String path) {
 		try {
 			return LoadSave.GetSpriteAtlas(path);
@@ -287,6 +294,7 @@ public class MapEditor {
 		}
 	}
 
+	// Performs the styleMenuButton operation.
 	private static void styleMenuButton(JButton button) {
 		button.setFont(new Font(Font.SERIF, Font.BOLD, 11));
 		button.setForeground(new Color(36, 48, 68));
@@ -298,17 +306,20 @@ public class MapEditor {
 		button.setOpaque(true);
 	}
 
+	// Performs the styleMenuControl operation.
 	private static void styleMenuControl(JLabel label) {
 		label.setForeground(new Color(34, 47, 69));
 		label.setFont(new Font(Font.SERIF, Font.BOLD, 13));
 	}
 
+	// Performs the styleMenuControl operation.
 	private static void styleMenuControl(JComboBox<?> combo) {
 		combo.setFont(new Font(Font.SERIF, Font.BOLD, 13));
 		combo.setForeground(new Color(36, 48, 68));
 		combo.setBackground(new Color(244, 238, 221));
 	}
 
+	// Handles the createScenePanel operation.
 	private JPanel createScenePanel() {
 		JPanel panel = new JPanel(new BorderLayout(6, 8));
 		panel.setPreferredSize(new Dimension(205, 0));
@@ -368,6 +379,7 @@ public class MapEditor {
 		return panel;
 	}
 
+	// Performs the refreshSceneHierarchy operation.
 	private void refreshSceneHierarchy() {
 		if (sceneModel == null)
 			return;
@@ -411,6 +423,7 @@ public class MapEditor {
 		updateSceneInspector();
 	}
 
+	// Handles the updateSceneInspector operation.
 	private void updateSceneInspector() {
 		if (sceneInspector == null)
 			return;
@@ -430,18 +443,21 @@ public class MapEditor {
 		setRotationControlsEnabled(selectedSceneEntry.channel == 3);
 	}
 
+	// Handles the setRotationControlsEnabled operation.
 	private void setRotationControlsEnabled(boolean enabled) {
 		if (rotateLeftButton != null) rotateLeftButton.setEnabled(enabled);
 		if (rotateRightButton != null) rotateRightButton.setEnabled(enabled);
 		if (resetRotationButton != null) resetRotationButton.setEnabled(enabled);
 	}
 
+	// Performs the rotateSelectedDecoration operation.
 	private void rotateSelectedDecoration(int degrees) {
 		if (selectedSceneEntry == null || selectedSceneEntry.channel != 3)
 			return;
 		setSelectedDecorationRotation(selectedSceneEntry.decoration.getRotationDegrees() + degrees);
 	}
 
+	// Handles the setSelectedDecorationRotation operation.
 	private void setSelectedDecorationRotation(int degrees) {
 		if (selectedSceneEntry == null || selectedSceneEntry.channel != 3)
 			return;
@@ -460,6 +476,7 @@ public class MapEditor {
 		status.setText("Decoration rotated to " + rotation + "°.");
 	}
 
+	// Performs the deleteSelectedSceneObject operation.
 	private void deleteSelectedSceneObject() {
 		if (selectedSceneEntry == null)
 			return;
@@ -480,6 +497,7 @@ public class MapEditor {
 		status.setText("Deleted selected scene object.");
 	}
 
+	// Handles the selectSceneObjectAt operation.
 	private void selectSceneObjectAt(MouseEvent event) {
 		int px = (int) (event.getX() / zoom);
 		int py = (int) (event.getY() / zoom);
@@ -518,6 +536,7 @@ public class MapEditor {
 		sceneObjectMoved = false;
 	}
 
+	// Returns or checks containsDecorationPoint.
 	private boolean containsDecorationPoint(LevelDecoration decoration, int px, int py) {
 		double centerX = decoration.getX() + decoration.getWidth() / 2.0;
 		double centerY = decoration.getY() + decoration.getHeight() / 2.0;
@@ -530,6 +549,7 @@ public class MapEditor {
 				&& localY >= decoration.getY() && localY < decoration.getY() + decoration.getHeight();
 	}
 
+	// Handles the moveSelectedSceneObject operation.
 	private void moveSelectedSceneObject(MouseEvent event) {
 		if (selectedSceneEntry == null)
 			return;
@@ -585,6 +605,7 @@ public class MapEditor {
 		canvas.repaint();
 	}
 
+	// Performs the installKeyboardShortcuts operation.
 	private void installKeyboardShortcuts() {
 		javax.swing.JComponent root = frame.getRootPane();
 		root.getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW).put(
@@ -619,6 +640,7 @@ public class MapEditor {
 		});
 	}
 
+	// Handles the setZoom operation.
 	private void setZoom(double value) {
 		zoom = Math.max(0.5, Math.min(2.0, Math.round(value * 10.0) / 10.0));
 		if (zoomLabel != null)
@@ -626,10 +648,12 @@ public class MapEditor {
 		updateCanvas();
 	}
 
+	// Performs the scheduleSceneHierarchyRefresh operation.
 	private void scheduleSceneHierarchyRefresh() {
 		sceneRefreshTimer.restart();
 	}
 
+	// Handles the selectStage operation.
 	private void selectStage(StageOption stage) {
 		if (stage == null || isCurrentStage(stage.number))
 			return;
@@ -646,12 +670,14 @@ public class MapEditor {
 			createStagePlaceholder(stage);
 	}
 
+	// Returns or checks isCurrentStage.
 	private boolean isCurrentStage(int stageNumber) {
 		if (currentMapPath == null)
 			return false;
 		return currentMapPath.getFileName().toString().equals(stageNumber + ".png");
 	}
 
+	// Handles the createStagePlaceholder operation.
 	private void createStagePlaceholder(StageOption stage) {
 		int width = 50;
 		mapImage = new BufferedImage(width, Game.TILES_IN_HEIGHT, BufferedImage.TYPE_INT_RGB);
@@ -684,6 +710,7 @@ public class MapEditor {
 		status.setText(stage.label + " created with the final arena layout. Save to use it.");
 	}
 
+	// Performs the syncStagePicker operation.
 	private void syncStagePicker() {
 		if (stagePicker == null)
 			return;
@@ -697,6 +724,7 @@ public class MapEditor {
 		updateStageDisplay();
 	}
 
+	// Returns or checks getNumberedStage.
 	private int getNumberedStage(Path path) {
 		if (path == null)
 			return -1;
@@ -706,6 +734,7 @@ public class MapEditor {
 		return Integer.parseInt(name.substring(0, name.length() - 4));
 	}
 
+	// Handles the updateStageDisplay operation.
 	private void updateStageDisplay() {
 		if (currentMapPath == null)
 			return;
@@ -714,6 +743,7 @@ public class MapEditor {
 		currentMapLabel.setText("  " + stageLabel + " — " + currentMapPath.getFileName());
 	}
 
+	// Performs the testCurrentMap operation.
 	private void testCurrentMap() {
 		if (testGameRunning) {
 			status.setText("Close the current map test before starting another.");
@@ -739,6 +769,7 @@ public class MapEditor {
 		}
 	}
 
+	// Handles the loadModernTileImages operation.
 	private BufferedImage[][] loadModernTileImages() throws IOException {
 		BufferedImage[][] tiles = new BufferedImage[modernTilePaths.length][modernTilePaths[0].length];
 		Map<String, BufferedImage> imageCache = new TreeMap<>();
@@ -759,6 +790,7 @@ public class MapEditor {
 		return tiles;
 	}
 
+	// Handles the createPalette operation.
 	private JPanel createPalette() {
 		JPanel palette = new JPanel(new BorderLayout(4, 6)) {
 			private static final long serialVersionUID = 1L;
@@ -817,6 +849,7 @@ public class MapEditor {
 		return palette;
 	}
 
+	// Handles the createBackgroundPalette operation.
 	private JPanel createBackgroundPalette() {
 		backgroundList = new JList<>();
 		backgroundList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -842,6 +875,7 @@ public class MapEditor {
 		return panel;
 	}
 
+	// Handles the createDecorationPalette operation.
 	private JPanel createDecorationPalette() {
 		decorationCategoryPicker = new JComboBox<>(new String[] { "Building", "Environment" });
 		decorationCategoryPicker.addActionListener(event -> loadDecorationOptions());
@@ -887,6 +921,7 @@ public class MapEditor {
 		return panel;
 	}
 
+	// Handles the loadDecorationOptions operation.
 	private void loadDecorationOptions() {
 		if (decorationList == null)
 			return;
@@ -921,6 +956,7 @@ public class MapEditor {
 		decorationList.setListData(options.toArray(new DecorationOption[0]));
 	}
 
+	// Handles the createDecorationThumbnail operation.
 	private BufferedImage createDecorationThumbnail(BufferedImage source) {
 		BufferedImage thumbnail = new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = thumbnail.createGraphics();
@@ -932,6 +968,7 @@ public class MapEditor {
 		return thumbnail;
 	}
 
+	// Handles the loadBackgroundOptions operation.
 	private void loadBackgroundOptions() {
 		backgroundOptions.clear();
 		backgroundOptions.add(new BackgroundOption("No background", null, null));
@@ -963,6 +1000,7 @@ public class MapEditor {
 		backgroundList.setListData(backgroundOptions.toArray(new BackgroundOption[0]));
 	}
 
+	// Performs the syncBackgroundSelection operation.
 	private void syncBackgroundSelection() {
 		if (backgroundList == null)
 			return;
@@ -980,6 +1018,7 @@ public class MapEditor {
 		updatingBackgroundList = false;
 	}
 
+	// Handles the createEntityPalette operation.
 	private JPanel createEntityPalette() {
 		JPanel buttons = new JPanel();
 		buttons.setLayout(new javax.swing.BoxLayout(buttons, javax.swing.BoxLayout.Y_AXIS));
@@ -1007,6 +1046,7 @@ public class MapEditor {
 		return panel;
 	}
 
+	// Handles the addTrapButton operation.
 	private void addTrapButton(JPanel panel, Trap.Type type) {
 		BufferedImage strip = LoadSave.GetTrapSpriteStrip(type.stripFile);
 		BufferedImage frame = strip.getSubimage(0, 0, type.frameWidth, type.frameHeight);
@@ -1021,10 +1061,12 @@ public class MapEditor {
 		panel.add(button);
 	}
 
+	// Handles the addToolButton operation.
 	private void addToolButton(JPanel panel, String label, Tool tool, String description) {
 		addToolButton(panel, label, tool, description, null);
 	}
 
+	// Handles the addToolButton operation.
 	private void addToolButton(JPanel panel, String label, Tool tool, String description, BufferedImage icon) {
 		JButton button = new JButton(label);
 		if (icon != null)
@@ -1037,11 +1079,13 @@ public class MapEditor {
 		panel.add(button);
 	}
 
+	// Performs the refreshTilePalette operation.
 	private void refreshTilePalette() {
 		if (tileList != null)
 			refreshTilePalette(tileList);
 	}
 
+	// Performs the refreshTilePalette operation.
 	private void refreshTilePalette(JList<TileOption> tileList) {
 		List<TileOption> options = new ArrayList<>();
 		String material = (String) materialPicker.getSelectedItem();
@@ -1083,6 +1127,7 @@ public class MapEditor {
 		tileList.setListData(options.toArray(new TileOption[0]));
 	}
 
+	// Returns or checks hasVisiblePixel.
 	private boolean hasVisiblePixel(BufferedImage image) {
 		if (!image.getColorModel().hasAlpha())
 			return true;
@@ -1093,6 +1138,7 @@ public class MapEditor {
 		return false;
 	}
 
+	// Handles the loadClassicTiles operation.
 	private BufferedImage[] loadClassicTiles() {
 		BufferedImage atlas = LoadSave.GetSpriteAtlas(LoadSave.LEVEL_ATLAS);
 		BufferedImage[] tiles = new BufferedImage[48];
@@ -1101,6 +1147,7 @@ public class MapEditor {
 		return tiles;
 	}
 
+	// Handles the createNewMap operation.
 	private void createNewMap() {
 		if (!confirmDiscardChanges())
 			return;
@@ -1153,6 +1200,7 @@ public class MapEditor {
 		}
 	}
 
+	// Performs the resizeCurrentMap operation.
 	private void resizeCurrentMap() {
 		if (mapImage == null)
 			return;
@@ -1232,6 +1280,7 @@ public class MapEditor {
 		status.setText("Resized map to " + newWidth + " × " + mapImage.getHeight() + " tiles.");
 	}
 
+	// Performs the undo operation.
 	private void undo() {
 		if (undoHistory.isEmpty()) {
 			status.setText("Nothing to undo.");
@@ -1243,6 +1292,7 @@ public class MapEditor {
 		status.setText("Undid last map edit.");
 	}
 
+	// Performs the redo operation.
 	private void redo() {
 		if (redoHistory.isEmpty()) {
 			status.setText("Nothing to redo.");
@@ -1254,6 +1304,7 @@ public class MapEditor {
 		status.setText("Redid last map edit.");
 	}
 
+	// Handles the resetMap operation.
 	private void resetMap() {
 		if (savedSnapshot == null)
 			return;
@@ -1273,6 +1324,7 @@ public class MapEditor {
 		status.setText("Map reset to the last saved version.");
 	}
 
+	// Handles the recordHistory operation.
 	private void recordHistory() {
 		if (restoringSnapshot || mapImage == null)
 			return;
@@ -1280,6 +1332,7 @@ public class MapEditor {
 		redoHistory.clear();
 	}
 
+	// Performs the captureSnapshot operation.
 	private MapSnapshot captureSnapshot() {
 		BufferedImage image = new BufferedImage(mapImage.getWidth(), mapImage.getHeight(),
 				BufferedImage.TYPE_INT_RGB);
@@ -1292,6 +1345,7 @@ public class MapEditor {
 		return new MapSnapshot(image, paths, new ArrayList<>(placedDecorations), selectedBackground);
 	}
 
+	// Performs the restoreSnapshot operation.
 	private void restoreSnapshot(MapSnapshot snapshot) {
 		restoringSnapshot = true;
 		try {
@@ -1309,6 +1363,7 @@ public class MapEditor {
 		}
 	}
 
+	// Performs the copyImage operation.
 	private BufferedImage copyImage(BufferedImage source) {
 		BufferedImage copy = new BufferedImage(source.getWidth(), source.getHeight(),
 				BufferedImage.TYPE_INT_RGB);
@@ -1318,6 +1373,7 @@ public class MapEditor {
 		return copy;
 	}
 
+	// Performs the nextLevelNumber operation.
 	private int nextLevelNumber() {
 		int highest = 0;
 		try (var files = Files.newDirectoryStream(levelsDirectory, "*.png")) {
@@ -1332,6 +1388,7 @@ public class MapEditor {
 		return highest + 1;
 	}
 
+	// Handles the openMap operation.
 	private void openMap() {
 		JFileChooser chooser = new JFileChooser(levelsDirectory.toFile());
 		chooser.setFileFilter(new FileNameExtensionFilter("PNG level maps", "png"));
@@ -1339,6 +1396,7 @@ public class MapEditor {
 			loadLevel(chooser.getSelectedFile().toPath());
 	}
 
+	// Handles the loadLevel operation.
 	private boolean loadLevel(Path path) {
 		try {
 			BufferedImage loadedImage = ImageIO.read(path.toFile());
@@ -1380,6 +1438,7 @@ public class MapEditor {
 		}
 	}
 
+	// Handles the loadModernTilePaths operation.
 	private String[][] loadModernTilePaths(Path mapPath, BufferedImage image) throws IOException {
 		String[][] paths = new String[image.getHeight()][image.getWidth()];
 		Path sidecar = mapPath.resolveSibling(mapPath.getFileName().toString().replaceFirst("(?i)\\.png$", ".tiles"));
@@ -1411,6 +1470,7 @@ public class MapEditor {
 		return paths;
 	}
 
+	// Handles the loadDecorations operation.
 	private List<LevelDecoration> loadDecorations(Path mapPath, BufferedImage image) throws IOException {
 		List<LevelDecoration> decorations = new ArrayList<>();
 		Path sidecar = getDecorationsSidecar(mapPath);
@@ -1445,11 +1505,13 @@ public class MapEditor {
 		return decorations;
 	}
 
+	// Returns or checks getDecorationsSidecar.
 	private Path getDecorationsSidecar(Path mapPath) {
 		String fileName = mapPath.getFileName().toString();
 		return mapPath.resolveSibling(fileName.replaceFirst("(?i)\\.png$", ".decorations"));
 	}
 
+	// Handles the loadBackground operation.
 	private BackgroundOption loadBackground(Path mapPath) throws IOException {
 		Path sidecar = getBackgroundSidecar(mapPath);
 		if (!Files.isRegularFile(sidecar))
@@ -1469,11 +1531,13 @@ public class MapEditor {
 				imagePath, image);
 	}
 
+	// Returns or checks getBackgroundSidecar.
 	private Path getBackgroundSidecar(Path mapPath) {
 		String fileName = mapPath.getFileName().toString();
 		return mapPath.resolveSibling(fileName.substring(0, fileName.length() - 4) + ".background");
 	}
 
+	// Handles the saveMapAs operation.
 	private void saveMapAs() {
 		JFileChooser chooser = new JFileChooser(levelsDirectory.toFile());
 		chooser.setFileFilter(new FileNameExtensionFilter("PNG level maps", "png"));
@@ -1492,6 +1556,7 @@ public class MapEditor {
 		}
 	}
 
+	// Handles the saveMap operation.
 	private void saveMap(Path path) {
 		if (path == null || mapImage == null)
 			return;
@@ -1555,6 +1620,7 @@ public class MapEditor {
 		}
 	}
 
+	// Performs the paintCell operation.
 	private void paintCell(int x, int y, boolean erase) {
 		if (x < 0 || x >= mapImage.getWidth() || y < 0 || y >= mapImage.getHeight())
 			return;
@@ -1605,11 +1671,13 @@ public class MapEditor {
 		canvas.repaint();
 	}
 
+	// Handles the clearCell operation.
 	private void clearCell(int x, int y) {
 		setPixel(x, y, EMPTY_TILE, NO_MARKER, NO_MARKER);
 		modernTilePaths[y][x] = null;
 	}
 
+	// Handles the removeDecorationAt operation.
 	private boolean removeDecorationAt(int x, int y) {
 		for (int i = placedDecorations.size() - 1; i >= 0; i--) {
 			LevelDecoration decoration = placedDecorations.get(i);
@@ -1622,14 +1690,17 @@ public class MapEditor {
 		return false;
 	}
 
+	// Returns or checks getSelectedDecorationWidth.
 	private int getSelectedDecorationWidth() {
 		return Math.max(1, selectedDecoration.image.getWidth() * decorationScale / 100);
 	}
 
+	// Returns or checks getSelectedDecorationHeight.
 	private int getSelectedDecorationHeight() {
 		return Math.max(1, selectedDecoration.image.getHeight() * decorationScale / 100);
 	}
 
+	// Handles the updateDecorationPreview operation.
 	private void updateDecorationPreview(MouseEvent event) {
 		if (selectedDecoration == null || selectedDecoration.image == null)
 			return;
@@ -1639,6 +1710,7 @@ public class MapEditor {
 		canvas.repaint();
 	}
 
+	// Performs the placeSelectedDecoration operation.
 	private void placeSelectedDecoration() {
 		if (selectedDecoration == null || selectedDecoration.image == null || decorationPreviewPosition == null)
 			return;
@@ -1652,6 +1724,7 @@ public class MapEditor {
 		canvas.repaint();
 	}
 
+	// Handles the clearPlayerMarkers operation.
 	private void clearPlayerMarkers() {
 		for (int y = 0; y < mapImage.getHeight(); y++)
 			for (int x = 0; x < mapImage.getWidth(); x++) {
@@ -1661,6 +1734,7 @@ public class MapEditor {
 			}
 	}
 
+	// Handles the clearBossMarkers operation.
 	private void clearBossMarkers() {
 		for (int y = 0; y < mapImage.getHeight(); y++)
 			for (int x = 0; x < mapImage.getWidth(); x++) {
@@ -1670,10 +1744,12 @@ public class MapEditor {
 			}
 	}
 
+	// Handles the setPixel operation.
 	private void setPixel(int x, int y, int red, int green, int blue) {
 		mapImage.setRGB(x, y, new Color(red, green, blue).getRGB());
 	}
 
+	// Handles the updateCanvas operation.
 	private void updateCanvas() {
 		canvas.setPreferredSize(new Dimension((int) Math.ceil(mapImage.getWidth() * TILE_SIZE * zoom),
 				(int) Math.ceil(mapImage.getHeight() * TILE_SIZE * zoom)));
@@ -1682,11 +1758,13 @@ public class MapEditor {
 		refreshSceneHierarchy();
 	}
 
+	// Performs the showError operation.
 	private void showError(String message, Exception exception) {
 		JOptionPane.showMessageDialog(frame, message + "\n" + exception.getMessage(),
 				"Map editor error", JOptionPane.ERROR_MESSAGE);
 	}
 
+	// Performs the confirmDiscardChanges operation.
 	private boolean confirmDiscardChanges() {
 		if (!unsavedChanges)
 			return true;
@@ -1704,10 +1782,12 @@ public class MapEditor {
 	private class EditorCanvas extends JPanel {
 		private static final long serialVersionUID = 1L;
 
+		// Initializes this object.
 		private EditorCanvas() {
 			setBackground(new Color(28, 31, 38));
 			addMouseListener(new MouseAdapter() {
 				@Override
+				// Performs the mousePressed operation.
 				public void mousePressed(MouseEvent event) {
 					if (SwingUtilities.isLeftMouseButton(event) && selectedTool.kind == ToolKind.SELECT) {
 						selectSceneObjectAt(event);
@@ -1724,6 +1804,7 @@ public class MapEditor {
 				}
 
 				@Override
+				// Performs the mouseReleased operation.
 				public void mouseReleased(MouseEvent event) {
 					if (SwingUtilities.isLeftMouseButton(event) && selectedTool.kind == ToolKind.SELECT) {
 						if (sceneObjectMoved)
@@ -1737,6 +1818,7 @@ public class MapEditor {
 			});
 			addMouseMotionListener(new MouseAdapter() {
 				@Override
+				// Performs the mouseDragged operation.
 				public void mouseDragged(MouseEvent event) {
 					if (selectedTool.kind == ToolKind.SELECT
 							&& (event.getModifiersEx() & MouseEvent.BUTTON1_DOWN_MASK) != 0) {
@@ -1762,12 +1844,14 @@ public class MapEditor {
 			});
 		}
 
+		// Performs the paintAt operation.
 		private void paintAt(MouseEvent event, boolean erase) {
 			paintCell((int) (event.getX() / (TILE_SIZE * zoom)),
 					(int) (event.getY() / (TILE_SIZE * zoom)), erase);
 		}
 
 		@Override
+		// Performs the paintComponent operation.
 		protected void paintComponent(Graphics graphics) {
 			super.paintComponent(graphics);
 			if (mapImage == null)
@@ -1842,6 +1926,7 @@ public class MapEditor {
 			g.dispose();
 		}
 
+		// Handles the drawDecoration operation.
 		private void drawDecoration(Graphics2D graphics, LevelDecoration decoration) {
 			double centerX = decoration.getX() + decoration.getWidth() / 2.0;
 			double centerY = decoration.getY() + decoration.getHeight() / 2.0;
@@ -1852,6 +1937,7 @@ public class MapEditor {
 			rotated.dispose();
 		}
 
+		// Handles the drawBackground operation.
 		private void drawBackground(Graphics2D g) {
 			if (selectedBackground == null || selectedBackground.image == null)
 				return;
@@ -1862,6 +1948,7 @@ public class MapEditor {
 				g.drawImage(selectedBackground.image, x, 0, width, height, null);
 		}
 
+		// Handles the drawMarkers operation.
 		private void drawMarkers(Graphics2D g, Color pixel, int x, int y) {
 			int green = pixel.getGreen();
 			int blue = pixel.getBlue();
@@ -1919,6 +2006,7 @@ public class MapEditor {
 		private final int channel;
 		private final LevelDecoration decoration;
 
+		// Initializes this object.
 		private SceneEntry(String label, int x, int y, int channel, LevelDecoration decoration) {
 			this.label = label;
 			this.x = x;
@@ -1927,6 +2015,7 @@ public class MapEditor {
 			this.decoration = decoration;
 		}
 
+		// Performs the sameObject operation.
 		private boolean sameObject(SceneEntry other) {
 			return channel == other.channel && x == other.x && y == other.y
 					&& (decoration == null ? other.decoration == null : decoration == other.decoration);
@@ -1941,6 +2030,7 @@ public class MapEditor {
 		private final List<LevelDecoration> decorations;
 		private final BackgroundOption background;
 
+		// Initializes this object.
 		private MapSnapshot(BufferedImage image, String[][] modernTilePaths,
 				List<LevelDecoration> decorations, BackgroundOption background) {
 			this.image = image;
@@ -1956,6 +2046,7 @@ public class MapEditor {
 		private final int tileIndex;
 		private final String modernPath;
 
+		// Initializes this object.
 		private TileOption(String label, BufferedImage image, int tileIndex, String modernPath) {
 			this.label = label;
 			this.image = image;
@@ -1964,6 +2055,7 @@ public class MapEditor {
 		}
 
 		@Override
+		// Performs the toString operation.
 		public String toString() {
 			return label;
 		}
@@ -1974,6 +2066,7 @@ public class MapEditor {
 		private final Path path;
 		private final BufferedImage image;
 
+		// Initializes this object.
 		private BackgroundOption(String label, Path path, BufferedImage image) {
 			this.label = label;
 			this.path = path;
@@ -1981,6 +2074,7 @@ public class MapEditor {
 		}
 
 		@Override
+		// Performs the toString operation.
 		public String toString() {
 			return label;
 		}
@@ -1992,6 +2086,7 @@ public class MapEditor {
 		private final BufferedImage thumbnail;
 		private BufferedImage image;
 
+		// Initializes this object.
 		private DecorationOption(String label, Path path, BufferedImage thumbnail) {
 			this.label = label;
 			this.path = path;
@@ -2003,12 +2098,14 @@ public class MapEditor {
 		private final int number;
 		private final String label;
 
+		// Initializes this object.
 		private StageOption(int number, String label) {
 			this.number = number;
 			this.label = label;
 		}
 
 		@Override
+		// Performs the toString operation.
 		public String toString() {
 			return label;
 		}
@@ -2018,6 +2115,7 @@ public class MapEditor {
 		private static final long serialVersionUID = 1L;
 
 		@Override
+		// Returns or checks getListCellRendererComponent.
 		public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index,
 				boolean isSelected, boolean cellHasFocus) {
 			JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
@@ -2034,6 +2132,7 @@ public class MapEditor {
 		private static final long serialVersionUID = 1L;
 
 		@Override
+		// Returns or checks getListCellRendererComponent.
 		public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index,
 				boolean isSelected, boolean cellHasFocus) {
 			JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
@@ -2051,6 +2150,7 @@ public class MapEditor {
 		private static final long serialVersionUID = 1L;
 
 		@Override
+		// Returns or checks getListCellRendererComponent.
 		public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index,
 				boolean isSelected, boolean cellHasFocus) {
 			JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
@@ -2074,6 +2174,7 @@ public class MapEditor {
 		private final int green;
 		private final int blue;
 
+		// Initializes this object.
 		private Tool(ToolKind kind, int tileIndex, String modernPath, int green, int blue) {
 			this.kind = kind;
 			this.tileIndex = tileIndex;
@@ -2082,26 +2183,32 @@ public class MapEditor {
 			this.blue = blue;
 		}
 
+		// Performs the tile operation.
 		private static Tool tile(TileOption option) {
 			return new Tool(ToolKind.TILE, option.tileIndex, option.modernPath, 0, 0);
 		}
 
+		// Performs the erase operation.
 		private static Tool erase() {
 			return new Tool(ToolKind.ERASE, EMPTY_TILE, null, NO_MARKER, NO_MARKER);
 		}
 
+		// Performs the marker operation.
 		private static Tool marker(int green, int blue) {
 			return new Tool(ToolKind.MARKER, EMPTY_TILE, null, green, blue);
 		}
 
+		// Performs the object operation.
 		private static Tool object(int blue) {
 			return new Tool(ToolKind.OBJECT, EMPTY_TILE, null, NO_MARKER, blue);
 		}
 
+		// Performs the decoration operation.
 		private static Tool decoration() {
 			return new Tool(ToolKind.DECORATION, EMPTY_TILE, null, NO_MARKER, NO_MARKER);
 		}
 
+		// Handles the select operation.
 		private static Tool select() {
 			return new Tool(ToolKind.SELECT, EMPTY_TILE, null, NO_MARKER, NO_MARKER);
 		}

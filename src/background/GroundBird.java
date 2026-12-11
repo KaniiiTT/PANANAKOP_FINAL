@@ -31,6 +31,7 @@ final class GroundBird extends GroundCritter {
     private double flySpeedX;
     private double flySpeedY;
 
+    // Initializes this object.
     GroundBird(GroundLifeLayer world) {
         super(world);
         if (sprites == null) {
@@ -49,6 +50,7 @@ final class GroundBird extends GroundCritter {
     }
 
     @Override
+    // Performs the begin operation.
     protected void begin() {
         state = State.PECK;
         timer = 0.7 + world.random().nextDouble() * 1.3;
@@ -56,6 +58,7 @@ final class GroundBird extends GroundCritter {
     }
 
     @Override
+    // Performs the act operation.
     protected void act(double dt) {
         switch (state) {
         case PECK:
@@ -93,6 +96,7 @@ final class GroundBird extends GroundCritter {
         }
     }
 
+    // Handles the startHop operation.
     private void startHop() {
         if (state == State.PECK) {
             hopsLeft = 1 + world.random().nextInt(3);
@@ -113,6 +117,7 @@ final class GroundBird extends GroundCritter {
         hopFrom = x;
     }
 
+    // Performs the takeOff operation.
     private void takeOff() {
         state = State.FLY;
         facing = x >= world.getPlayerX() ? 1 : -1;
@@ -122,6 +127,7 @@ final class GroundBird extends GroundCritter {
     }
 
     @Override
+    // Performs the currentSprite operation.
     protected BufferedImage currentSprite() {
         BufferedImage[] set = facing >= 0 ? sprites : spritesLeft;
         switch (state) {

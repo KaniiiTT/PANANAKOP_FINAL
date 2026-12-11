@@ -10,15 +10,18 @@ public class State {
 
 	protected Game game;
 
+	// Initializes this object.
 	public State(Game game) {
 		this.game = game;
 	}
 	
+	// Returns or checks isIn.
 	public boolean isIn(MouseEvent e, MenuButton mb) {
 		return mb.getBounds().contains(e.getX(), e.getY());
 	}
 	
 
+	// Returns or checks getGame.
 	public Game getGame() {
 		return game;
 	}

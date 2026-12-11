@@ -14,6 +14,7 @@ import main.Game;
  */
 final class PixelSprites {
 
+    // Initializes this object.
     private PixelSprites() {
     }
 

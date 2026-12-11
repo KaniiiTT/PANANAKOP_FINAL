@@ -19,10 +19,12 @@ public class LevelManager {
 	private final LevelList levelList = new LevelList();
 	private int lvlIndex = 0;
 
+	// Initializes this object.
 	public LevelManager(Game game) {
 		this(game, null);
 	}
 
+	// Initializes this object.
 	public LevelManager(Game game, Level testLevel) {
 		this.game = game;
 		importOutsideSprites();
@@ -34,6 +36,7 @@ public class LevelManager {
 			levelList.addLast(0, StageLook.forStage(0).getName(), testLevel);
 	}
 
+	// Handles the loadNextLevel operation.
 	public void loadNextLevel() {
 		// Advance only when another level exists, then load its assets.
 		lvlIndex++;
@@ -46,6 +49,7 @@ public class LevelManager {
 		loadCurrentLevel();
 	}
 
+	// Handles the loadLevel operation.
 	public void loadLevel(int levelIndex) {
 		// Validate the requested index before replacing the current level.
 		if (levelIndex < 0 || levelIndex >= levels.size())
@@ -54,6 +58,7 @@ public class LevelManager {
 		loadCurrentLevel();
 	}
 
+	// Handles the loadCurrentLevel operation.
 	private void loadCurrentLevel() {
 		// Read the selected level's layout and create its gameplay managers.
 		Level newLevel = levels.get(lvlIndex);
@@ -64,6 +69,7 @@ public class LevelManager {
 		game.getPlaying().getObjectManager().loadObjects(newLevel);
 	}
 
+	// Handles the buildAllLevels operation.
 	private void buildAllLevels() {
 		// Convert each level resource into a playable Level object.
 		BufferedImage[] allLevels = LoadSave.GetAllLevels();
@@ -76,6 +82,7 @@ public class LevelManager {
 
 	}
 
+	// Performs the importOutsideSprites operation.
 	private void importOutsideSprites() {
 		BufferedImage img = LoadSave.GetSpriteAtlas(LoadSave.LEVEL_ATLAS);
 		levelSprite = new BufferedImage[48];
@@ -86,6 +93,7 @@ public class LevelManager {
 			}
 	}
 
+	// Handles the draw operation.
 	public void draw(Graphics g, int lvlOffset) {
 		// Draw the current level with the camera's horizontal offset.
 		Level currentLevel = levels.get(lvlIndex);
@@ -111,23 +119,28 @@ public class LevelManager {
 		}
 	}
 
+	// Handles the update operation.
 	public void update() {
 		// Update animated content belonging to the current level.
 
 	}
 
+	// Returns or checks getLevelIndex.
 	public int getLevelIndex() {
 		return lvlIndex;
 	}
 
+	// Returns or checks getCurrentLevel.
 	public Level getCurrentLevel() {
 		return levels.get(lvlIndex);
 	}
 
+	// Returns or checks getAmountOfLevels.
 	public int getAmountOfLevels() {
 		return levels.size();
 	}
 
+	// Returns or checks getLevelList.
 	public LevelList getLevelList() {
 		return levelList;
 	}

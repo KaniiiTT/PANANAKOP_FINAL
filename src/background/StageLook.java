@@ -36,6 +36,7 @@ public final class StageLook {
 
     final float lightShaftAlpha;
 
+    // Initializes this object.
     private StageLook(String name, Recipe recipe, Color skyTint, float skyTintAmount, float skyBrightness,
             Color horizonTint, float horizonAmount, Color hazeTint, float hillHaze, float farForestHaze,
             float midForestHaze, float farMountainNight, float nearMountainNight, float lightShaftAlpha) {
@@ -94,6 +95,7 @@ public final class StageLook {
         return Math.max(0, Math.min(ALL.length - 1, levelIndex));
     }
 
+    // Returns or checks getName.
     public String getName() {
         return name;
     }

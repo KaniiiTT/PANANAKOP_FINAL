@@ -14,30 +14,36 @@ public class CharacterSelect extends State implements Statemethods {
 	private final CharacterSelectUI ui;
 	private int selected = 0;
 
+	// Initializes this object.
 	public CharacterSelect(Game game) {
 		super(game);
 		ui = new CharacterSelectUI();
 	}
 
 	@Override
+	// Handles the update operation.
 	public void update() {
 		// This screen does not need an update loop.
 	}
 
 	@Override
+	// Handles the draw operation.
 	public void draw(Graphics g) {
 		ui.draw(g, selected);
 	}
 
+	// Handles the choose operation.
 	private void choose() {
 		String sheet = selected == 0 ? LoadSave.MALE_PLAYER_ATLAS : LoadSave.FEMALE_PLAYER_ATLAS;
 		game.chooseCharacter(sheet);
 	}
 
+	// Performs the heroAt operation.
 	private int heroAt(MouseEvent e) {
 		return ui.getHeroAt(e.getX(), e.getY());
 	}
 
+	// Handles the selectFromMouse operation.
 	private void selectFromMouse(MouseEvent e) {
 		int hero = heroAt(e);
 		if (hero >= 0)
@@ -45,6 +51,7 @@ public class CharacterSelect extends State implements Statemethods {
 	}
 
 	@Override
+	// Performs the mousePressed operation.
 	public void mousePressed(MouseEvent e) {
 		int action = ui.getActionAt(e.getX(), e.getY());
 		if (action >= 0)
@@ -54,6 +61,7 @@ public class CharacterSelect extends State implements Statemethods {
 	}
 
 	@Override
+	// Performs the mouseReleased operation.
 	public void mouseReleased(MouseEvent e) {
 		int action = ui.getActionAt(e.getX(), e.getY());
 		if (action >= 0 && ui.isActionMousePressed(action)) {
@@ -66,12 +74,14 @@ public class CharacterSelect extends State implements Statemethods {
 	}
 
 	@Override
+	// Performs the mouseMoved operation.
 	public void mouseMoved(MouseEvent e) {
 		ui.setActionMouseOver(ui.getActionAt(e.getX(), e.getY()));
 		selectFromMouse(e);
 	}
 
 	@Override
+	// Performs the keyPressed operation.
 	public void keyPressed(KeyEvent e) {
 		if (e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_A)
 			selected = 0;

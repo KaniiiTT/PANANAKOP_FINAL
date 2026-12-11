@@ -14,6 +14,7 @@ import java.awt.image.BufferedImage;
  */
 public class ForestLayer extends TiledBackgroundLayer {
 
+    // Initializes this object.
     public ForestLayer(BufferedImage image, double parallaxFactor) {
         super(image, parallaxFactor, 0);
     }
@@ -67,6 +68,7 @@ public class ForestLayer extends TiledBackgroundLayer {
     }
 
     @Override
+    // Performs the horizontalPosition operation.
     protected double horizontalPosition(int cameraX) {
         return cameraOffset(cameraX);
     }
